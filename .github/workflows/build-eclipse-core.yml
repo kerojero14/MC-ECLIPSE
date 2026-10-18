@@ -1,0 +1,106 @@
+name: ECLIPSE Core - Forge 1.20.1 Build
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ECLIPSE_Core_v0.15.1_Forge_1.20.1_SOURCE_ModID_Fix.zip'
+      - 'eclipse_core/**'
+
+permissions:
+  contents: read
+
+jobs:
+  forge-build:
+    name: Compile ECLIPSE Core (Forge 47.4.10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Find full Core sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          CORE_DIR=""
+          if [[ -f eclipse_core/build.gradle && -d eclipse_core/src/main/java ]]; then
+            CORE_DIR="eclipse_core"
+          elif [[ -f build.gradle && -d src/main/java ]]; then
+            CORE_DIR="."
+          elif [[ -f ECLIPSE_Core_v0.15.1_Forge_1.20.1_SOURCE_ModID_Fix.zip ]]; then
+            mkdir -p _unpacked
+            unzip -q ECLIPSE_Core_v0.15.1_Forge_1.20.1_SOURCE_ModID_Fix.zip -d _unpacked
+            BUILD_FILE="$(find _unpacked -name build.gradle -type f -print -quit)"
+            if [[ -n "$BUILD_FILE" ]]; then CORE_DIR="$(dirname "$BUILD_FILE")"; fi
+          fi
+          if [[ -z "$CORE_DIR" || ! -f "$CORE_DIR/src/main/java/com/eclipse/core/EclipseCore.java" ]]; then
+            echo "::error::Full v0.15.1 Core sources missing. Upload the exact source ZIP at the repository root or commit the complete sources under eclipse_core/."
+            exit 1
+          fi
+          echo "CORE_DIR=$CORE_DIR" >> "$GITHUB_ENV"
+
+      - name: Check namespace and required resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CORE_DIR"
+          grep -Eq 'modId="eclipse_core"' src/main/resources/META-INF/mods.toml
+          grep -Eq 'MODID = "eclipse_core"' src/main/java/com/eclipse/core/EclipseCore.java
+          grep -Eq '^mod_id=eclipse_core$' gradle.properties
+          if grep -Eq 'modId="eclipse"' src/main/resources/META-INF/mods.toml; then
+            echo "::error::Legacy eclipse mod ID must not be used."
+            exit 1
+          fi
+          test -f src/main/resources/assets/eclipse_core/sounds.json
+          test -f src/main/resources/assets/eclipse_core/lang/de_de.json
+
+      - name: Run standalone logic checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CORE_DIR"
+          if [[ -f tests/run_rules_tests.sh ]]; then
+            bash tests/run_rules_tests.sh
+          fi
+          if [[ -f tests/preflight.py ]]; then
+            python3 tests/preflight.py
+          fi
+
+      - name: ForgeGradle compile and reobfuscate
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$CORE_DIR"
+          gradle --no-daemon --stacktrace --console plain build
+
+      - name: Verify genuine Forge mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build-artifacts
+          JAR="$(find "$CORE_DIR/build/libs" -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' | head -n 1)"
+          if [[ -z "$JAR" ]]; then echo "::error::No Forge JAR generated"; exit 1; fi
+          jar tf "$JAR" | grep -qx 'META-INF/mods.toml'
+          jar tf "$JAR" | grep -qx 'com/eclipse/core/EclipseCore.class'
+          unzip -p "$JAR" META-INF/mods.toml | grep -q 'modId="eclipse_core"'
+          cp "$JAR" build-artifacts/
+          sha256sum build-artifacts/*.jar | tee build-artifacts/SHA256SUMS.txt
+
+      - name: Publish compiled mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ECLIPSE_Core_Forge_1.20.1_v0.15.1
+          path: build-artifacts/
+          if-no-files-found: error
+          retention-days: 30
