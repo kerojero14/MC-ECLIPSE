@@ -99,6 +99,7 @@ public final class EclipseMod {
         BLOCKS.register(bus);ITEMS.register(bus);CaseMenus.MENUS.register(bus);CaseDungeonLoot.SERIALIZERS.register(bus);
         bus.addListener(this::tabContents);
         MinecraftForge.EVENT_BUS.register(new MobCases());
+        MinecraftForge.EVENT_BUS.register(new BossCases());
     }
     private void tabContents(BuildCreativeModeTabContentsEvent e) {
         if(e.getTabKey()==CreativeModeTabs.NATURAL_BLOCKS) ORES.values().forEach(v->e.accept(v.get()));
@@ -147,8 +148,8 @@ public final class EclipseMod {
             EntityType<?> type=mob.getType();
             if(!(event.getSource().getEntity() instanceof ServerPlayer))return;
             double chance;int caseIndex;
-            if(type.is(BOSSES)) {chance=1;caseIndex=type==EntityType.ENDER_DRAGON?4:3;}
-            else if(type.is(MINIBOSSES)){chance=.35;caseIndex=2;}
+            if(type.is(BOSSES))return;
+            if(type.is(MINIBOSSES)){chance=.35;caseIndex=2;}
             else if(mob instanceof EnderMan || mob instanceof Witch){chance=.0015;caseIndex=0;}
             else if(mob instanceof Zombie || mob instanceof Skeleton || mob instanceof Spider || mob instanceof Creeper){chance=.0005;caseIndex=0;}
             else return;
