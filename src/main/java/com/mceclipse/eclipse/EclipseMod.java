@@ -96,7 +96,7 @@ public final class EclipseMod {
     }
     public EclipseMod() {
         IEventBus bus=FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus);ITEMS.register(bus);CaseMenus.MENUS.register(bus);
+        BLOCKS.register(bus);ITEMS.register(bus);CaseMenus.MENUS.register(bus);CaseDungeonLoot.SERIALIZERS.register(bus);
         bus.addListener(this::tabContents);
         MinecraftForge.EVENT_BUS.register(new MobCases());
     }
