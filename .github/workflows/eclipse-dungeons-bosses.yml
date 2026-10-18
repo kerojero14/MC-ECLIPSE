@@ -58,6 +58,10 @@ jobs:
           test -d "$PROJECT_DIR/src/main/java"
           test -d "$PROJECT_DIR/src/main/resources"
 
+      - name: Fix archived Forge 1.20.1 Java mappings
+        shell: bash
+        run: python3 "$GITHUB_WORKSPACE/dungeons-bosses/patch_compiler_v07.py" "$PROJECT_DIR"
+
       - name: Compile and reobfuscate Forge JAR
         shell: bash
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
