@@ -8,6 +8,7 @@ on:
       - 'dungeons-bosses/upload/*.zip'
       - 'dungeons-bosses/source/**'
       - 'dungeons-bosses/patch_compiler_v07.py'
+      - 'dungeons-bosses/rename_namespace.py'
       - '.github/workflows/eclipse-dungeons-bosses.yml'
   workflow_dispatch:
 
@@ -64,6 +65,13 @@ jobs:
         shell: bash
         run: python3 "$GITHUB_WORKSPACE/dungeons-bosses/patch_compiler_v07.py" "$PROJECT_DIR"
 
+      - name: Rename ECLIPSE Dungeons namespace to eclipse_dungeons
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/dungeons-bosses/rename_namespace.py" "$PROJECT_DIR"
+          python3 "$PROJECT_DIR/tools/validate_modular_v07.py"
+          python3 "$PROJECT_DIR/tools/validate_project.py"
+
       - name: Compile and reobfuscate Forge JAR
         shell: bash
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
@@ -78,14 +86,14 @@ jobs:
             echo "::error::No compiled Forge JAR found"
             exit 1
           fi
-          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.jar
-          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.jar > SHA256SUMS.txt)
+          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar
+          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar > SHA256SUMS.txt)
           ls -lh dist
 
       - name: Upload Forge JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.7
+          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons
           path: dist/*
           if-no-files-found: error
           retention-days: 30
