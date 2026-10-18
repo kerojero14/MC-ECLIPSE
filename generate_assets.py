@@ -137,6 +137,18 @@ for gear in GEAR:
     png(AS/'textures/item'/f'{gear}.png',icon(gear))
     emit(AS/'models/item'/f'{gear}.json',{"parent":"minecraft:item/generated","textures":{"layer0":"eclipse:item/"+gear}})
     for lang in langs:langs[lang]["item.eclipse."+gear]=gear.replace('_',' ').title()
+
+for sound_id, de, en in [
+    ("case_open", "ECLIPSE-Kiste öffnet sich", "ECLIPSE case opens"),
+    ("reel_tick", "ECLIPSE-Roulette dreht sich", "ECLIPSE roulette ticks"),
+    ("reel_slow", "ECLIPSE-Roulette bremst ab", "ECLIPSE roulette slows down"),
+    ("reward", "ECLIPSE-Belohnung erhalten", "ECLIPSE reward received"),
+    ("legendary_reward", "Legendärer ECLIPSE-Gewinn!", "Legendary ECLIPSE reward!"),
+    ("mythic_reward", "Mythischer ECLIPSE-Gewinn!", "Mythic ECLIPSE reward!"),
+]:
+    langs["de_de"]["subtitles.eclipse." + sound_id] = de
+    langs["en_us"]["subtitles.eclipse." + sound_id] = en
+
 for lang,data in langs.items():emit(AS/'lang'/f'{lang}.json',data)
 blocks=[name+("_deepslate" if v=="sd" else "") for entry in SPEC for name,v,t in [entry.split(':')]]
 blocks +=[entry.split(':')[0] for entry in SPEC]
