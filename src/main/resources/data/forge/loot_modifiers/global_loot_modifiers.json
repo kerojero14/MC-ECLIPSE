@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "entries": [
+    "eclipse:minecraft_chests_simple_dungeon",
+    "eclipse:minecraft_chests_abandoned_mineshaft",
+    "eclipse:minecraft_chests_desert_pyramid",
+    "eclipse:minecraft_chests_jungle_temple",
+    "eclipse:minecraft_chests_stronghold_corridor",
+    "eclipse:minecraft_chests_woodland_mansion",
+    "eclipse:minecraft_chests_pillager_outpost",
+    "eclipse:minecraft_chests_bastion_treasure",
+    "eclipse:minecraft_chests_ancient_city",
+    "eclipse:minecraft_chests_end_city_treasure",
+    "eclipse:eclipse_chests_dungeon_common",
+    "eclipse:eclipse_chests_dungeon_hidden",
+    "eclipse:eclipse_chests_dungeon_vault",
+    "eclipse:eclipse_chests_boss_reward",
+    "eclipse:eclipse_chests_endgame_vault"
+  ]
+}
