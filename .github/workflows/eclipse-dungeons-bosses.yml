@@ -1,0 +1,110 @@
+name: Build ECLIPSE Dungeons & Bosse (Forge 1.20.1)
+
+on:
+  push:
+    branches:
+      - build/forge-1.20.1-dungeons-bosses
+    paths:
+      - 'dungeons-bosses/upload/*.zip'
+      - 'dungeons-bosses/source/**'
+      - 'dungeons-bosses/patch_compiler_v07.py'
+      - 'dungeons-bosses/rename_namespace.py'
+      - '.github/workflows/eclipse-dungeons-bosses.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout dungeon branch
+        uses: actions/checkout@v4
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Locate and prepare ECLIPSE source
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f dungeons-bosses/source/build.gradle ]; then
+            PROJECT_DIR="$GITHUB_WORKSPACE/dungeons-bosses/source"
+          else
+            ARCHIVE=$(find dungeons-bosses/upload -maxdepth 1 -name '*.zip' -type f | sort | head -n 1)
+            if [ -z "$ARCHIVE" ]; then
+              echo "::error::No source archive. Upload ECLIPSE_Forge_1.20.1_v0.7_BUILD_READY.zip to dungeons-bosses/upload on this branch."
+              exit 1
+            fi
+            mkdir -p "$RUNNER_TEMP/eclipse-sources"
+            unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/eclipse-sources"
+            BUILD_FILE=$(find "$RUNNER_TEMP/eclipse-sources" -maxdepth 3 -name build.gradle -type f | head -n 1)
+            if [ -z "$BUILD_FILE" ]; then
+              echo "::error::ZIP contains no build.gradle"
+              exit 1
+            fi
+            PROJECT_DIR=$(dirname "$BUILD_FILE")
+          fi
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Forge build project: $PROJECT_DIR"
+          test -f "$PROJECT_DIR/settings.gradle"
+          test -d "$PROJECT_DIR/src/main/java"
+          test -d "$PROJECT_DIR/src/main/resources"
+
+      - name: Fix archived Forge 1.20.1 Java mappings
+        shell: bash
+        run: python3 "$GITHUB_WORKSPACE/dungeons-bosses/patch_compiler_v07.py" "$PROJECT_DIR"
+
+      - name: Rename ECLIPSE Dungeons namespace to eclipse_dungeons
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/dungeons-bosses/rename_namespace.py" "$PROJECT_DIR"
+          test -f "$PROJECT_DIR/src/main/resources/META-INF/mods.toml"
+          test -d "$PROJECT_DIR/src/main/resources/data/eclipse_dungeons/structures"
+          test -d "$PROJECT_DIR/src/main/resources/assets/eclipse_dungeons"
+
+      - name: Compile and reobfuscate Forge JAR
+        shell: bash
+        run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
+
+      - name: Collect JAR and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          JAR=$(find "$PROJECT_DIR/build/libs" -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -type f | head -n 1)
+          if [ -z "$JAR" ]; then
+            echo "::error::No compiled Forge JAR found"
+            exit 1
+          fi
+          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar
+          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar > SHA256SUMS.txt)
+          ls -lh dist
+
+      - name: Upload Forge JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload diagnostic reports on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ECLIPSE-Dungeons-Build-Diagnostics
+          path: |
+            **/build/reports/**
+            **/build/test-results/**
+          if-no-files-found: ignore
