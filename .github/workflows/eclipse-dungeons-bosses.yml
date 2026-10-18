@@ -7,6 +7,8 @@ on:
     paths:
       - 'dungeons-bosses/upload/*.zip'
       - 'dungeons-bosses/source/**'
+      - 'dungeons-bosses/patch_compiler_v07.py'
+      - '.github/workflows/eclipse-dungeons-bosses.yml'
   workflow_dispatch:
 
 permissions:
