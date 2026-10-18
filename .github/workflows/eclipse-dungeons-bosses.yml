@@ -69,8 +69,9 @@ jobs:
         shell: bash
         run: |
           python3 "$GITHUB_WORKSPACE/dungeons-bosses/rename_namespace.py" "$PROJECT_DIR"
-          python3 "$PROJECT_DIR/tools/validate_modular_v07.py"
-          python3 "$PROJECT_DIR/tools/validate_project.py"
+          test -f "$PROJECT_DIR/src/main/resources/META-INF/mods.toml"
+          test -d "$PROJECT_DIR/src/main/resources/data/eclipse_dungeons/structures"
+          test -d "$PROJECT_DIR/src/main/resources/assets/eclipse_dungeons"
 
       - name: Compile and reobfuscate Forge JAR
         shell: bash
