@@ -123,7 +123,7 @@ def main() -> None:
                 raise ValueError('Failed to render '+str(output))
             print(f'{name}: {duration:.2f}s, {output.stat().st_size} bytes')
     definitions = {
-        key: {'subtitle': f'subtitles.eclipse.{key}',
+        key: {'subtitle': f'subtitles.eclipse_ores.{key}',
               'sounds': [{'name': 'eclipse_ores:'+key, 'stream': False, 'volume': 1.0}]}
         for key in SOUNDS
     }

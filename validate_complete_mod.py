@@ -116,6 +116,7 @@ sounds=jread(AS/'sounds.json')
 check(set(sounds)==set(SOUNDS),'Wrong audio event names')
 for cue in SOUNDS:
     check(sounds.get(cue,{}).get('sounds',[{}])[0].get('name')==f'{NS}:{cue}',f'Wrong audio namespace {cue}')
+    check(sounds.get(cue,{}).get('subtitle')==f'subtitles.{NS}.{cue}',f'Wrong subtitle language key {cue}')
 loots=jread(RES/'data/forge/loot_modifiers/global_loot_modifiers.json')
 check(len(loots.get('entries',[]))==15,'Dungeon case drops not linked')
 check(all(item.startswith(NS+':') for item in loots.get('entries',[])),'Legacy case loot namespace')
