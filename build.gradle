@@ -1,0 +1,35 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle' version '[6.0,6.2)'
+}
+group = 'com.mceclipse'
+version = '0.3.2'
+base { archivesName = 'eclipse-ores-cases' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+minecraft {
+    mappings channel: 'official', version: '1.20.1'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+            mods { eclipse { source sourceSets.main } }
+        }
+        server {
+            workingDirectory project.file('run-server')
+            property 'forge.logging.console.level', 'info'
+            mods { eclipse { source sourceSets.main } }
+        }
+    }
+}
+repositories { maven { url = 'https://maven.minecraftforge.net' } }
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.20.1-47.4.10'
+}
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+jar {
+    manifest { attributes 'Implementation-Title': 'ECLIPSE: Ores + Mystery Cases', 'Implementation-Version': project.version }
+    finalizedBy 'reobfJar'
+}

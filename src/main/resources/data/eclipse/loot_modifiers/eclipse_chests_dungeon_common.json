@@ -1,0 +1,11 @@
+{
+  "type": "eclipse:chest_case",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "eclipse:chests/dungeon_common"
+    }
+  ],
+  "case": "weathered",
+  "chance": 0.05
+}

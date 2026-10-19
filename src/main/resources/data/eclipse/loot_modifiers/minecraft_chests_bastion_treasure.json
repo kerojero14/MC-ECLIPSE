@@ -1,0 +1,11 @@
+{
+  "type": "eclipse:chest_case",
+  "conditions": [
+    {
+      "condition": "forge:loot_table_id",
+      "loot_table_id": "minecraft:chests/bastion_treasure"
+    }
+  ],
+  "case": "abyss",
+  "chance": 0.2
+}
