@@ -401,6 +401,8 @@ def main():
             png(AS/'textures/block'/f'{ore}.png',rock(name,rock_host,rank))
             COUNT['ores']+=1
             rock_model(ore)
+            LANG['de_de'][f'block.{NS}.{ore}']=('Tiefenschiefer-' if ore.endswith('_deepslate') else '')+DE[name]+'-Erz'
+            LANG['en_us'][f'block.{NS}.{ore}']=ore.replace('_',' ').title()+' Ore'
             ore_loot(ore,name+'_raw')
         ore_blocks.extend(blocks)
         for form in ('raw','ingot'):
