@@ -47,6 +47,7 @@ jobs:
           print('Validated source handoff:',p['source_version'],p['mod_id'],p['forge_target'])
           PY
           sha256sum "$source_zip" | tee source_sha256.txt
+          echo "058bbf3a58176e57ebd7dd2e7352d5afd5f2f3826d15f51e83aca16bc0be9c05  $source_zip" | sha256sum --check --status
 
       - name: Checkout official Ars Magica Legacy 1.20.1 base
         uses: actions/checkout@v4
