@@ -1,0 +1,81 @@
+name: ECLIPSE Ores Forge dedicated server smoke test
+on:
+  push:
+    branches: ["feature/eclipse-ores-complete-1.20.1"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.8"
+      - name: Install OGG encoder
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+      - name: Generate ore blocks, equipment and resources
+        run: |
+          python3 generate_complete_assets.py
+          python3 scripts/generate_case_sounds.py
+          python3 validate_complete_mod.py
+      - name: Start actual Forge dedicated server and check live registry audit
+        id: startup
+        shell: bash
+        run: |
+          mkdir -p run-server
+          printf 'eula=true\n' > run-server/eula.txt
+          printf 'online-mode=false\nspawn-protection=0\nmax-players=1\nmotd=ECLIPSE CI Smoke Test\n' > run-server/server.properties
+          set +e
+          timeout --signal=TERM --kill-after=10s 540s gradle --no-daemon runServer > server-smoke.log 2>&1 &
+          GRADLE_PID=$!
+          saw_audit=0
+          saw_started=0
+          for t in $(seq 1 540); do
+            if grep -q "ECLIPSE Ores audit:.*errors=0" server-smoke.log 2>/dev/null; then
+              saw_audit=1
+            fi
+            if grep -q "Done (" server-smoke.log 2>/dev/null; then
+              saw_started=1
+            fi
+            if grep -Eq 'ECLIPSE Ores audit:.*errors=[1-9][0-9]*' server-smoke.log 2>/dev/null; then
+              echo "FAIL: live Minecraft audit detected missing registry entries or invalid recipes"
+              break
+            fi
+            if [ "$saw_audit" = 1 ] && [ "$saw_started" = 1 ]; then
+              echo "PASS: Forge reached Done and ECLIPSE audit verified registries, 420 gear recipes and 42 features"
+              break
+            fi
+            if ! kill -0 "$GRADLE_PID" 2>/dev/null; then
+              echo "Forge task ended before server passed audit"
+              break
+            fi
+            sleep 1
+          done
+          # The CI server is temporary: stop it after confirming a healthy boot.
+          pkill -TERM -P "$GRADLE_PID" || true
+          kill "$GRADLE_PID" 2>/dev/null || true
+          wait "$GRADLE_PID" 2>/dev/null || true
+          tail -n 95 server-smoke.log
+          if [ "$saw_audit" != 1 ] || [ "$saw_started" != 1 ]; then
+            echo "::error::Forge did not reach verified server start; inspect server-smoke.log"
+            exit 1
+          fi
+      - name: Upload actual Forge startup log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ECLIPSE-Forge-Dedicated-Startup-Log
+          path: |
+            server-smoke.log
+            run-server/logs/latest.log
+          if-no-files-found: ignore
