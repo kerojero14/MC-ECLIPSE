@@ -3,13 +3,14 @@ name: Build ECLIPSE Dungeons & Bosse (Forge 1.20.1)
 on:
   push:
     branches:
-      - build/forge-1.20.1-dungeons-bosses
+      - feature/dungeons-playable-v0.8
     paths:
       - 'dungeons-bosses/upload/*.zip'
       - 'dungeons-bosses/source/**'
       - 'dungeons-bosses/patch_compiler_v07.py'
       - 'dungeons-bosses/rename_namespace.py'
       - '.github/workflows/eclipse-dungeons-bosses.yml'
+      - 'dungeons-bosses/v08/**'
   workflow_dispatch:
 
 permissions:
@@ -73,6 +74,17 @@ jobs:
           test -d "$PROJECT_DIR/src/main/resources/data/eclipse_dungeons/structures"
           test -d "$PROJECT_DIR/src/main/resources/assets/eclipse_dungeons"
 
+      - name: Add Creative inventory, eggs, weapons, armor and fixed Worldgen
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/dungeons-bosses/v08/upgrade_v08.py" "$PROJECT_DIR"
+          python3 - <<'PY'
+          import json, pathlib, os
+          p=pathlib.Path(os.environ['PROJECT_DIR'])/'src/main/resources/data/eclipse_dungeons/worldgen/structure'
+          for f in p.glob('*.json'): assert 'spawn_overrides' in json.loads(f.read_text()), f
+          print('Validated Forge 1.20.1 spawn_overrides:',len(list(p.glob('*.json'))))
+          PY
+
       - name: Compile and reobfuscate Forge JAR
         shell: bash
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
@@ -87,14 +99,14 @@ jobs:
             echo "::error::No compiled Forge JAR found"
             exit 1
           fi
-          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar
-          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons.jar > SHA256SUMS.txt)
+          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons.jar
+          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons.jar > SHA256SUMS.txt)
           ls -lh dist
 
       - name: Upload Forge JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.7.1-eclipse_dungeons
+          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons
           path: dist/*
           if-no-files-found: error
           retention-days: 30
