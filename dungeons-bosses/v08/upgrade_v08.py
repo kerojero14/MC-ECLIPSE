@@ -38,7 +38,7 @@ once("    public static final DeferredRegister<EntityType<?>> ENTITIES = Deferre
     public static final RegistryObject<CreativeModeTab> DUNGEON_TAB =
             TABS.register("dungeons_bosses", () -> CreativeModeTab.builder()
                     .title(Component.literal("ECLIPSE Dungeons & Bosse"))
-                    .icon(() -> new ItemStack(TOME.get()))
+                    .icon(() -> new ItemStack(net.minecraft.world.item.Items.NETHER_STAR))
                     .displayItems((parameters, output) -> {
                         for (RegistryObject<Item> item : ITEMS.getEntries()) output.accept(item.get());
                     }).build());""","creative tab")
