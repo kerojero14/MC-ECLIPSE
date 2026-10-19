@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/arsmagica-startup-diagnostics.yml'
+      - 'arsmagica-fixes/**'
 
 permissions:
   contents: read
