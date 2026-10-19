@@ -91,9 +91,21 @@ once("""        }
     public static void register(IEventBus bus) {""","armor registrations")
 once("        ENTITIES.register(bus);\n        bus.addListener", "        ENTITIES.register(bus);\n        TABS.register(bus);\n        bus.addListener","tab registration")
 registry.write_text(text)
-for file in (pathlib.Path(__file__).parent / "com/eclipse/item").glob("*.java"):
-    target = java/"item"/file.name
+overlay = pathlib.Path(__file__).parent/"com/eclipse"
+for file in overlay.rglob("*.java"):
+    target = java / file.relative_to(overlay)
+    target.parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(file,target)
+client = java/"client/EclipseClient.java"
+c=client.read_text()
+marker="        event.registerLayerDefinition(EclipseBossModel.LAYER, EclipseBossModel::createBodyLayer);"
+assert marker in c
+client.write_text(c.replace(marker,marker+"\n        event.registerLayerDefinition(EclipseEliteModel.LAYER, EclipseEliteModel::createBodyLayer);"))
+renderer=java/"client/EclipseEliteRenderer.java"
+rr=renderer.read_text()
+needle="new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE))"
+assert needle in rr
+renderer.write_text(rr.replace(needle,"new EclipseEliteModel(context.bakeLayer(EclipseEliteModel.LAYER))"))
 
 # Pin exactly the platform requested by the user.
 gradle = root/"build.gradle"
