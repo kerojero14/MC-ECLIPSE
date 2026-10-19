@@ -134,6 +134,22 @@ jobs:
       - name: Java 17 parser for merged source
         run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
 
+      - name: Use upstream's current official Maven host
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          file = Path('arsmagica-upstream/build.gradle.kts')
+          content = file.read_text(encoding='utf-8')
+          previous = 'https://minecraftschurli.ddns.net/repository/maven-public/'
+          current = 'https://maven.minecraftschurli.at/maven-public'
+          if previous not in content:
+              raise RuntimeError('Legacy Maven repository URL changed upstream; review before replacing')
+          file.write_text(content.replace(previous, current), encoding='utf-8')
+          print('Maven repository switched to the official address from the upstream README')
+          PY
+
       - name: ForgeGradle build and reobfuscation
         shell: bash
         run: |
