@@ -13,7 +13,7 @@ import wave
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ASSETS = ROOT / 'src' / 'main' / 'resources' / 'assets' / 'eclipse'
+ASSETS = ROOT / 'src' / 'main' / 'resources' / 'assets' / 'eclipse_ores'
 SAMPLE_RATE = 24000
 PI2 = math.tau
 SOUNDS = {
@@ -124,7 +124,7 @@ def main() -> None:
             print(f'{name}: {duration:.2f}s, {output.stat().st_size} bytes')
     definitions = {
         key: {'subtitle': f'subtitles.eclipse.{key}',
-              'sounds': [{'name': 'eclipse:'+key, 'stream': False, 'volume': 1.0}]}
+              'sounds': [{'name': 'eclipse_ores:'+key, 'stream': False, 'volume': 1.0}]}
         for key in SOUNDS
     }
     (ASSETS / 'sounds.json').write_text(json.dumps(definitions, indent=2) + '\n', encoding='utf-8')
