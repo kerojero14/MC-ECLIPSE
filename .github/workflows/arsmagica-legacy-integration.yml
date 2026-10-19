@@ -6,6 +6,7 @@ on:
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
+      - 'arsmagica-fixes/**'
 
 permissions:
   contents: read
