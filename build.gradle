@@ -16,6 +16,7 @@ minecraft {
         }
         server {
             workingDirectory project.file('run-server')
+            args 'nogui'
             property 'forge.logging.console.level', 'info'
             mods { eclipse { source sourceSets.main } }
         }
