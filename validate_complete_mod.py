@@ -76,6 +76,9 @@ for family,kinds in family_groups.items():
 for name in expected_gear:
     recipe=jread(DATA/'recipes/gear'/f'{name}.json')
     check(recipe.get('type')=='minecraft:crafting_shaped',f'Gear crafting recipe {name}')
+    pattern=set(''.join(recipe.get('pattern',[])))-{' '}
+    keys=set(recipe.get('key',{}))
+    check(pattern==keys,f'Unused or undefined crafting symbol in {name}: pattern={pattern}, keys={keys}')
     check(recipe.get('result',{}).get('item')==f'{NS}:{name}',f'Craft output mismatch {name}')
     for item in recipe.get('key',{}).values():
         item_id=item.get('item','')

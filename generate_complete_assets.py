@@ -331,7 +331,7 @@ def ore_loot(block,raw):
 def shaped(name,pattern,ingredients):
     emit(DATA/'recipes/gear'/f'{name}.json',{'type':'minecraft:crafting_shaped',
         'pattern':pattern,'key':{k:{'item':f'{NS}:{v}' if v!='minecraft:stick' else v}
-                               for k,v in ingredients.items()},
+                               for k,v in ingredients.items() if any(k in row for row in pattern)},
         'result':{'item':f'{NS}:{name}'}})
     COUNT['recipes']+=1
 def shapeless(name,ingredients,result):
@@ -367,7 +367,7 @@ def worldgen(name,host,rank,blocks):
         y0,y1=[(-40,160),(-54,93),(-60,35),(-60,-3),(-62,-20),(-63,-40)][rank]
     chance=[1,3,7,20,105,350][rank]
     size=[7,6,5,4,3,2][rank]
-    count=[10,7,3,2,1,1][rank]
+    count=[5,7,3,2,1,1][rank]
     feature={'type':'minecraft:ore','config':{
         'size':size,'discard_chance_on_air_exposure':0.0,'targets':targets}}
     emit(DATA/'worldgen/configured_feature'/f'{name}.json',feature)

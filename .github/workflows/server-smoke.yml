@@ -47,6 +47,10 @@ jobs:
             if grep -q "Done (" server-smoke.log 2>/dev/null; then
               saw_started=1
             fi
+            if grep -Eq 'ECLIPSE Ores audit:.*errors=[1-9][0-9]*' server-smoke.log 2>/dev/null; then
+              echo "FAIL: live Minecraft audit detected missing registry entries or invalid recipes"
+              break
+            fi
             if [ "$saw_audit" = 1 ] && [ "$saw_started" = 1 ]; then
               echo "PASS: Forge reached Done and ECLIPSE audit verified registries, 420 gear recipes and 42 features"
               break
