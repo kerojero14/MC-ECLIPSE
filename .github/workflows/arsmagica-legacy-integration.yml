@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
+      - '.github/workflows/arsmagica-legacy-integration.yml'
 
 permissions:
   contents: read
@@ -85,6 +86,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          # Make the v0.36 installer match the level-up occurrences only.
+          # Upstream also has a respawn formula without this trailing space.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('restoration/tools/apply_restoration.py')
+          s=p.read_text(encoding='utf-8')
+          fixes=(
+              ("'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get() ':"),
+              ("'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get() ':"),
+          )
+          for before, after in fixes:
+              if s.count(before) != 1:
+                  raise RuntimeError('Unexpected mana progression installer anchor: ' + before)
+              s=s.replace(before,after,1)
+          p.write_text(s,encoding='utf-8')
+          PY
           python3 restoration/tools/apply_restoration.py arsmagica-upstream
           grep -q '^mod_id=arsmagicalegacy$' arsmagica-upstream/gradle.properties
           grep -q '^forge_version=47.4.10$' arsmagica-upstream/gradle.properties
