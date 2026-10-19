@@ -47,17 +47,15 @@ public final class CaseScreen extends AbstractContainerScreen<CaseMenu>{
         return WIN*(1.0-Math.pow(1.0-x,3.0));
     }
     private SoundEvent winSound() {
-        // The reward is selected on the server. Sound rarity depends on the actual item,
-        // never on a client-side roll or only on the rarity of the case.
+        // The server-validated item decides the reward sound, not a client roll.
         Item reward=menu.reward.getItem();
-        if(reward==EclipseMod.GEAR.get("eclipsium_greatsword").get()
-            || reward==EclipseMod.GEAR.get("firstlight_crown").get())
-            return CaseSounds.MYTHIC_REWARD.get();
-        if(reward==EclipseMod.GEAR.get("kinglight_blade").get()
-            || reward==EclipseMod.GEAR.get("void_reaper").get()
-            || reward==EclipseMod.GEAR.get("starfall_bow").get()
-            || reward==EclipseMod.GEAR.get("sunbound_helm").get())
-            return CaseSounds.LEGENDARY_REWARD.get();
+        if(reward instanceof OreTypes.OreEquipment gear) {
+            return switch(gear.family().rank) {
+                case 5 -> CaseSounds.MYTHIC_REWARD.get();
+                case 4 -> CaseSounds.LEGENDARY_REWARD.get();
+                default -> CaseSounds.REWARD.get();
+            };
+        }
         return CaseSounds.REWARD.get();
     }
     @Override protected void containerTick(){
