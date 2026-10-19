@@ -75,7 +75,6 @@ once("""        }
 """        }
         for (String family : new String[]{"scarlet","ashchain","starfall"}) {
             for (ArmorItem.Type part : ArmorItem.Type.values()) {
-                if (part == ArmorItem.Type.BODY) continue;
                 String piece = switch (part) {
                     case HELMET -> "helmet";
                     case CHESTPLATE -> "chestplate";
@@ -92,7 +91,7 @@ once("""        }
     public static void register(IEventBus bus) {""","armor registrations")
 once("        ENTITIES.register(bus);\n        bus.addListener", "        ENTITIES.register(bus);\n        TABS.register(bus);\n        bus.addListener","tab registration")
 registry.write_text(text)
-for file in (root/"dungeons-bosses/v08/com/eclipse/item").glob("*.java"):
+for file in (pathlib.Path(__file__).parent / "com/eclipse/item").glob("*.java"):
     target = java/"item"/file.name
     shutil.copyfile(file,target)
 
