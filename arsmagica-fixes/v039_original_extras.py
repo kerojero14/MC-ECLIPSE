@@ -520,7 +520,7 @@ replace_one(handler,
 textures = {
   "air_sled":"minecraft:item/feather", "water_orbs":"minecraft:item/heart_of_the_sea",
   "fire_ears":"minecraft:item/blaze_powder", "earth_armor":"minecraft:item/iron_chestplate",
-  "winter_arm":"minecraft:item/snowball", "lightning_charm":"minecraft:item/lightning_rod",
+  "winter_arm":"minecraft:item/snowball", "lightning_charm":"minecraft:item/amethyst_shard",
   "nature_scythe":"minecraft:item/iron_hoe", "life_ward":"minecraft:item/golden_apple",
   "arcane_spellbook":"minecraft:item/enchanted_book", "ender_boots":"minecraft:item/ender_pearl",
   "magic_broom":"minecraft:item/stick"
@@ -559,5 +559,5 @@ txt = gradle.read_text(encoding="utf-8")
 previous = "mod_version=1.5.0-restored.38"
 if txt.count(previous) != 1:
     raise RuntimeError("Cannot set v0.39 from expected v0.38 build")
-gradle.write_text(txt.replace(previous,"mod_version=1.5.0-restored.39",1),encoding="utf-8")
-print("Applied original feature restoration v0.39: 13 Flicker modes, 10 guardian relics, broom auto-collector.")
+gradle.write_text(txt.replace(previous,"mod_version=1.5.0-restored.39.1",1),encoding="utf-8")
+print("Applied original feature restoration v0.39.1: 13 Flicker modes, 10 guardian relics, broom auto-collector.")
