@@ -1,82 +1,133 @@
-name: ECLIPSE Ars Magica 2 - Forge integration
+name: Ars Magica Restored - Forge 1.20.1
+
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'ECLIPSE_ArsMagica2_Restoration_Source_1.20.1_v*.zip'
+      - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
+
 permissions:
   contents: read
+
+concurrency:
+  group: arsmagica-restored-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  forge-1_20_1:
+  build-arsmagica-restored:
+    name: Build Ars Magica Restored (Forge 47.4.10, Java 17)
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - name: Checkout MC-ECLIPSE
         uses: actions/checkout@v4
-      - name: Unpack newest restoration ZIP
+
+      - name: Select and extract v0.36 restoration source
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t packages < <(find . -maxdepth 1 -type f -name 'ECLIPSE_ArsMagica2_Restoration_Source_1.20.1_v*.zip' | sort -V)
-          if (( ${#packages[@]} == 0 )); then
-            echo 'Upload the restoration source ZIP into the repository root first.' >&2
+          source_zip="ArsMagica_Restored_Forge_1.20.1_Source_v0.36.zip"
+          if [[ ! -f "$source_zip" ]]; then
+            echo "::error::Missing $source_zip at repository root. Upload the original unmodified ZIP from ChatGPT; a GitHub workflow file alone cannot contain the local source archive."
             exit 1
           fi
-          chosen="${packages[-1]}"
+          unzip -tq "$source_zip"
           mkdir -p restoration
-          unzip -q -o "$chosen" -d restoration
+          unzip -q "$source_zip" -d restoration
+          test -f restoration/BUILD_HANDOFF_v0.36.json
           test -f restoration/tools/apply_restoration.py
-          sha256sum "$chosen" | tee restoration_source.sha256
-      - name: Checkout official Ars Magica Legacy 1.20.1
+          test -d restoration/overlay/src/main/java
+          python3 - <<'PY'
+          import json
+          p=json.load(open('restoration/BUILD_HANDOFF_v0.36.json',encoding='utf-8'))
+          assert p['source_version']=='0.36', p
+          assert p['mod_id']=='arsmagicalegacy', p
+          assert p['minecraft_version']=='1.20.1', p
+          assert p['forge_target']=='47.4.10', p
+          print('Validated source handoff:',p['source_version'],p['mod_id'],p['forge_target'])
+          PY
+          sha256sum "$source_zip" | tee source_sha256.txt
+
+      - name: Checkout official Ars Magica Legacy 1.20.1 base
         uses: actions/checkout@v4
         with:
           repository: MinecraftschurliMods/Ars-Magica-Legacy
           ref: version/1.20.1
           path: arsmagica-upstream
           persist-credentials: false
-      - name: Setup Java 17
+
+      - name: Install Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Setup Python 3.11
+
+      - name: Install Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Static and mock checks
+
+      - name: Check v0.36 source and game rules
+        shell: bash
         run: |
-          python -m pip install -r restoration/ci/requirements-build.txt
-          python restoration/tools/check_java17_syntax.py
-          python restoration/tools/validate_overlay.py
-          python restoration/tools/test_v16_original_aoe_java.py
-          python restoration/tools/test_v16_guardian_ai_java.py
-      - name: Merge source patch
-        run: python restoration/tools/apply_restoration.py arsmagica-upstream
-      - name: Java 17 syntax of merged sources
-        run: python restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
-      - name: ForgeGradle compilation
+          set -euo pipefail
+          python3 -m pip install -r restoration/ci/requirements-build.txt
+          python3 restoration/tools/check_java17_syntax.py
+          python3 restoration/tools/validate_overlay.py
+          python3 restoration/tools/test_v36_spell_editor_server.py
+          python3 restoration/tools/test_v35_skill_gui_flicker_java.py
+          python3 restoration/tools/test_v34_spell_cast_xp_java.py
+          python3 restoration/tools/test_v33_skill_crafting_java.py
+          python3 restoration/tools/test_v30_mana_burnout_xp_java.py
+
+      - name: Apply restoration v0.36 to upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 restoration/tools/apply_restoration.py arsmagica-upstream
+          grep -q '^mod_id=arsmagicalegacy$' arsmagica-upstream/gradle.properties
+          grep -q '^forge_version=47.4.10$' arsmagica-upstream/gradle.properties
+          grep -q '^mod_name=Ars Magica: Restored$' arsmagica-upstream/gradle.properties
+
+      - name: Java 17 parser for merged source
+        run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
+
+      - name: ForgeGradle build and reobfuscation
         shell: bash
         run: |
           set -o pipefail
           cd arsmagica-upstream
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace --warning-mode all build 2>&1 | tee ../forge-build.log
-      - name: Validate JAR
-        run: python restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
-      - name: Upload logs on success or failure
+          ./gradlew --no-daemon --stacktrace build 2>&1 | tee ../forge-build.log
+
+      - name: Verify authentic mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
+          mkdir -p dist
+          find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' -exec cp {} dist/ \;
+          test "$(find dist -name '*.jar' | wc -l)" -eq 1
+          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+          unzip -p dist/*.jar META-INF/mods.toml | grep -q 'arsmagicalegacy'
+
+      - name: Upload diagnostics (also when failed)
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eclipse-arsmagica-build-logs
+          name: ars-magica-restored-v0.36-build-logs
           path: |
             forge-build.log
-            restoration_source.sha256
+            source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
           if-no-files-found: warn
-      - name: Upload candidate JAR after successful compile
+          retention-days: 14
+
+      - name: Upload playable candidate JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: eclipse-arsmagica-forge-1.20.1-candidate
-          path: arsmagica-upstream/build/libs/*.jar
+          name: ArsMagica_Restored_Forge_1.20.1_v0.36
+          path: dist/*
           if-no-files-found: error
+          retention-days: 30
