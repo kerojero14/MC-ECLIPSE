@@ -79,7 +79,7 @@ jobs:
           python3 restoration/tools/test_v35_skill_gui_flicker_java.py
           python3 restoration/tools/test_v34_spell_cast_xp_java.py
           python3 restoration/tools/test_v33_skill_crafting_java.py
-          python3 restoration/tools/test_v30_mana_burnout_xp_java.py
+          python3 restoration/tools/test_v29_altar_book_lock_java.py
 
       - name: Apply restoration v0.36 to upstream
         shell: bash
