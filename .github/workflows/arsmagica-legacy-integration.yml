@@ -242,7 +242,7 @@ jobs:
           set -euo pipefail
           python3 restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
           mkdir -p dist
-          find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' -exec cp {} dist/ \;
+          find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' ! -name '*-api.jar' ! -name '*-deobf.jar' -exec cp {} dist/ \;
           test "$(find dist -name '*.jar' | wc -l)" -eq 1
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
           unzip -p dist/*.jar META-INF/mods.toml | grep -q 'arsmagicalegacy'
