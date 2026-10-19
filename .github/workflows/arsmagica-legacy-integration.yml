@@ -104,6 +104,28 @@ jobs:
               s=s.replace(before,after,1)
           p.write_text(s,encoding='utf-8')
           PY
+          # Keep upstream-generated resources when an overlay would replace an
+          # existing recipe/model with an incompatible ID. Original sources
+          # remain unchanged in the archive; only the temporary checkout is filtered.
+          python3 - <<'PY'
+          from pathlib import Path
+          overlay=Path('restoration/overlay')
+          upstream=Path('arsmagica-upstream')
+          skipped=[]
+          for source in sorted(overlay.rglob('*')):
+              if not source.is_file():
+                  continue
+              relative=source.relative_to(overlay)
+              target=upstream / relative
+              if target.exists() and source.read_bytes()!=target.read_bytes():
+                  if not relative.as_posix().startswith('src/main/generated/'):
+                      raise RuntimeError(f'Unexpected Java or resource collision: {relative}')
+                  skipped.append(relative.as_posix())
+                  source.unlink()
+          print('Preserved upstream-generated resources (conflicting overlay skipped):',len(skipped))
+          for name in skipped:
+              print('  preserved:',name)
+          PY
           python3 restoration/tools/apply_restoration.py arsmagica-upstream
           grep -q '^mod_id=arsmagicalegacy$' arsmagica-upstream/gradle.properties
           grep -q '^forge_version=47.4.10$' arsmagica-upstream/gradle.properties
