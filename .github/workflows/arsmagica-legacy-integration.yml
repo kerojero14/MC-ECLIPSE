@@ -165,6 +165,39 @@ jobs:
           p.write_text(s.replace(old,new,1),encoding='utf-8')
           PY
 
+      - name: Fix three Minecraft 1.20.1 API signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy')
+          fixes={
+              'common/entity/EclipseOriginalElemental.java': (
+                  'protected boolean removeWhenFarAway(double distanceToClosestPlayer)',
+                  'public boolean removeWhenFarAway(double distanceToClosestPlayer)'
+              ),
+              'common/spell/component/Appropriation.java': (
+                  'level.registryAccess().registryOrThrow(Registries.BLOCK), holder.getCompound(DATA)',
+                  'net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), holder.getCompound(DATA)'
+              ),
+              'common/block/machine/ArcaneMachineBlockEntity.java': (
+                  'r.assemble(level.registryAccess())',
+                  'r.assemble(new SimpleContainer(input.copy()), level.registryAccess())'
+              ),
+          }
+          for rel,(before,after) in fixes.items():
+              p=root / rel
+              source=p.read_text(encoding='utf-8')
+              if source.count(before)!=1:
+                  raise RuntimeError('Minecraft 1.20.1 signature changed: '+rel)
+              p.write_text(source.replace(before,after,1),encoding='utf-8')
+              print('Updated Forge 47.4.10 signature:',rel)
+          PY
+
+      - uses: gradle/actions/setup-gradle@v4
+        name: Setup Gradle dependency cache
+
       - name: ForgeGradle build and reobfuscation
         shell: bash
         run: |
