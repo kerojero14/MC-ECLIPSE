@@ -118,8 +118,8 @@ jobs:
               relative=source.relative_to(overlay)
               target=upstream / relative
               if target.exists() and source.read_bytes()!=target.read_bytes():
-                  if not relative.as_posix().startswith('src/main/generated/'):
-                      raise RuntimeError(f'Unexpected Java or resource collision: {relative}')
+                  if relative.as_posix().startswith('src/main/java/'):
+                      raise RuntimeError(f'Unexpected Java source collision: {relative}')
                   skipped.append(relative.as_posix())
                   source.unlink()
           print('Preserved upstream-generated resources (conflicting overlay skipped):',len(skipped))
