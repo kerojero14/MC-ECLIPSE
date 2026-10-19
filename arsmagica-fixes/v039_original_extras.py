@@ -87,7 +87,7 @@ public final class EclipseFlickerExtraOperators {
 
     private static boolean butchery(ServerLevel level, BlockPos origin) {
         for (Animal animal : level.getEntitiesOfClass(Animal.class, new AABB(origin).inflate(5),
-                a -> a.isAlive() && a.!a.isBaby())) {
+                a -> a.isAlive() && !a.isBaby())) {
             if (!energy(level, origin, 15)) return false;
             animal.hurt(level.damageSources().magic(), 6.0f);
             return true;
@@ -213,7 +213,7 @@ public final class EclipseFlickerExtraOperators {
     private static boolean progeny(ServerLevel level, BlockPos origin) {
         if (level.getGameTime() % 240 != 0) return false;
         List<Animal> animals = level.getEntitiesOfClass(Animal.class,
-                new AABB(origin).inflate(5), a -> a.isAlive() && a.!a.isBaby());
+                new AABB(origin).inflate(5), a -> a.isAlive() && !a.isBaby());
         if (animals.size() < 2 || animals.size() >= 12) return false;
         for (Animal a : animals) {
             for (Animal b : animals) {
