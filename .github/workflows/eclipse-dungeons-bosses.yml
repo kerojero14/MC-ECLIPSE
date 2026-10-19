@@ -89,6 +89,24 @@ jobs:
         shell: bash
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
 
+      - name: Headless Forge server worldgen registry smoke test
+        shell: bash
+        run: |
+          mkdir -p "$PROJECT_DIR/run_server"
+          printf 'eula=true\n' > "$PROJECT_DIR/run_server/eula.txt"
+          echo "Starting Forge 1.20.1 server to parse worldgen and entity registries..."
+          set +e
+          timeout --signal=SIGINT --kill-after=15s 180s gradle --no-daemon -p "$PROJECT_DIR" runServer > "$RUNNER_TEMP/eclipse_server_smoke.log" 2>&1
+          code=$?
+          set -e
+          tail -n 85 "$RUNNER_TEMP/eclipse_server_smoke.log"
+          if grep -Eqi 'Done \([0-9.]+s\)!|Done \([0-9.]+s\)' "$RUNNER_TEMP/eclipse_server_smoke.log"; then
+            echo "Forge worldgen registry smoke: SERVER STARTED"
+          else
+            echo "::error::Forge server failed to finish startup (exit code $code), inspect logs."
+            exit 1
+          fi
+
       - name: Collect JAR and checksum
         shell: bash
         run: |
