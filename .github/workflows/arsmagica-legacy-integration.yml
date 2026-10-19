@@ -150,6 +150,21 @@ jobs:
           print('Maven repository switched to the official address from the upstream README')
           PY
 
+      - name: Correct Forge 1.20.1 ItemTossEvent import
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/handler/BoundToolHandler.java')
+          old='import net.minecraftforge.event.entity.player.ItemTossEvent;'
+          new='import net.minecraftforge.event.entity.item.ItemTossEvent;'
+          s=p.read_text(encoding='utf-8')
+          if s.count(old)!=1:
+              raise RuntimeError('ItemTossEvent import changed, review Forge 47.x source')
+          p.write_text(s.replace(old,new,1),encoding='utf-8')
+          PY
+
       - name: ForgeGradle build and reobfuscation
         shell: bash
         run: |
