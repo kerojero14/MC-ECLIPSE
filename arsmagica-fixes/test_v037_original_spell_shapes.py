@@ -15,11 +15,11 @@ root = Path(sys.argv[1])
 src = root / "src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 chain = (src / "common/spell/shape/Chain.java").read_text(encoding="utf-8")
 stats = (src / "common/spell/SpellPartStats.java").read_text(encoding="utf-8")
-assert "SpellPartStats.PROCS" in chain and re.search(r"\\bPROCS,", stats), "Original proc modifier stat missing"
+assert "SpellPartStats.PROCS" in chain and "    PROCS," in stats, "Original proc modifier stat missing"
 assert "helper.trace(caster, level, 8, true," in chain, "Original initial ray reach must be 8 blocks"
 assert "getModifiedStat(8, SpellPartStats.RANGE" in chain, "Original jump radius default must be 8"
 assert "getModifiedStat(3, SpellPartStats.PROCS" in chain, "Original 3-target proc budget missing"
-assert re.search(r"boolean isContinuous\\(\\)\\s*\\{\\s*return false;", chain), "Chain must cast instantly"
+assert "public boolean isContinuous() {\n        return false;" in chain, "Chain must cast instantly"
 assert "visited.add(initial)" in chain, "Initial hit must never be revisited"
 assert "visited.addAll(Arrays.asList(ignore))" in chain, "Caster must be excluded"
 assert "candidate instanceof LivingEntity living" in chain and "!living.isAlive()" in chain
