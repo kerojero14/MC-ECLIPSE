@@ -107,6 +107,28 @@ needle="new HumanoidModel<>(context.bakeLayer(ModelLayers.ZOMBIE))"
 assert needle in rr
 renderer.write_text(rr.replace(needle,"new EclipseEliteModel(context.bakeLayer(EclipseEliteModel.LAYER))"))
 
+# Crafted dungeon keys have an in-world use: bypass a solved-or-unsolved rune cipher once.
+rune_entity=java/"blocks/RuneLockBlockEntity.java"
+x=rune_entity.read_text()
+anchor="    public boolean solved() { return solved; }"
+assert anchor in x
+rune_entity.write_text(x.replace(anchor,anchor+"\n    public void unlockWithKey() { solved=true; step=3; setChanged(); }"))
+rune_block=java/"blocks/RuneLockBlock.java"
+x=rune_block.read_text()
+anchor='        if (!player.isShiftKeyDown()) {'
+assert anchor in x
+x=x.replace(anchor,'''        if (player.getItemInHand(hand).is(EclipseRegistries.DUNGEON_KEY.get())) {
+            lock.unlockWithKey();
+            if (!player.getAbilities().instabuild) player.getItemInHand(hand).shrink(1);
+            server.playSound(null,pos,EclipseRegistries.RUNE_SECRET.get(),SoundSource.BLOCKS,1.0f,0.9f);
+            net.minecraft.world.level.block.Block.popResource(server,pos.above(),
+                    new ItemStack(EclipseRegistries.ASTRAL_FRAGMENT.get(),1));
+            sp.sendSystemMessage(Component.literal("§6Der Dungeonschlüssel hat den Runenverschluss geöffnet!"));
+            return InteractionResult.CONSUME;
+        }
+'''+anchor)
+rune_block.write_text(x)
+
 # Pin exactly the platform requested by the user.
 gradle = root/"build.gradle"
 g=gradle.read_text()
