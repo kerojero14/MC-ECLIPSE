@@ -1,0 +1,27 @@
+name: Ars Magica Maven TLS diagnostics
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/arsmagica-maven-probe.yml'
+permissions:
+  contents: read
+jobs:
+  maven-cert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect maintained Maven host without downloading dependencies
+        shell: bash
+        run: |
+          set -uo pipefail
+          host=minecraftschurli.ddns.net
+          url="https://$host/repository/maven-public/com/github/minecraftschurlimods/simplenetlib/1.20.1-1.0-SNAPSHOT/maven-metadata.xml"
+          echo "=== Presented TLS certificate ==="
+          echo | timeout 12 openssl s_client -connect "$host:443" -servername "$host" -showcerts 2>/dev/null | openssl x509 -noout -sha256 -fingerprint -subject -issuer -dates -ext subjectAltName
+          echo "=== Certificate hostname and expiry checks ==="
+          echo | timeout 12 openssl s_client -connect "$host:443" -servername "$host" 2>/dev/null | openssl x509 -noout -checkhost "$host" -checkend 86400
+          echo "=== Trusted curl HEAD ==="
+          curl --head --location --max-time 18 --silent --show-error --output /dev/null --write-out 'Trusted HTTP status: %{http_code} error: %{errormsg}\n' "$url" || true
+          echo "=== Diagnostic insecure curl HEAD (no download) ==="
+          curl --insecure --head --location --max-time 18 --silent --show-error --output /dev/null --write-out 'Diagnostic HTTP status: %{http_code} error: %{errormsg}\n' "$url" || true
