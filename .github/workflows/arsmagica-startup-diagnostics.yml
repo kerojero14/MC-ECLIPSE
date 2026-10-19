@@ -291,7 +291,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.39
+          name: ArsMagica_Restored_Forge_1.20.1_v0.39.1
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -321,7 +321,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v039-client-startup-diagnostics
+          name: arsmagica-v0391-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-client-status.txt
