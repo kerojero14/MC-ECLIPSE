@@ -39,7 +39,7 @@ final class OreAudit {
         Registry<PlacedFeature> placed=server.registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
         for(OreTypes.Family family:EclipseMod.FAMILIES) {
             String name=family.name;
-            if(!ForgeRegistries.BLOCKS.getValue(id(name)).equals(Blocks.AIR))blocks++;
+            if(ForgeRegistries.BLOCKS.getValue(id(name))!=null && ForgeRegistries.BLOCKS.getValue(id(name))!=Blocks.AIR)blocks++;
             else errors.add("unregistered ore "+name);
             if(family.deepslate!=null) {
                 if(ForgeRegistries.BLOCKS.getValue(id(name+"_deepslate"))!=Blocks.AIR)blocks++;

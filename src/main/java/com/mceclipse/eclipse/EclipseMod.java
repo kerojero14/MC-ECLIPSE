@@ -144,6 +144,7 @@ public final class EclipseMod {
         MinecraftForge.EVENT_BUS.register(new MobCases());
         MinecraftForge.EVENT_BUS.register(new BossCases());
         MinecraftForge.EVENT_BUS.register(new OreAbilities());
+        MinecraftForge.EVENT_BUS.register(new OreAudit());
     }
 
     private void tabContents(BuildCreativeModeTabContentsEvent event) {

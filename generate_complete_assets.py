@@ -87,7 +87,7 @@ def png(path,pixels):
     rgba=len(pixels[0][0])==4
     body=(b'\x89PNG\r\n\x1a\n'
           +chunk(b'IHDR',struct.pack('>IIBBBBB',width,height,8,6 if rgba else 2,0,0,0))
-          +chunk(b'IDAT',zlib.compress(buf,9))+chunk(b'IEND',b'')
+          +chunk(b'IDAT',zlib.compress(buf,9))+chunk(b'IEND',b''))
     path.write_bytes(body)
 
 def clamp(x):return max(0,min(255,round(x)))
