@@ -1,0 +1,302 @@
+name: Ars Magica Restored - Client Startup Diagnostics
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/arsmagica-startup-diagnostics.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arsmagica-startup-diagnostics-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-arsmagica-restored:
+    name: Build Ars Magica Restored (Forge 47.4.10, Java 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout MC-ECLIPSE
+        uses: actions/checkout@v4
+
+      - name: Select and extract v0.36 restoration source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_zip="ArsMagica_Restored_Forge_1.20.1_Source_v0.36.zip"
+          if [[ ! -f "$source_zip" ]]; then
+            echo "::error::Missing $source_zip at repository root. Upload the original unmodified ZIP from ChatGPT; a GitHub workflow file alone cannot contain the local source archive."
+            exit 1
+          fi
+          unzip -tq "$source_zip"
+          mkdir -p restoration
+          unzip -q "$source_zip" -d restoration
+          test -f restoration/BUILD_HANDOFF_v0.36.json
+          test -f restoration/tools/apply_restoration.py
+          test -d restoration/overlay/src/main/java
+          python3 - <<'PY'
+          import json
+          p=json.load(open('restoration/BUILD_HANDOFF_v0.36.json',encoding='utf-8'))
+          assert p['source_version']=='0.36', p
+          assert p['mod_id']=='arsmagicalegacy', p
+          assert p['minecraft_version']=='1.20.1', p
+          assert p['forge_target']=='47.4.10', p
+          print('Validated source handoff:',p['source_version'],p['mod_id'],p['forge_target'])
+          PY
+          sha256sum "$source_zip" | tee source_sha256.txt
+          echo "058bbf3a58176e57ebd7dd2e7352d5afd5f2f3826d15f51e83aca16bc0be9c05  $source_zip" | sha256sum --check --status
+
+      - name: Checkout official Ars Magica Legacy 1.20.1 base
+        uses: actions/checkout@v4
+        with:
+          repository: MinecraftschurliMods/Ars-Magica-Legacy
+          ref: version/1.20.1
+          path: arsmagica-upstream
+          persist-credentials: false
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check v0.36 source and game rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r restoration/ci/requirements-build.txt
+          python3 restoration/tools/check_java17_syntax.py
+          python3 restoration/tools/validate_overlay.py
+          python3 restoration/tools/test_v36_spell_editor_server.py
+          python3 restoration/tools/test_v35_skill_gui_flicker_java.py
+          python3 restoration/tools/test_v34_spell_cast_xp_java.py
+          python3 restoration/tools/test_v33_skill_crafting_java.py
+          python3 restoration/tools/test_v29_altar_book_lock_java.py
+
+      - name: Apply restoration v0.36 to upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Make the v0.36 installer match the level-up occurrences only.
+          # Upstream also has a respawn formula without this trailing space.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('restoration/tools/apply_restoration.py')
+          s=p.read_text(encoding='utf-8')
+          fixes=(
+              ("'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get() ':"),
+              ("'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get() ':"),
+          )
+          for before, after in fixes:
+              if s.count(before) != 1:
+                  raise RuntimeError('Unexpected mana progression installer anchor: ' + before)
+              s=s.replace(before,after,1)
+          p.write_text(s,encoding='utf-8')
+          PY
+          # Keep upstream-generated resources when an overlay would replace an
+          # existing recipe/model with an incompatible ID. Original sources
+          # remain unchanged in the archive; only the temporary checkout is filtered.
+          python3 - <<'PY'
+          from pathlib import Path
+          overlay=Path('restoration/overlay')
+          upstream=Path('arsmagica-upstream')
+          skipped=[]
+          for source in sorted(overlay.rglob('*')):
+              if not source.is_file():
+                  continue
+              relative=source.relative_to(overlay)
+              target=upstream / relative
+              if target.exists() and source.read_bytes()!=target.read_bytes():
+                  if relative.as_posix().startswith('src/main/java/'):
+                      raise RuntimeError(f'Unexpected Java source collision: {relative}')
+                  skipped.append(relative.as_posix())
+                  source.unlink()
+          print('Preserved upstream-generated resources (conflicting overlay skipped):',len(skipped))
+          for name in skipped:
+              print('  preserved:',name)
+          PY
+          python3 restoration/tools/apply_restoration.py arsmagica-upstream
+          grep -q '^mod_id=arsmagicalegacy$' arsmagica-upstream/gradle.properties
+          grep -q '^forge_version=47.4.10$' arsmagica-upstream/gradle.properties
+          grep -q '^mod_name=Ars Magica: Restored$' arsmagica-upstream/gradle.properties
+
+      - name: Java 17 parser for merged source
+        run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
+
+      - name: Use upstream's current official Maven host
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          file = Path('arsmagica-upstream/build.gradle.kts')
+          content = file.read_text(encoding='utf-8')
+          previous = 'https://minecraftschurli.ddns.net/repository/maven-public/'
+          current = 'https://maven.minecraftschurli.at/maven-public'
+          if previous not in content:
+              raise RuntimeError('Legacy Maven repository URL changed upstream; review before replacing')
+          file.write_text(content.replace(previous, current), encoding='utf-8')
+          print('Maven repository switched to the official address from the upstream README')
+          PY
+
+      - name: Correct Forge 1.20.1 ItemTossEvent import
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/handler/BoundToolHandler.java')
+          old='import net.minecraftforge.event.entity.player.ItemTossEvent;'
+          new='import net.minecraftforge.event.entity.item.ItemTossEvent;'
+          s=p.read_text(encoding='utf-8')
+          if s.count(old)!=1:
+              raise RuntimeError('ItemTossEvent import changed, review Forge 47.x source')
+          p.write_text(s.replace(old,new,1),encoding='utf-8')
+          PY
+
+      - name: Fix three Minecraft 1.20.1 API signatures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy')
+          fixes={
+              'common/entity/EclipseOriginalElemental.java': (
+                  'protected boolean removeWhenFarAway(double distanceToClosestPlayer)',
+                  'public boolean removeWhenFarAway(double distanceToClosestPlayer)'
+              ),
+              'common/spell/component/Appropriation.java': (
+                  'level.registryAccess().registryOrThrow(Registries.BLOCK), holder.getCompound(DATA)',
+                  'net.minecraft.core.registries.BuiltInRegistries.BLOCK.asLookup(), holder.getCompound(DATA)'
+              ),
+              'common/block/machine/ArcaneMachineBlockEntity.java': (
+                  'r.assemble(level.registryAccess())',
+                  'r.assemble(new SimpleContainer(input.copy()), level.registryAccess())'
+              ),
+          }
+          for rel,(before,after) in fixes.items():
+              p=root / rel
+              source=p.read_text(encoding='utf-8')
+              if source.count(before)!=1:
+                  raise RuntimeError('Minecraft 1.20.1 signature changed: '+rel)
+              p.write_text(source.replace(before,after,1),encoding='utf-8')
+              print('Updated Forge 47.4.10 signature:',rel)
+          PY
+
+      - name: Deduplicate source and generated resource paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          base = Path('arsmagica-upstream/src/main')
+          resources = base / 'resources'
+          generated = base / 'generated'
+          same, overridden = [], []
+          for resource in sorted(resources.rglob('*')):
+              if not resource.is_file():
+                  continue
+              logical_path = resource.relative_to(resources)
+              counterpart = generated / logical_path
+              if not counterpart.is_file():
+                  continue
+              if resource.read_bytes() == counterpart.read_bytes():
+                  resource.unlink()
+                  same.append(str(logical_path))
+              else:
+                  # A deliberate resource override wins over upstream generated data.
+                  counterpart.unlink()
+                  overridden.append(str(logical_path))
+          print('Removed identical generated duplicates:', len(same))
+          print('Kept explicit resource overrides:', len(overridden))
+          for name in same + overridden:
+              print('  deduplicated:', name)
+          PY
+
+      - uses: gradle/actions/setup-gradle@v4
+        name: Setup Gradle dependency cache
+
+      - name: ForgeGradle build and reobfuscation
+        shell: bash
+        run: |
+          set -o pipefail
+          cd arsmagica-upstream
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace build 2>&1 | tee ../forge-build.log
+
+      - name: Verify authentic mod JAR
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
+          mkdir -p dist
+          find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' ! -name '*-api.jar' ! -name '*-deobf.jar' -exec cp {} dist/ \;
+          test "$(find dist -name '*.jar' | wc -l)" -eq 1
+          (cd dist && sha256sum *.jar > SHA256SUMS.txt)
+          unzip -p dist/*.jar META-INF/mods.toml | grep -q 'arsmagicalegacy'
+
+      - name: Upload diagnostics (also when failed)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ars-magica-restored-v0.36-build-logs
+          path: |
+            forge-build.log
+            source_sha256.txt
+            arsmagica-upstream/eclipse_recipe_merge_report.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Upload playable candidate JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArsMagica_Restored_Forge_1.20.1_v0.36
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Probe game client startup with software OpenGL
+        if: success()
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set +e
+          command -v xvfb-run || echo 'xvfb-run not installed'
+          export LIBGL_ALWAYS_SOFTWARE=1
+          export MESA_LOADER_DRIVER_OVERRIDE=llvmpipe
+          cd arsmagica-upstream
+          timeout --signal=TERM --kill-after=15s 300s xvfb-run -a -s '-screen 0 1280x800x24' ./gradlew --no-daemon runClient > ../arsmagica-client-smoke.log 2>&1
+          status=$?
+          printf 'runClient exit code: %s\n' "$status" | tee ../arsmagica-client-status.txt
+          echo "=== Client startup diagnostics ==="
+          grep -E -i -C 4 'black_aurem|Registry Object not present|Exception|Caused by|Mod Loading has failed|ModLoadingException|Error during' ../arsmagica-client-smoke.log | tail -n 160 || true
+          echo "=== Minecraft latest.log excerpt ==="
+          if test -f run/client/logs/latest.log; then
+            tail -n 180 run/client/logs/latest.log
+          fi
+          exit 0
+
+      - name: Upload client startup and crash logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arsmagica-v036-client-startup-diagnostics
+          path: |
+            arsmagica-client-smoke.log
+            arsmagica-client-status.txt
+            arsmagica-upstream/run/client/logs/latest.log
+            arsmagica-upstream/run/client/crash-reports/*.txt
+          if-no-files-found: warn
+          retention-days: 14
