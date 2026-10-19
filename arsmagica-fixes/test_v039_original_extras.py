@@ -41,5 +41,5 @@ assert "EclipseGuardianRelicDrops::onDrops" in event
 assert "player.getCooldowns().addCooldown" in relic
 assert "ForgeCapabilities.ITEM_HANDLER" in broom and "item.discard()" in broom
 assert "MAGIC_BROOM = ITEMS.register" in items
-assert "mod_version=1.5.0-restored.39" in read(root/"gradle.properties")
+assert "mod_version=1.5.0-restored.39.1" in read(root/"gradle.properties")
 print("PASS v0.39: all 13 selectable Flicker operators, ten Guardian rare relics, Magic Broom collector")
