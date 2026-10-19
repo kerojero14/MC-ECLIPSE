@@ -1,7 +1,7 @@
-name: Build ECLIPSE Forge 1.20.1
+name: Build ECLIPSE Ores & Cases Forge 1.20.1
 on:
   push:
-    branches: [ main, "build/**" ]
+    branches: [ main, "build/**", "feature/**" ]
   workflow_dispatch:
 permissions:
   contents: read
@@ -11,87 +11,45 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Java 17
+      - name: Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Gradle 8.8
+      - name: Gradle 8.8
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.8"
-      - name: Generate ECLIPSE ore assets
-        run: python3 generate_assets.py
-      - name: Set up OGG audio encoder
+      - name: Audio converter (OGG Vorbis)
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             sudo apt-get update -qq
             sudo apt-get install -y -qq ffmpeg
           fi
           ffmpeg -version | head -1
-          ffprobe -version | head -1
-      - name: Generate ECLIPSE case sounds
+      - name: Generate 42 families, 420 gear textures, armor and gameplay resources
+        run: python3 generate_complete_assets.py
+      - name: Create case opening and winning OGG sounds
         run: python3 scripts/generate_case_sounds.py
-      - name: Validate generated resources and sound playback files
-        run: |
-          python3 -m compileall -q generate_assets.py scripts/generate_case_sounds.py
-          python3 - <<'PY'
-          import json,pathlib,subprocess
-          root=pathlib.Path('src/main/resources')
-          docs=list(root.rglob('*.json'))
-          for f in docs:json.loads(f.read_text(encoding='utf-8'))
-          assert len(list((root/'assets/eclipse/textures/block').glob('*.png'))) == 65
-          assert len(list((root/'assets/eclipse/textures/item').glob('*.png'))) == 59
-          sounds=root/'assets/eclipse/sounds'
-          definitions=json.loads((root/'assets/eclipse/sounds.json').read_text(encoding='utf-8'))
-          keys=('case_open','reel_tick','reel_slow','reward','legendary_reward','mythic_reward')
-          assert set(keys)==set(definitions), (keys,definitions.keys())
-          for name in keys:
-              path=sounds/(name+'.ogg')
-              assert path.read_bytes().startswith(b'OggS'),name
-              proc=subprocess.run(['ffprobe','-v','error','-show_entries',
-                 'stream=codec_name:format=duration','-of','json',str(path)],
-                 capture_output=True,text=True,check=True)
-              metadata=json.loads(proc.stdout)
-              assert metadata['streams'][0]['codec_name']=='vorbis',name
-              assert .07<float(metadata['format']['duration'])<2.5,name
-              assert definitions[name]['sounds'][0]['name']=='eclipse:'+name
-          for language in ('de_de','en_us'):
-              strings=json.loads((root/f'assets/eclipse/lang/{language}.json').read_text(encoding='utf-8'))
-              assert all('subtitles.eclipse.'+key in strings for key in keys)
-          print("Validated",len(docs),"JSON files, 124 textures and",len(keys),"decoded OGG/Vorbis sounds")
-          PY
-      - name: Build Forge JAR
+      - name: Validate every registered game-facing resource
+        run: python3 validate_complete_mod.py
+      - name: Compile and reobfuscate Forge 47.4.10 mod
         run: gradle --no-daemon clean build --stacktrace
-      - name: Verify built JAR includes all six sounds
+      - name: Inspect all materials, recipe outputs and actual JAR entries
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import zipfile,json
-          files=list(Path('build/libs').glob('*.jar'))
-          assert len(files)==1,files
-          with zipfile.ZipFile(files[0]) as z:
-              names=set(z.namelist())
-              for sound in ('case_open','reel_tick','reel_slow','reward','legendary_reward','mythic_reward'):
-                  assert f'assets/eclipse/sounds/{sound}.ogg' in names,sound
-              assert 'assets/eclipse/sounds.json' in names
-              assert 'com/mceclipse/eclipse/CaseSounds.class' in names
-              assert 'com/mceclipse/eclipse/CaseScreen.class' in names
-              assert 'com/mceclipse/eclipse/BossCases.class' in names
-              print("Verified",files[0].name,"contains 6 sound cues and roulette classes")
-          PY
-      - name: Upload JAR
+          python3 validate_complete_mod.py build/libs/eclipse-ores-cases-0.8.0.jar
+      - name: Upload playable-candidate Forge JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ECLIPSE-Ores-Cases-Forge-1.20.1
-          path: build/libs/*.jar
+          name: ECLIPSE-Ores-Cases-Forge-1.20.1-v0.8.0
+          path: build/libs/eclipse-ores-cases-0.8.0.jar
           if-no-files-found: error
-      - name: Upload reports on failure
+      - name: Upload build reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: ECLIPSE-build-reports
+          name: ECLIPSE-Ores-Failed-Build
           path: |
             build/reports/**
             build/test-results/**

@@ -1,18 +1,22 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="All Rights Reserved"
+
 [[mods]]
-modId="eclipse"
-version="0.3.2"
-displayName="ECLIPSE: Ores + Mystery Cases"
-description='''42 ore families, 5 obtainable Mystery Cases and animated server-authoritative roulette. Forge 1.20.1 module, to be integrated with the ECLIPSE Core.'''
-[[dependencies.eclipse]]
+modId="eclipse_ores"
+version="0.8.0"
+displayName="ECLIPSE Ores & Cases"
+authors="ECLIPSE Project"
+description='''42 material families, 420 usable equipment items, custom armor, ore generation and sound-backed Mystery Cases.'''
+
+[[dependencies.eclipse_ores]]
 modId="forge"
 mandatory=true
 versionRange="[47.4.10,)"
 ordering="NONE"
 side="BOTH"
-[[dependencies.eclipse]]
+
+[[dependencies.eclipse_ores]]
 modId="minecraft"
 mandatory=true
 versionRange="[1.20.1,1.20.2)"
