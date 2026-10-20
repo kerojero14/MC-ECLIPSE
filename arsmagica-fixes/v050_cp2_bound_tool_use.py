@@ -64,7 +64,7 @@ addition="""    /**
                 level, player, eye, end,
                 player.getBoundingBox().expandTowards(look.scale(4d)).inflate(1d),
                 candidate -> candidate != player && candidate instanceof LivingEntity
-                        && candidate.isPickable(), maxDistance2);
+                        && candidate.isPickable(), (float) maxDistance2);
         HitResult hit = entityHit != null ? entityHit : blockHit;
         if (hit.getType() == HitResult.Type.MISS) return false;
         invokeAdditional(player, stack, hit);
