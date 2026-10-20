@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - 'feat/arsmagica-v048-cp2-binding'
+      - 'feat/arsmagica-v050-cp2-tool-actions'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -240,6 +241,14 @@ jobs:
           set -euo pipefail
           python3 arsmagica-fixes/v049_cp2_bound_integrity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v049_cp2_bound_integrity.py arsmagica-upstream
+
+      - name: CP2 restore Bound Pickaxe, Axe and Shovel right-click casting (v0.50)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v050_cp2_bound_tool_use.py
+          python3 arsmagica-fixes/v050_cp2_bound_tool_use.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v050_cp2_bound_tool_use.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
