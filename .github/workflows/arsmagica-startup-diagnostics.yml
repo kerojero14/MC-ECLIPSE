@@ -230,6 +230,13 @@ jobs:
           python3 arsmagica-fixes/v048_cp2_binding_fidelity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v048_cp2_binding_fidelity.py arsmagica-upstream
 
+      - name: CP2 verify bound equipment snapshot and catalyst integrity (v0.49)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v049_cp2_bound_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v049_cp2_bound_integrity.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -362,7 +369,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.48-build-logs
+          name: ars-magica-restored-v0.49-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -376,7 +383,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.48
+          name: ArsMagica_Restored_Forge_1.20.1_v0.49
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -406,7 +413,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v048-client-startup-diagnostics
+          name: arsmagica-v049-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-client-status.txt
