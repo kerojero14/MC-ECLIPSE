@@ -234,6 +234,13 @@ jobs:
           python3 arsmagica-fixes/v048_cp2_binding_fidelity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v048_cp2_binding_fidelity.py arsmagica-upstream
 
+      - name: CP2 verify bound equipment snapshot and catalyst integrity (v0.49)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v049_cp2_bound_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v049_cp2_bound_integrity.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
