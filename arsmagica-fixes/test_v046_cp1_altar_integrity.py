@@ -31,10 +31,18 @@ for marker in (
     "tag.put(RECIPE_KEY",
     "tag.putBoolean(ECLIPSE_RUNE_STARTED_KEY, eclipseRuneStarted)",
     "isCrafting = pTag.getBoolean(ECLIPSE_CRAFTING_KEY)",
+    "boundPositions = new HashSet<>();",
+    "if (pTag.contains(PROVIDERS_KEY)) {",
+    "if (pTag.contains(RECIPE_KEY)) {",
+    ".resultOrPartial(ArsMagicaLegacy.LOGGER::warn)",
+    "if (isCrafting && (recipe == null || eclipseCraftingBook.isEmpty())) {",
+    "Resetting incomplete crafting altar state after NBT load",
 ):
     assert marker in altar, "CP1 ritual invariant lost: "+marker
 
 assert "new ArrayDeque<>(spell.recipe());" not in altar
+assert ".decode(NbtOps.INSTANCE, pTag.get(PROVIDERS_KEY))" not in altar
+assert ".decode(NbtOps.INSTANCE, pTag.get(RECIPE_KEY))" not in altar
 assert "new ArrayDeque<>(startingSpell.get().recipe());" not in altar
 assert "getBlockState(leverPos).getValue(LeverBlock.POWERED)" not in altar
 assert altar.index("EclipseAltarConsumables.consumeStartRune") < altar.index("isCrafting = true;")
