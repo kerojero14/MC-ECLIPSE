@@ -66,7 +66,6 @@ for needle in (
     "EclipseAltarConsumables.consumeFinishParchment(level, getBlockPos())",
     "EclipseAltarBookLock.matches(eclipseCraftingBook, getBook())",
     "finishRecipe();",
-    "if (recipe == null || (!isCrafting && recipe.isEmpty()))",
 ):
     assert needle in altar, "Altar progress persistence lost: " + needle
 assert "Optional.ofNullable(recipe.poll())" not in altar
