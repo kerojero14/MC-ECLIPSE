@@ -21,6 +21,7 @@ assert "level.isClientSide() || player.isShiftKeyDown()" in handler
 assert "restoreStack(stack).isEmpty()" in handler
 assert "player.pick(4d, 1f, false)" in handler
 assert "ProjectileUtil.getEntityHitResult(" in handler
+assert "candidate.isPickable(), (float) maxDistance2);" in handler
 assert "candidate != player && candidate instanceof LivingEntity" in handler
 assert "HitResult.Type.MISS" in handler
 assert "invokeAdditional(player, stack, hit);" in handler
