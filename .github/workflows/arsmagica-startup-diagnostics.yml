@@ -207,6 +207,14 @@ jobs:
           python3 arsmagica-fixes/v045_spell_mechanics.py arsmagica-upstream
           python3 arsmagica-fixes/test_v045_spell_mechanics.py arsmagica-upstream
 
+      - name: CP1 restore single rune/parchment consumption and altar lifecycle (v0.46)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v046_cp1_altar_integrity.py
+          python3 arsmagica-fixes/v046_cp1_altar_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v046_cp1_altar_integrity.py arsmagica-upstream
+
       - name: CP1 inspect merged spell altar and spell-part recipes (v0.46)
         shell: bash
         run: |
@@ -333,7 +341,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.45-build-logs
+          name: ars-magica-restored-v0.46-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -345,7 +353,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.45
+          name: ArsMagica_Restored_Forge_1.20.1_v0.46
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -375,7 +383,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v045-client-startup-diagnostics
+          name: arsmagica-v046-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-client-status.txt
