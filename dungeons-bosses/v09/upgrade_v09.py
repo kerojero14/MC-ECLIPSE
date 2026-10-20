@@ -203,6 +203,9 @@ for idx,(dungeon,boss,label,mats,*_) in enumerate(DUNGEONS):
     spec=json.loads(spec_file.read_text())
     spec['size']=7
     spec['max_distance_from_center']=128
+    # MC 1.20.1 adds a 12-block budget penalty for beard adaptation.
+    # Use the full 128-block range for our long seven-stage route.
+    spec['terrain_adaptation']='none'
     spec.setdefault('spawn_overrides',{})
     save(spec_file,spec)
     # Dungeon-specific side vault loot (actual chest tables).
