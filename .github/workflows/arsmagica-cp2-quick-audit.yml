@@ -226,6 +226,14 @@ jobs:
           python3 arsmagica-fixes/v047_cp1_canonical_recipes.py arsmagica-upstream
           python3 arsmagica-fixes/test_v047_cp1_canonical_recipes.py arsmagica-upstream
 
+      - name: CP2 enforce original catalysts, Bound Hoe and Bound Bow (v0.48)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v048_cp2_binding_fidelity.py
+          python3 arsmagica-fixes/v048_cp2_binding_fidelity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v048_cp2_binding_fidelity.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
