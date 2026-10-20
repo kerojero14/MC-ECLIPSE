@@ -305,12 +305,23 @@ change("common/init/AMBlockEntities.java",
     RegistryObject<BlockEntityType<ObeliskBlockEntity>>           OBELISK                = BLOCK_ENTITY_TYPES.register("obelisk",''')
 change("common/init/AMItems.java",
     '    RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);',
-    '''    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
-            KEYSTONE = ITEMS.register("keystone",
-                    com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);
-    RegistryObject<BlockItem> KEYSTONE_RECEPTACLE = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);
+    '''    RegistryObject<BlockItem> KEYSTONE_RECEPTACLE = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);
     RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);''')
-# Create actual in-game blockstate/model/item model/crafting/loot with no missing-item placeholders.
+# Upgrade the existing Keystone registry entry in place to keep its original ID.
+items=base/"common/init/AMItems.java"
+text=items.read_text(encoding="utf-8")
+import re
+matches=list(re.finditer(r"RegistryObject<[^>]*>\s*KEYSTONE\s*=\s*[^;]+;",text))
+if len(matches)!=1:
+    raise RuntimeError("Expected exactly one older Keystone registration, got "+
+                       str(len(matches))+"; lines="+str([line for line in text.splitlines() if "KEYSTONE" in line]))
+replacement="""RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
+            KEYSTONE = ITEMS.register("keystone",
+                com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);"""
+m=matches[0]
+text=text[:m.start()]+replacement+text[m.end():]
+items.write_text(text,encoding="utf-8")
+
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 def make_json(path,data):
     p=root/path

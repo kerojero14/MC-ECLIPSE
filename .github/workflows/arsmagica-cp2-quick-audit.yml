@@ -11,6 +11,7 @@ on:
       - 'feat/arsmagica-v053-special-summons'
       - 'feat/arsmagica-v054-flicker-operators'
       - 'feat/arsmagica-v055-keystone-gateways'
+      - 'feat/arsmagica-v056-survival-multiplayer-tests'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -300,6 +301,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v055_keystone_gateways.py arsmagica-fixes/test_v055_keystone_gateways.py
           python3 arsmagica-fixes/v055_keystone_gateways.py arsmagica-upstream
           python3 arsmagica-fixes/test_v055_keystone_gateways.py arsmagica-upstream
+
+      - name: CP6 install actual Forge survival/multiplayer GameTests (v0.56)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v056_runtime_game_tests.py arsmagica-fixes/test_v056_runtime_game_tests.py
+          python3 arsmagica-fixes/v056_runtime_game_tests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v056_runtime_game_tests.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
