@@ -126,7 +126,8 @@ def chamber(dungeon,idx,kind,variant,mats):
         for x,z in ((5,6),(11,10)):
             t.block(x,0,z,'eclipse_dungeons:pulse_trap',{'active':'false'},{
                 'id':'eclipse_dungeons:pulse_trap','Hazard':'arcane','Offset':idx*17+variant+x})
-    t.chest(12,1,12,dungeon)
+    t.block(12,1,12,'chest',{'facing':'north','type':'single','waterlogged':'false'},
+        {'id':'minecraft:chest','LootTable':f'eclipse_dungeons:chests/{dungeon}_mystery'})
     # Clear the middle axial path so every variant remains traversable.
     for z in range(1,16):
         for x in (7,8,9):
@@ -155,7 +156,8 @@ def grand_arena(dungeon,boss,variant,mats):
             if abs(d-25)<6 and (x+z)%3==0:t.block(x,0,z,worn)
     t.block(15,1,15,'eclipse_dungeons:boss_altar',be={
         'id':'eclipse_dungeons:boss_altar','Boss':boss,'Cleared':False})
-    t.chest(26,1,15,dungeon)
+    t.block(26,1,15,'chest',{'facing':'north','type':'single','waterlogged':'false'},
+        {'id':'minecraft:chest','LootTable':f'eclipse_dungeons:chests/{dungeon}_mystery'})
     for x in (14,15,16):
         for y in (1,2,3,4):t.block(x,y,0,'air')
     t.block(15,2,0,'jigsaw',{'orientation':'north_up'},{
