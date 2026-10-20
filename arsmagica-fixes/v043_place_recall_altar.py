@@ -50,9 +50,9 @@ replace_one(altar,
     "        requiredPower = pTag.getInt(REQUIRED_POWER_KEY);",
     "        requiredPower = pTag.getInt(REQUIRED_POWER_KEY);\n"
     "        isCrafting = pTag.getBoolean(CRAFTING_KEY);")
-# Persist the fields that load() already reads. Previously progress with a
-# fully consumed ingredient was not saved at all, and the final output could
-# be lost or the recipe restarted after a server restart.
+# Persist the fields that load() already reads. The v0.36 overlay already saves ingredient progress; however, the separate
+# isCrafting flag is not serialized, so a reloaded in-progress ritual could
+# be treated as a fresh recipe. Persist it without rewriting the state machine.
 replace_one(altar,
     "        if (camoState != null) {\n"
     "            tag.put(CAMO_KEY,",
@@ -61,61 +61,11 @@ replace_one(altar,
     "        tag.putInt(REQUIRED_POWER_KEY, requiredPower);\n"
     "        if (camoState != null) {\n"
     "            tag.put(CAMO_KEY,")
-replace_one(altar,
-    "    void consumeTick() {\n"
-    "        Level level = getLevel();\n"
-    "        if (level == null) return;\n"
-    "        if (recipe != null && recipe.isEmpty()) {\n"
-    "            if (isCrafting) {\n"
-    "                finishRecipe();\n"
-    "                recipe = null;\n"
-    "                isCrafting = false;\n"
-    "            }\n"
-    "        } else {\n"
-    "            if (getRecipe() == null) return;\n"
-    "            isCrafting = true;\n"
-    "            BlockPos blockPos = getBlockPos();\n"
-    "            Optional.ofNullable(recipe.poll())\n"
-    "                    .map(ingredient -> ingredient.consume(level, blockPos))\n"
-    "                    .ifPresent(ingredient -> {\n"
-    "                        recipe.offerFirst(ingredient);\n"
-    "                        sync();\n"
-    "                        setChanged();\n"
-    "                    });\n"
-    "        }\n"
-    "    }",
-    "    void consumeTick() {\n"
-    "        Level level = getLevel();\n"
-    "        if (level == null || level.isClientSide()) return;\n"
-    "        // A saved empty queue with isCrafting=true is a completed ritual.\n"
-    "        // Finish it before getRecipe() could regenerate the full recipe.\n"
-    "        if (recipe != null && recipe.isEmpty() && isCrafting) {\n"
-    "            finishRecipe();\n"
-    "            recipe = null;\n"
-    "            isCrafting = false;\n"
-    "            sync();\n"
-    "            setChanged();\n"
-    "            return;\n"
-    "        }\n"
-    "        if (getRecipe() == null) return;\n"
-    "        isCrafting = true;\n"
-    "        BlockPos blockPos = getBlockPos();\n"
-    "        ISpellIngredient next = recipe.poll();\n"
-    "        if (next == null) return;\n"
-    "        ISpellIngredient remaining = next.consume(level, blockPos);\n"
-    "        if (remaining != null) recipe.offerFirst(remaining);\n"
-    "        // Always persist the queue, including the ingredient-complete case.\n"
-    "        // That case used to omit both dirty-marking and client sync.\n"
-    "        sync();\n"
-    "        setChanged();\n"
-    "        if (recipe.isEmpty()) {\n"
-    "            finishRecipe();\n"
-    "            recipe = null;\n"
-    "            isCrafting = false;\n"
-    "            sync();\n"
-    "            setChanged();\n"
-    "        }\n"
-    "    }")
+# The v0.36 restoration already contains the full rune, parchment, book-lock,
+# binding-catalyst and per-ingredient ritual state machine. Preserve it intact:
+# replacing consumeTick() with an upstream stub would skip real AM2 mechanics.
+# This patch only persists its existing isCrafting flag and prevents an
+# in-progress completed queue from being regenerated on a chunk reload.
 replace_one(altar,
     "    public Queue<ISpellIngredient> getRecipe() {\n"
     "        if (recipe == null || recipe.isEmpty()) {",
@@ -123,4 +73,4 @@ replace_one(altar,
     "        if (recipe == null || (!isCrafting && recipe.isEmpty())) {")
 props = root / "gradle.properties"
 replace_one(props, "mod_version=1.5.0-restored.42", "mod_version=1.5.0-restored.43")
-print("PASS v0.43: genuine inventory-based BlockItem placement, safe persisted Recall, saved ritual progress")
+print("PASS v0.43: proper Place Block item usage, safe Recall, preserved altar ritual state and persistent isCrafting")
