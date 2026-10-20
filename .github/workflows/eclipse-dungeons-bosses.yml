@@ -86,6 +86,10 @@ jobs:
           print('Validated Forge 1.20.1 spawn_overrides:',len(list(p.glob('*.json'))))
           PY
 
+      - name: Install deterministic dungeon generator image dependency
+        shell: bash
+        run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+
       - name: Expand Jigsaw dungeons and install 14 signature attacks
         shell: bash
         run: |
