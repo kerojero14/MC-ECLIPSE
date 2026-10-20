@@ -314,7 +314,12 @@ change("common/init/AMItems.java",
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 def make_json(path,data):
     p=root/path
-    if p.exists():raise RuntimeError("Cannot overwrite existing model/data resource "+str(path))
+    if p.exists():
+        # Preserve the legacy source archive's original Keystone model.
+        if path=="src/main/resources/assets/arsmagicalegacy/models/item/keystone.json":
+            print("Preserved existing Keystone model")
+            return
+        raise RuntimeError("Cannot overwrite existing model/data resource "+str(path))
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 make_json("src/main/resources/assets/arsmagicalegacy/blockstates/keystone_receptacle.json",
