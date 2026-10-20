@@ -3,7 +3,7 @@ name: Build ECLIPSE Dungeons & Bosse (Forge 1.20.1)
 on:
   push:
     branches:
-      - feature/dungeons-playable-v0.8
+      - feature/dungeons-mystery-signatures-v0.9
     paths:
       - 'dungeons-bosses/upload/*.zip'
       - 'dungeons-bosses/source/**'
@@ -11,6 +11,7 @@ on:
       - 'dungeons-bosses/rename_namespace.py'
       - '.github/workflows/eclipse-dungeons-bosses.yml'
       - 'dungeons-bosses/v08/**'
+      - 'dungeons-bosses/v09/**'
   workflow_dispatch:
 
 permissions:
@@ -85,6 +86,27 @@ jobs:
           print('Validated Forge 1.20.1 spawn_overrides:',len(list(p.glob('*.json'))))
           PY
 
+      - name: Install deterministic dungeon generator image dependency
+        shell: bash
+        run: python3 -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Expand Jigsaw dungeons and install 14 signature attacks
+        shell: bash
+        run: |
+          python3 "$GITHUB_WORKSPACE/dungeons-bosses/v09/upgrade_v09.py" "$PROJECT_DIR"
+          python3 - <<'PY'
+          import json,os,pathlib
+          root=pathlib.Path(os.environ["PROJECT_DIR"])/"src/main/resources/data/eclipse_dungeons"
+          rooms=list((root/"structures").rglob("*.nbt"))
+          assert len(rooms)==396,len(rooms)
+          for file in root.rglob("*.json"):
+              json.loads(file.read_text())
+          for file in (root/"worldgen/structure").glob("*.json"):
+              obj=json.loads(file.read_text())
+              assert "spawn_overrides" in obj,file
+          print("Validated",len(rooms),"NBT files and every JSON resource")
+          PY
+
       - name: Compile and reobfuscate Forge JAR
         shell: bash
         run: gradle --no-daemon -p "$PROJECT_DIR" clean build --stacktrace
@@ -117,14 +139,14 @@ jobs:
             echo "::error::No compiled Forge JAR found"
             exit 1
           fi
-          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons.jar
-          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons.jar > SHA256SUMS.txt)
+          cp "$JAR" dist/ECLIPSE-Dungeons-Bosse-1.20.1-v0.9.0-eclipse_dungeons.jar
+          (cd dist && sha256sum ECLIPSE-Dungeons-Bosse-1.20.1-v0.9.0-eclipse_dungeons.jar > SHA256SUMS.txt)
           ls -lh dist
 
       - name: Upload Forge JAR
         uses: actions/upload-artifact@v4
         with:
-          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.8.0-eclipse_dungeons
+          name: ECLIPSE-Dungeons-Bosse-1.20.1-v0.9.0-eclipse_dungeons
           path: dist/*
           if-no-files-found: error
           retention-days: 30
