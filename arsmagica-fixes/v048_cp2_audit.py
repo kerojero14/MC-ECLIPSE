@@ -13,6 +13,8 @@ files=[
 "common/spell/EclipseOriginalBinding.java",
 "common/spell/EclipseOriginalBindingManager.java",
 "common/item/BoundItem.java",
+"common/item/BoundTools.java",
+"common/block/altar/EclipseAltarConsumables.java",
 "common/item/BindingCatalystItem.java",
 "common/block/altar/AltarCoreBlockEntity.java",
 "common/init/AMItems.java",
