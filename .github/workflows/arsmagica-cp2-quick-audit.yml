@@ -7,6 +7,7 @@ on:
       - 'feat/arsmagica-v048-cp2-binding'
       - 'feat/arsmagica-v050-cp2-tool-actions'
       - 'feat/arsmagica-v051-summon-binding-parity'
+      - 'feat/arsmagica-v052-summon-faction'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -258,6 +259,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v051_summon_binding_parity.py arsmagica-fixes/test_v051_summon_binding_parity.py
           python3 arsmagica-fixes/v051_summon_binding_parity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v051_summon_binding_parity.py arsmagica-upstream
+
+      - name: CP3 player-owned summon hostility and friendly-fire guards (v0.52)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v052_summon_player_faction.py arsmagica-fixes/test_v052_summon_player_faction.py
+          python3 arsmagica-fixes/v052_summon_player_faction.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v052_summon_player_faction.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
