@@ -277,6 +277,14 @@ jobs:
           python3 arsmagica-fixes/v054_flicker_original_effects.py arsmagica-upstream
           python3 arsmagica-fixes/test_v054_flicker_original_effects.py arsmagica-upstream
 
+      - name: CP5 original three-rune Keystone and powered gateways (v0.55)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v055_keystone_gateways.py arsmagica-fixes/test_v055_keystone_gateways.py
+          python3 arsmagica-fixes/v055_keystone_gateways.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v055_keystone_gateways.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -409,7 +417,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.54-build-logs
+          name: ars-magica-restored-v0.55-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -423,7 +431,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.54
+          name: ArsMagica_Restored_Forge_1.20.1_v0.55
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -437,8 +445,10 @@ jobs:
           cd arsmagica-upstream
           mkdir -p run/server
           printf 'eula=true\n' > run/server/eula.txt
+          set +e
           timeout --signal=TERM --kill-after=15s 180s ./gradlew --no-daemon runServer > ../arsmagica-server-smoke.log 2>&1
           status=$?
+          set -e
           printf 'runServer exit code: %s\n' "$status" | tee ../arsmagica-server-status.txt
           if test -f run/server/logs/latest.log; then
             echo '=== Dedicated server latest.log (last 100 lines) ==='
@@ -481,7 +491,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v054-client-startup-diagnostics
+          name: arsmagica-v055-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-server-smoke.log
