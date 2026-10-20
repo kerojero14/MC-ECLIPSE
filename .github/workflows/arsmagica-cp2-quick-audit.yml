@@ -6,6 +6,7 @@ on:
     branches:
       - 'feat/arsmagica-v048-cp2-binding'
       - 'feat/arsmagica-v050-cp2-tool-actions'
+      - 'feat/arsmagica-v051-summon-binding-parity'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -249,6 +250,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v050_cp2_bound_tool_use.py
           python3 arsmagica-fixes/v050_cp2_bound_tool_use.py arsmagica-upstream
           python3 arsmagica-fixes/test_v050_cp2_bound_tool_use.py arsmagica-upstream
+
+      - name: CP3 correct owner-wide summon cap and CP2 tool parity (v0.51)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v051_summon_binding_parity.py arsmagica-fixes/test_v051_summon_binding_parity.py
+          python3 arsmagica-fixes/v051_summon_binding_parity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v051_summon_binding_parity.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
