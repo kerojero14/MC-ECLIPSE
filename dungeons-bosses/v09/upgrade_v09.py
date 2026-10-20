@@ -13,6 +13,14 @@ nbt=data/'structures'
 pools=data/'worldgen/template_pool'
 worldgen=data/'worldgen/structure'
 java=root/'src/main/java/com/eclipse'
+gradle=root/'build.gradle'
+g=gradle.read_text()
+if "0.8.0-alpha" not in g:raise RuntimeError('Expected v0.8 base')
+gradle.write_text(g.replace("0.8.0-alpha","0.9.0-alpha"))
+toml=root/'src/main/resources/META-INF/mods.toml'
+m=toml.read_text()
+if '0.8.0-alpha' not in m:raise RuntimeError('Expected v0.8 mods.toml')
+toml.write_text(m.replace('0.8.0-alpha','0.9.0-alpha'))
 
 def update(src,old,new,title):
     if src.count(old)!=1:raise RuntimeError(f'{title}: {src.count(old)} anchors')
