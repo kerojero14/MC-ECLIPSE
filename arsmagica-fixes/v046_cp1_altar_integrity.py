@@ -62,6 +62,54 @@ replace_method_body("public boolean isLeverActive()",
 once("    void consumeTick() {\n        Level level = getLevel();\n        if (level == null) return;",
      "    void consumeTick() {\n        Level level = getLevel();\n        if (level == null || level.isClientSide()) return;")
 
+# Reload must tolerate older/malformed chunk NBT. Forge's original decoder
+# called Optional#get() even when the tag was absent or malformed. Worse,
+# using Set.of() as a fallback gave a permanently immutable provider set.
+load_start = "        boundPositions = SET_OF_POSITIONS_CODEC.decode("
+load_end = "        powerLevel = pTag.getInt(ALTAR_POWER_KEY);"
+if s.count(load_start) != 1 or s.count(load_end) != 1:
+    raise RuntimeError("CP1 cannot find old altar load codec span")
+from_index = s.index(load_start)
+to_index = s.index(load_end, from_index)
+s = s[:from_index] + (
+    "        boundPositions = new HashSet<>();\n"
+    "        if (pTag.contains(PROVIDERS_KEY)) {\n"
+    "            boundPositions.addAll(SET_OF_POSITIONS_CODEC.parse(NbtOps.INSTANCE,\n"
+    "                    pTag.get(PROVIDERS_KEY))\n"
+    "                    .resultOrPartial(ArsMagicaLegacy.LOGGER::warn)\n"
+    "                    .orElse(Set.of()));\n"
+    "        }\n"
+    "        recipe = null;\n"
+    "        if (pTag.contains(RECIPE_KEY)) {\n"
+    "            recipe = Codec.either(ISpellIngredient.NETWORK_CODEC, ISpellIngredient.CODEC)\n"
+    "                    .xmap(i -> i.map(Function.identity(), Function.identity()), Either::right)\n"
+    "                    .listOf()\n"
+    "                    .parse(NbtOps.INSTANCE, pTag.get(RECIPE_KEY))\n"
+    "                    .resultOrPartial(ArsMagicaLegacy.LOGGER::warn)\n"
+    "                    .map(ArrayDeque::new)\n"
+    "                    .orElse(null);\n"
+    "        }\n"
+) + s[to_index:]
+
+# Never recreate a completed/partly consumed recipe from a corrupted
+# save lacking either its ingredient queue or its locked recipe book.
+snapshot_line = (
+    "        eclipseCraftingBook = pTag.contains(ECLIPSE_BOOK_SNAPSHOT_KEY, 10) "
+    "? ItemStack.of(pTag.getCompound(ECLIPSE_BOOK_SNAPSHOT_KEY)) : ItemStack.EMPTY;"
+)
+if s.count(snapshot_line) != 1:
+    raise RuntimeError("CP1 book snapshot load anchor missing")
+s = s.replace(snapshot_line, snapshot_line + "\n"
+    "        if (isCrafting && (recipe == null || eclipseCraftingBook.isEmpty())) {\n"
+    "            ArsMagicaLegacy.LOGGER.warn(\"Resetting incomplete crafting altar state after NBT load\");\n"
+    "            recipe = null;\n"
+    "            requiredPower = 0;\n"
+    "            isCrafting = false;\n"
+    "            eclipseRuneStarted = false;\n"
+    "            eclipseBindingType = -1;\n"
+    "            eclipseCraftingBook = ItemStack.EMPTY;\n"
+    "        }", 1)
+
 # Preserve original AM2 book snapshot / rune started / Binding type / Phylactery
 # and parchment completion guards, all of which exist in the v0.36 overlay.
 for expected in ("EclipseAltarBookLock.matches(eclipseCraftingBook, getBook())",
