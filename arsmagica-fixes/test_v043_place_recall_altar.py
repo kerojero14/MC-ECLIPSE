@@ -59,15 +59,17 @@ for needle in (
     "tag.putBoolean(CRAFTING_KEY, isCrafting)",
     "tag.putInt(ALTAR_POWER_KEY, powerLevel)",
     "tag.putInt(REQUIRED_POWER_KEY, requiredPower)",
-    "ISpellIngredient next = recipe.poll()",
-    "ISpellIngredient remaining = next.consume(level, blockPos)",
-    "if (remaining != null) recipe.offerFirst(remaining)",
-    "if (recipe.isEmpty()) {",
+    "ISpellIngredient consumed = recipe.pollFirst()",
+    "ISpellIngredient remainder = consumed.consume(level, blockPos)",
+    "if (remainder != null) recipe.offerFirst(remainder)",
+    "EclipseAltarConsumables.consumeStartRune(level, getBlockPos())",
+    "EclipseAltarConsumables.consumeFinishParchment(level, getBlockPos())",
+    "EclipseAltarBookLock.matches(eclipseCraftingBook, getBook())",
     "finishRecipe();",
     "if (recipe == null || (!isCrafting && recipe.isEmpty()))",
 ):
     assert needle in altar, "Altar progress persistence lost: " + needle
 assert "Optional.ofNullable(recipe.poll())" not in altar
-assert altar.index("if (remaining != null) recipe.offerFirst(remaining)") < altar.index("setChanged();", altar.index("ISpellIngredient remaining"))
+assert altar.index("if (remainder != null) recipe.offerFirst(remainder)") < altar.index("setChanged();", altar.index("ISpellIngredient remainder"))
 assert "mod_version=1.5.0-restored.43" in (root / "gradle.properties").read_text(encoding="utf-8")
-print("PASS v0.43: legitimate PlaceBlock items, safe Recall destinations and durable completed altar ingredients")
+print("PASS v0.43: legitimate PlaceBlock items, safe Recall destinations and persistent altar crafting flag and preserved rune/parchment book lock")
