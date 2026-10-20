@@ -1,0 +1,248 @@
+name: Ars Magica CP2 Quick Source Audit
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'feat/arsmagica-v048-cp2-binding'
+    paths:
+      - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
+      - '.github/workflows/arsmagica-legacy-integration.yml'
+      - '.github/workflows/arsmagica-cp2-quick-audit.yml'
+      - 'arsmagica-fixes/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arsmagica-cp2-audit-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-arsmagica-restored:
+    name: Prepare and inspect actual original Binding code
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout MC-ECLIPSE
+        uses: actions/checkout@v4
+
+      - name: Select and extract v0.36 restoration source
+        shell: bash
+        run: |
+          set -euo pipefail
+          source_zip="ArsMagica_Restored_Forge_1.20.1_Source_v0.36.zip"
+          if [[ ! -f "$source_zip" ]]; then
+            echo "::error::Missing $source_zip at repository root. Upload the original unmodified ZIP from ChatGPT; a GitHub workflow file alone cannot contain the local source archive."
+            exit 1
+          fi
+          unzip -tq "$source_zip"
+          mkdir -p restoration
+          unzip -q "$source_zip" -d restoration
+          test -f restoration/BUILD_HANDOFF_v0.36.json
+          test -f restoration/tools/apply_restoration.py
+          test -d restoration/overlay/src/main/java
+          python3 - <<'PY'
+          import json
+          p=json.load(open('restoration/BUILD_HANDOFF_v0.36.json',encoding='utf-8'))
+          assert p['source_version']=='0.36', p
+          assert p['mod_id']=='arsmagicalegacy', p
+          assert p['minecraft_version']=='1.20.1', p
+          assert p['forge_target']=='47.4.10', p
+          print('Validated source handoff:',p['source_version'],p['mod_id'],p['forge_target'])
+          PY
+          sha256sum "$source_zip" | tee source_sha256.txt
+          echo "058bbf3a58176e57ebd7dd2e7352d5afd5f2f3826d15f51e83aca16bc0be9c05  $source_zip" | sha256sum --check --status
+
+      - name: Checkout official Ars Magica Legacy 1.20.1 base
+        uses: actions/checkout@v4
+        with:
+          repository: MinecraftschurliMods/Ars-Magica-Legacy
+          ref: version/1.20.1
+          path: arsmagica-upstream
+          persist-credentials: false
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Check v0.36 source and game rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install -r restoration/ci/requirements-build.txt
+          python3 restoration/tools/check_java17_syntax.py
+          python3 restoration/tools/validate_overlay.py
+          python3 restoration/tools/test_v36_spell_editor_server.py
+          python3 restoration/tools/test_v35_skill_gui_flicker_java.py
+          python3 restoration/tools/test_v34_spell_cast_xp_java.py
+          python3 restoration/tools/test_v33_skill_crafting_java.py
+          python3 restoration/tools/test_v29_altar_book_lock_java.py
+
+      - name: Apply restoration v0.36 to upstream
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Make the v0.36 installer match the level-up occurrences only.
+          # Upstream also has a respawn formula without this trailing space.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('restoration/tools/apply_restoration.py')
+          s=p.read_text(encoding='utf-8')
+          fixes=(
+              ("'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.MANA_REGEN_MULTIPLIER.get() ':"),
+              ("'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get()':",
+               "'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get() ':"),
+          )
+          for before, after in fixes:
+              if s.count(before) != 1:
+                  raise RuntimeError('Unexpected mana progression installer anchor: ' + before)
+              s=s.replace(before,after,1)
+          p.write_text(s,encoding='utf-8')
+          PY
+          # Keep upstream-generated resources when an overlay would replace an
+          # existing recipe/model with an incompatible ID. Original sources
+          # remain unchanged in the archive; only the temporary checkout is filtered.
+          python3 - <<'PY'
+          from pathlib import Path
+          overlay=Path('restoration/overlay')
+          upstream=Path('arsmagica-upstream')
+          skipped=[]
+          for source in sorted(overlay.rglob('*')):
+              if not source.is_file():
+                  continue
+              relative=source.relative_to(overlay)
+              target=upstream / relative
+              if target.exists() and source.read_bytes()!=target.read_bytes():
+                  if relative.as_posix().startswith('src/main/java/'):
+                      raise RuntimeError(f'Unexpected Java source collision: {relative}')
+                  skipped.append(relative.as_posix())
+                  source.unlink()
+          print('Preserved upstream-generated resources (conflicting overlay skipped):',len(skipped))
+          for name in skipped:
+              print('  preserved:',name)
+          PY
+          python3 restoration/tools/apply_restoration.py arsmagica-upstream
+          grep -q '^mod_id=arsmagicalegacy$' arsmagica-upstream/gradle.properties
+          grep -q '^forge_version=47.4.10$' arsmagica-upstream/gradle.properties
+          grep -q '^mod_name=Ars Magica: Restored$' arsmagica-upstream/gradle.properties
+
+      - name: Fix verified Warding Candle registry crash (v0.36.1)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v0361_registry_lifecycle.py arsmagica-upstream
+
+      - name: Restore original AM2 spell shape rules (v0.37)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v037_original_spell_shapes.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v037_original_spell_shapes.py arsmagica-upstream
+
+      - name: Restore original Rune, AoE, and shape order (v0.38)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v038_original_spell_behaviors.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v038_spell_behavior.py arsmagica-upstream
+
+      - name: Restore Flicker, rare Guardian gear, and Magic Broom (v0.39)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v039_original_extras.py
+          python3 arsmagica-fixes/v039_original_extras.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v039_original_extras.py arsmagica-upstream
+
+      - name: Restore original Summon, phylactery altar, and spell grammar (v0.40)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v040_original_summon.py
+          python3 arsmagica-fixes/v040_original_summon.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v040_original_summon.py arsmagica-upstream
+
+      - name: Restore AM2 original Telekinesis (v0.41)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v041_original_telekinesis.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v041_original_telekinesis.py arsmagica-upstream
+
+      - name: Restore original Disarm and safe Blink (v0.42)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v042_original_disarm_blink.py
+          python3 arsmagica-fixes/v042_original_disarm_blink.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v042_original_disarm_blink.py arsmagica-upstream
+
+      - name: Restore Place Block, Recall and altar ritual persistence (v0.43)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v043_place_recall_altar.py
+          python3 arsmagica-fixes/v043_place_recall_altar.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v043_place_recall_altar.py arsmagica-upstream
+
+      - name: Restore ten Guardian second phases and altar in-world recipe UI (v0.44)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v044_guardian_phases.py arsmagica-fixes/v044_altar_status_ui.py
+          python3 arsmagica-fixes/v044_guardian_phases.py arsmagica-upstream
+          python3 arsmagica-fixes/v044_altar_status_ui.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v044_guardian_phases.py arsmagica-upstream
+
+      - name: CP3 Summon loyalty and CP5 atomic Transplace parity (v0.45)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v045_spell_mechanics.py
+          python3 arsmagica-fixes/v045_spell_mechanics.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v045_spell_mechanics.py arsmagica-upstream
+
+      - name: CP1 restore single rune/parchment consumption and altar lifecycle (v0.46)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v046_cp1_altar_integrity.py
+          python3 arsmagica-fixes/v046_cp1_altar_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v046_cp1_altar_integrity.py arsmagica-upstream
+
+      - name: CP1 restore canonical original spell part recipes (v0.47)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v047_cp1_canonical_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v047_cp1_canonical_recipes.py arsmagica-upstream
+
+      - name: CP2 enforce original catalysts, Bound Hoe and Bound Bow (v0.48)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v048_cp2_binding_fidelity.py
+          python3 arsmagica-fixes/v048_cp2_binding_fidelity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v048_cp2_binding_fidelity.py arsmagica-upstream
+
+      - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v048_cp2_audit.py arsmagica-upstream
+
+      - name: CP1 inspect merged spell altar and spell-part recipes (v0.46)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v046_cp1_source_audit.py arsmagica-upstream
+
