@@ -307,11 +307,6 @@ change("common/init/AMItems.java",
     '    RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);',
     '''    RegistryObject<BlockItem> KEYSTONE_RECEPTACLE = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);
     RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);''')
-# Replace the single older KEYSTONE registration with the new usable Item class.
-items=base/"common/init/AMItems.java"
-text=items.read_text(encoding="utf-8")
-import re
-matches=list(re.finditer(r'(?m)^\s*RegistryObject<[^\n]+\bKEYSTONE\s*=.*?;\s*
 # Upgrade the existing Keystone registry entry in place to keep its original ID.
 items=base/"common/init/AMItems.java"
 text=items.read_text(encoding="utf-8")
