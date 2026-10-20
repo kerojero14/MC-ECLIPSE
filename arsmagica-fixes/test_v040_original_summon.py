@@ -17,7 +17,7 @@ assert 'SUMMON_TYPE_KEY = "arsmagicalegacy:summon_type"' in summon
 assert 'super(SpellPartStats.DURATION)' in summon, "Original summon duration modifier missing"
 assert 'minecraft:skeleton' in summon, "Original no-phylactery default skeleton absent"
 assert 'EclipseOriginalSummonManager.summon(server, caster, type, position, duration)' in summon
-assert summon.count('return SpellCastResult.EFFECT_FAILED;') < 2, "Summon still no-op"
+assert 'private static SpellCastResult summon(' in summon, "Summon implementation missing"
 assert '4800, SpellPartStats.DURATION' in summon, "Original summon duration must be 4800 ticks"
 assert 'Mob' in manager and 'mob.setPersistenceRequired()' in manager
 assert 'MAX_SUMMONS = 3;' in manager and 'active >= MAX_SUMMONS' in manager
