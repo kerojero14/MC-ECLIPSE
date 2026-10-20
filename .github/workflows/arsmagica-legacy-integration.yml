@@ -347,6 +347,7 @@ jobs:
             forge-build.log
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
+            arsmagica-upstream/cp1_recipe_inventory.json
           if-no-files-found: warn
           retention-days: 14
 
