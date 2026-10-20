@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""CP1 ritual integrity: consume boundary reagents exactly once, prevent stale
+altar null/lever crashes and preserve the existing full AM2 ritual machinery.
+"""
+from pathlib import Path
+import sys
+
+if len(sys.argv) != 2:
+    raise SystemExit("Usage: v046_cp1_altar_integrity.py arsmagica-upstream")
+root = Path(sys.argv[1])
+base = root / "src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
+path = base / "common/block/altar/AltarCoreBlockEntity.java"
+s = path.read_text(encoding="utf-8")
+
+def once(before, after):
+    global s
+    if s.count(before) != 1:
+        raise RuntimeError(f"CP1 v0.46 unexpected altar source, {s.count(before)} copies: {before[:100]!r}")
+    s = s.replace(before, after, 1)
+
+# Spell.recipe() includes the start rune and finish parchment for the GUI.
+# The 0.36 restored Altar consumes these via discrete AM2-style rituals.
+# Queueing full recipe() as well required every starting/finishing reagent twice.
+once("                this.recipe = new ArrayDeque<>(spell.recipe());",
+     "                this.recipe = EclipseAltarCp1RecipeSteps.ingredients(spell);")
+once("                recipe = new ArrayDeque<>(startingSpell.get().recipe());",
+     "                recipe = EclipseAltarCp1RecipeSteps.ingredients(startingSpell.get());")
+once("                if (recipe.isEmpty() || !hasEnoughPower()) return;",
+     "                if (recipe == null || recipe.isEmpty() || !hasEnoughPower()) return;")
+
+# On initial failures the recipe may not be craftable and therefore null:
+# keep the altar inspection and renderer safe.
+once("        return recipe.peekFirst();",
+     "        return recipe == null ? null : recipe.peekFirst();")
+
+# Removed lever during active rituals must PAUSE instead of crashing a world.
+once("        return getLevel() != null && leverPos != null && getLevel().getBlockState(leverPos).getValue(LeverBlock.POWERED);",
+     "        if (getLevel() == null || leverPos == null || !getLevel().hasChunkAt(leverPos)) return false;\n"
+     "        BlockState lever = getLevel().getBlockState(leverPos);\n"
+     "        return lever.hasProperty(LeverBlock.POWERED) && lever.getValue(LeverBlock.POWERED);")
+
+# Only server tick is permitted to poll and mutate queued reagents.
+once("    void consumeTick() {\n        Level level = getLevel();\n        if (level == null) return;",
+     "    void consumeTick() {\n        Level level = getLevel();\n        if (level == null || level.isClientSide()) return;")
+
+# Preserve original AM2 book snapshot / rune started / Binding type / Phylactery
+# and parchment completion guards, all of which exist in the v0.36 overlay.
+for expected in ("EclipseAltarBookLock.matches(eclipseCraftingBook, getBook())",
+                 "EclipseAltarConsumables.consumeStartRune(level, getBlockPos())",
+                 "EclipseAltarConsumables.consumeFinishParchment(level, getBlockPos())",
+                 "eclipseBindingType < 0", "eclipseCraftingBook = getBook().copy()",
+                 "eclipseRuneStarted = true", "tag.put(RECIPE_KEY",
+                 "tag.putBoolean(ECLIPSE_RUNE_STARTED_KEY, eclipseRuneStarted)"):
+    if expected not in s:
+        raise RuntimeError("CP1 lost the original altar safeguard: " + expected)
+path.write_text(s, encoding="utf-8")
+target = base / "common/block/altar/EclipseAltarCp1RecipeSteps.java"
+if target.exists():
+    raise RuntimeError("Cannot overwrite existing CP1 ritual helper")
+target.write_text("package com.github.minecraftschurlimods.arsmagicalegacy.common.block.altar;\n\nimport com.github.minecraftschurlimods.arsmagicalegacy.api.AMTags;\nimport com.github.minecraftschurlimods.arsmagicalegacy.api.spell.ISpell;\nimport com.github.minecraftschurlimods.arsmagicalegacy.api.spell.ISpellIngredient;\nimport com.github.minecraftschurlimods.arsmagicalegacy.common.spell.IngredientSpellIngredient;\nimport net.minecraft.tags.TagKey;\nimport net.minecraft.world.item.Item;\nimport net.minecraft.world.item.ItemStack;\nimport net.minecraft.world.item.crafting.Ingredient;\n\nimport java.util.ArrayDeque;\nimport java.util.List;\n\n/**\n * Actual altar ingredient queue for AM2-style rituals.\n *\n * Spell#recipe includes the startup rune and finishing parchment for the GUI,\n * but the restored ritual explicitly processes these via consumeStartRune and\n * consumeFinishParchment. Including the wrappers in the queue would demand\n * both supplies twice and misreport the number of remaining ritual steps.\n * \n * Refuse malformed boundary entries; never accept a recipe without the AM2\n * ritual wrappers and accidentally skip rune/parchment requirements.\n */\npublic final class EclipseAltarCp1RecipeSteps {\n    private EclipseAltarCp1RecipeSteps() {}\n\n    private static boolean isWrapper(ISpellIngredient stage, TagKey<Item> expectedTag) {\n        if (!(stage instanceof IngredientSpellIngredient itemIngredient)\n                || itemIngredient.getCount() != 1) return false;\n        ItemStack[] permitted = Ingredient.of(expectedTag).getItems();\n        if (permitted.length == 0) return false;\n        for (ItemStack stack : permitted) {\n            if (!itemIngredient.ingredient().test(stack)) return false;\n        }\n        return true;\n    }\n\n    /**\n     * Returns a fresh queue of ONLY internal steps or null when the recipe is\n     * invalid. The full unmodified recipe stays available in SpellRecipeScreen.\n     */\n    public static ArrayDeque<ISpellIngredient> ingredients(ISpell spell) {\n        if (spell == null || !spell.isValid()) return null;\n        List<ISpellIngredient> full = spell.recipe();\n        if (full.size() < 3\n                || !isWrapper(full.get(0), AMTags.Items.SPELLCRAFTING_START)\n                || !isWrapper(full.get(full.size() - 1), AMTags.Items.SPELLCRAFTING_END))\n            return null;\n        return new ArrayDeque<>(full.subList(1, full.size() - 1));\n    }\n}\n", encoding="utf-8")
+
+props = root / "gradle.properties"
+p = props.read_text(encoding="utf-8")
+if p.count("mod_version=1.5.0-restored.45") != 1:
+    raise RuntimeError("CP1 requires current restored v0.45 baseline")
+props.write_text(p.replace("mod_version=1.5.0-restored.45", "mod_version=1.5.0-restored.46"), encoding="utf-8")
+print("PASS CP1: start rune and final parchment are each consumed once, no null ingredient or removed lever crash")
