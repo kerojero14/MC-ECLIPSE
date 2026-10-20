@@ -45,6 +45,7 @@ if len(files) < 100:
     raise RuntimeError(f"Too few spell part data files: {len(files)}")
 details = []
 errors = []
+noncraftable = []
 for path in files:
     try:
         d = json.loads(path.read_text(encoding="utf-8"))
@@ -52,7 +53,12 @@ for path in files:
             raise ValueError("missing recipe list")
         recipes_list = d["recipe"]
         if not recipes_list:
-            errors.append(f"{path.name}: empty recipe")
+            # Mithion AM2: ScrambleSynapses.getRecipeItems() returns new Object[0]
+            # intentionally. This is not missing data or a craftable component.
+            if path.stem == "scramble_synapses":
+                noncraftable.append(path.stem)
+            else:
+                errors.append(f"{path.name}: unexpected empty recipe")
         for j, ingredient in enumerate(recipes_list):
             kind = ingredient.get("type", "")
             if not kind.startswith("arsmagicalegacy:"):
@@ -65,7 +71,7 @@ for path in files:
                         "types":[x.get("type","?") for x in recipes_list]})
     except (ValueError, KeyError, TypeError) as exc:
         errors.append(f"{path.name}: {exc}")
-report = {"part_count":len(files),"parts":details,"errors":errors}
+report = {"part_count":len(files),"parts":details,"noncraftable_original_parts":noncraftable,"errors":errors}
 output = root / "cp1_recipe_inventory.json"
 output.write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n",encoding="utf-8")
 print("CP1 RECIPE INVENTORY:",len(files),"data files, problems=",len(errors))
@@ -73,5 +79,5 @@ for error in errors[:30]:
     print("CP1 RECIPE PROBLEM",error)
 # Empty recipe is legitimate for noncraftable components; inventory report
 # captures it for followup rather than failing the whole mod immediately.
-if any("unknown type" in e or "invalid item" in e or "invalid etherium" in e for e in errors):
+if errors:
     raise RuntimeError("CP1 invalid generated recipe data")
