@@ -183,6 +183,14 @@ jobs:
           python3 arsmagica-fixes/v042_original_disarm_blink.py arsmagica-upstream
           python3 arsmagica-fixes/test_v042_original_disarm_blink.py arsmagica-upstream
 
+      - name: Restore Place Block, Recall and altar ritual persistence (v0.43)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v043_place_recall_altar.py
+          python3 arsmagica-fixes/v043_place_recall_altar.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v043_place_recall_altar.py arsmagica-upstream
+
       - name: Java 17 parser for merged source
         run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
 
@@ -303,7 +311,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.42-build-logs
+          name: ars-magica-restored-v0.43-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -315,7 +323,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.42
+          name: ArsMagica_Restored_Forge_1.20.1_v0.43
           path: dist/*
           if-no-files-found: error
           retention-days: 30
