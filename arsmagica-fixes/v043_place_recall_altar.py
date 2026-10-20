@@ -16,6 +16,10 @@ def replace_one(path, before, after):
     original = path.read_text(encoding="utf-8")
     count = original.count(before)
     if count != 1:
+        if "consumeTick()" in before and "void consumeTick()" in original:
+            from_idx = original.index("    void consumeTick() {")
+            to_idx = original.find("    private void sync()", from_idx)
+            print("ACTUAL v0.43 altar consumeTick():\\n" + original[from_idx:to_idx], file=sys.stderr)
         raise RuntimeError(f"v0.43 source anchor mismatch: {path}, count={count}: {before[:120]!r}")
     path.write_text(original.replace(before, after, 1), encoding="utf-8")
 
