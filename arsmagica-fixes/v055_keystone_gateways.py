@@ -305,11 +305,174 @@ change("common/init/AMBlockEntities.java",
     RegistryObject<BlockEntityType<ObeliskBlockEntity>>           OBELISK                = BLOCK_ENTITY_TYPES.register("obelisk",''')
 change("common/init/AMItems.java",
     '    RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);',
-    '''    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
-            KEYSTONE = ITEMS.register("keystone",
-                    com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);
-    RegistryObject<BlockItem> KEYSTONE_RECEPTACLE = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);
+    '''    RegistryObject<BlockItem> KEYSTONE_RECEPTACLE = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);
     RegistryObject<BlockItem>                    BLACK_AUREM                      = registerBlockItem64(AMBlocks.BLACK_AUREM);''')
+# Replace the single older KEYSTONE registration with the new usable Item class.
+items=base/"common/init/AMItems.java"
+text=items.read_text(encoding="utf-8")
+import re
+matches=list(re.finditer(r'(?m)^\s*RegistryObject<[^\n]+\bKEYSTONE\s*=.*?;\s*
+# Upgrade the existing Keystone registry entry in place to keep its original ID.
+# Replace the single older KEYSTONE registration with the new usable Item class.
+items=base/"common/init/AMItems.java"
+text=items.read_text(encoding="utf-8")
+import re
+matches=list(re.finditer(r'(?m)^\s*RegistryObject<[^\n]+\bKEYSTONE\s*=.*?;\s*
+assets=root/"src/main/resources/assets/arsmagicalegacy"
+def make_json(path,data):
+    p=root/path
+    if p.exists():
+        # Preserve the legacy source archive's original Keystone model.
+        if path=="src/main/resources/assets/arsmagicalegacy/models/item/keystone.json":
+            print("Preserved existing Keystone model")
+            return
+        raise RuntimeError("Cannot overwrite existing model/data resource "+str(path))
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+make_json("src/main/resources/assets/arsmagicalegacy/blockstates/keystone_receptacle.json",
+          {"variants":{"":{"model":"arsmagicalegacy:block/keystone_receptacle"}}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/block/keystone_receptacle.json",
+          {"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/crying_obsidian"}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone_receptacle.json",
+          {"parent":"arsmagicalegacy:block/keystone_receptacle"})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone.json",
+          {"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ender_eye"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone.json",
+          {"type":"minecraft:crafting_shaped","pattern":[" G ","VOV"," G "],
+           "key":{"G":{"item":"minecraft:gold_ingot"},"V":{"item":"arsmagicalegacy:vinteum_dust"},
+                  "O":{"item":"minecraft:obsidian"}},"result":{"item":"arsmagicalegacy:keystone"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone_receptacle.json",
+          {"type":"minecraft:crafting_shaped","pattern":["SGS","SAS","SSS"],
+           "key":{"S":{"item":"minecraft:stone_bricks"},"G":{"item":"minecraft:glowstone_dust"},
+                  "A":{"item":"arsmagicalegacy:arcane_ash"}},
+           "result":{"item":"arsmagicalegacy:keystone_receptacle"}})
+make_json("src/main/resources/data/arsmagicalegacy/loot_tables/blocks/keystone_receptacle.json",
+          {"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item",
+           "name":"arsmagicalegacy:keystone_receptacle"}],
+           "conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+lang=root/"src/main/generated/assets/arsmagicalegacy/lang/en_us.json"
+d=json.loads(lang.read_text(encoding="utf-8"))
+d["item.arsmagicalegacy.keystone"]="Keystone"
+d["block.arsmagicalegacy.keystone_receptacle"]="Keystone Receptacle"
+lang.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+g=root/"gradle.properties"
+s=g.read_text(encoding="utf-8")
+if s.count("mod_version=1.5.0-restored.54")!=1:raise RuntimeError("v0.55 expects v0.54")
+g.write_text(s.replace("mod_version=1.5.0-restored.54","mod_version=1.5.0-restored.55"),encoding="utf-8")
+print("PASS v0.55: 3-rune Keystone, paired persistent 5x4 gateway, 2 block orientations, energy-paid server teleports")
+,text))
+if len(matches)!=1:
+    raise RuntimeError("Expected ONE legacy Keystone item declaration, got "+
+                       str(len(matches))+"; candidates="+str([l for l in text.splitlines() if "KEYSTONE" in l]))
+text=text[:matches[0].start()]+"""    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
+            KEYSTONE = ITEMS.register("keystone", com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);
+"""+text[matches[0].end():]
+items.write_text(text,encoding="utf-8")
+
+# Create actual in-game blockstate/model/item model/crafting/loot with no missing-item placeholders.
+assets=root/"src/main/resources/assets/arsmagicalegacy"
+def make_json(path,data):
+    p=root/path
+    if p.exists():
+        # Preserve the legacy source archive's original Keystone model.
+        if path=="src/main/resources/assets/arsmagicalegacy/models/item/keystone.json":
+            print("Preserved existing Keystone model")
+            return
+        raise RuntimeError("Cannot overwrite existing model/data resource "+str(path))
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+make_json("src/main/resources/assets/arsmagicalegacy/blockstates/keystone_receptacle.json",
+          {"variants":{"":{"model":"arsmagicalegacy:block/keystone_receptacle"}}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/block/keystone_receptacle.json",
+          {"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/crying_obsidian"}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone_receptacle.json",
+          {"parent":"arsmagicalegacy:block/keystone_receptacle"})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone.json",
+          {"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ender_eye"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone.json",
+          {"type":"minecraft:crafting_shaped","pattern":[" G ","VOV"," G "],
+           "key":{"G":{"item":"minecraft:gold_ingot"},"V":{"item":"arsmagicalegacy:vinteum_dust"},
+                  "O":{"item":"minecraft:obsidian"}},"result":{"item":"arsmagicalegacy:keystone"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone_receptacle.json",
+          {"type":"minecraft:crafting_shaped","pattern":["SGS","SAS","SSS"],
+           "key":{"S":{"item":"minecraft:stone_bricks"},"G":{"item":"minecraft:glowstone_dust"},
+                  "A":{"item":"arsmagicalegacy:arcane_ash"}},
+           "result":{"item":"arsmagicalegacy:keystone_receptacle"}})
+make_json("src/main/resources/data/arsmagicalegacy/loot_tables/blocks/keystone_receptacle.json",
+          {"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item",
+           "name":"arsmagicalegacy:keystone_receptacle"}],
+           "conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+lang=root/"src/main/generated/assets/arsmagicalegacy/lang/en_us.json"
+d=json.loads(lang.read_text(encoding="utf-8"))
+d["item.arsmagicalegacy.keystone"]="Keystone"
+d["block.arsmagicalegacy.keystone_receptacle"]="Keystone Receptacle"
+lang.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+g=root/"gradle.properties"
+s=g.read_text(encoding="utf-8")
+if s.count("mod_version=1.5.0-restored.54")!=1:raise RuntimeError("v0.55 expects v0.54")
+g.write_text(s.replace("mod_version=1.5.0-restored.54","mod_version=1.5.0-restored.55"),encoding="utf-8")
+print("PASS v0.55: 3-rune Keystone, paired persistent 5x4 gateway, 2 block orientations, energy-paid server teleports")
+,text))
+if len(matches)!=1:
+    raise RuntimeError("Expected ONE legacy Keystone item declaration, got "+
+                       str(len(matches))+"; candidates="+str([l for l in text.splitlines() if "KEYSTONE" in l]))
+text=text[:matches[0].start()]+"""    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
+            KEYSTONE = ITEMS.register("keystone", com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);
+"""+text[matches[0].end():]
+items.write_text(text,encoding="utf-8")
+
+# Create actual in-game blockstate/model/item model/crafting/loot with no missing-item placeholders.
+assets=root/"src/main/resources/assets/arsmagicalegacy"
+def make_json(path,data):
+    p=root/path
+    if p.exists():
+        # Preserve the legacy source archive's original Keystone model.
+        if path=="src/main/resources/assets/arsmagicalegacy/models/item/keystone.json":
+            print("Preserved existing Keystone model")
+            return
+        raise RuntimeError("Cannot overwrite existing model/data resource "+str(path))
+    p.parent.mkdir(parents=True,exist_ok=True)
+    p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+make_json("src/main/resources/assets/arsmagicalegacy/blockstates/keystone_receptacle.json",
+          {"variants":{"":{"model":"arsmagicalegacy:block/keystone_receptacle"}}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/block/keystone_receptacle.json",
+          {"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/crying_obsidian"}})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone_receptacle.json",
+          {"parent":"arsmagicalegacy:block/keystone_receptacle"})
+make_json("src/main/resources/assets/arsmagicalegacy/models/item/keystone.json",
+          {"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ender_eye"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone.json",
+          {"type":"minecraft:crafting_shaped","pattern":[" G ","VOV"," G "],
+           "key":{"G":{"item":"minecraft:gold_ingot"},"V":{"item":"arsmagicalegacy:vinteum_dust"},
+                  "O":{"item":"minecraft:obsidian"}},"result":{"item":"arsmagicalegacy:keystone"}})
+make_json("src/main/resources/data/arsmagicalegacy/recipes/keystone_receptacle.json",
+          {"type":"minecraft:crafting_shaped","pattern":["SGS","SAS","SSS"],
+           "key":{"S":{"item":"minecraft:stone_bricks"},"G":{"item":"minecraft:glowstone_dust"},
+                  "A":{"item":"arsmagicalegacy:arcane_ash"}},
+           "result":{"item":"arsmagicalegacy:keystone_receptacle"}})
+make_json("src/main/resources/data/arsmagicalegacy/loot_tables/blocks/keystone_receptacle.json",
+          {"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item",
+           "name":"arsmagicalegacy:keystone_receptacle"}],
+           "conditions":[{"condition":"minecraft:survives_explosion"}]}]})
+lang=root/"src/main/generated/assets/arsmagicalegacy/lang/en_us.json"
+d=json.loads(lang.read_text(encoding="utf-8"))
+d["item.arsmagicalegacy.keystone"]="Keystone"
+d["block.arsmagicalegacy.keystone_receptacle"]="Keystone Receptacle"
+lang.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+g=root/"gradle.properties"
+s=g.read_text(encoding="utf-8")
+if s.count("mod_version=1.5.0-restored.54")!=1:raise RuntimeError("v0.55 expects v0.54")
+g.write_text(s.replace("mod_version=1.5.0-restored.54","mod_version=1.5.0-restored.55"),encoding="utf-8")
+print("PASS v0.55: 3-rune Keystone, paired persistent 5x4 gateway, 2 block orientations, energy-paid server teleports")
+,text))
+if len(matches)!=1:
+    raise RuntimeError("Expected ONE legacy Keystone item declaration, got "+
+                       str(len(matches))+"; candidates="+str([l for l in text.splitlines() if "KEYSTONE" in l]))
+text=text[:matches[0].start()]+"""    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
+            KEYSTONE = ITEMS.register("keystone", com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);
+"""+text[matches[0].end():]
+items.write_text(text,encoding="utf-8")
+
 # Create actual in-game blockstate/model/item model/crafting/loot with no missing-item placeholders.
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 def make_json(path,data):
