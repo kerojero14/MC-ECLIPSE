@@ -28,16 +28,35 @@ once("                recipe = new ArrayDeque<>(startingSpell.get().recipe());",
 once("                if (recipe.isEmpty() || !hasEnoughPower()) return;",
      "                if (recipe == null || recipe.isEmpty() || !hasEnoughPower()) return;")
 
-# On initial failures the recipe may not be craftable and therefore null:
-# keep the altar inspection and renderer safe.
-once("        return recipe.peekFirst();",
-     "        return recipe == null ? null : recipe.peekFirst();")
+# We discovered the v0.36 restoration already rewrote the current ingredient
+# accessor. Avoid expecting upstream text: update these tiny methods by their
+# Java signatures and balanced braces, never by a stale body string.
+def replace_method_body(signature, body):
+    global s
+    if s.count(signature) != 1:
+        raise RuntimeError(f"Unexpected CP1 method signature {signature!r}")
+    p = s.index(signature)
+    brace = s.index("{", p + len(signature))
+    depth = 1
+    end = brace + 1
+    while depth and end < len(s):
+        depth += (s[end] == "{") - (s[end] == "}")
+        end += 1
+    if depth:
+        raise RuntimeError("Unbalanced Java method in "+signature)
+    s = s[:brace + 1] + "\n" + body + "\n    }" + s[end:]
 
-# Removed lever during active rituals must PAUSE instead of crashing a world.
-once("        return getLevel() != null && leverPos != null && getLevel().getBlockState(leverPos).getValue(LeverBlock.POWERED);",
-     "        if (getLevel() == null || leverPos == null || !getLevel().hasChunkAt(leverPos)) return false;\n"
-     "        BlockState lever = getLevel().getBlockState(leverPos);\n"
-     "        return lever.hasProperty(LeverBlock.POWERED) && lever.getValue(LeverBlock.POWERED);")
+# A newly formed or unloaded altar can have no active ingredient: UI rendering
+# must be null-safe rather than accessing a nonexistent recipe queue.
+replace_method_body("public ISpellIngredient getCurrentIngredient()",
+                    "        return recipe == null ? null : recipe.peekFirst();")
+
+# A lever can disappear or be replaced while a ritual is paused; this should
+# NOT crash a server or accidentally continue consuming items.
+replace_method_body("public boolean isLeverActive()",
+                    "        if (getLevel() == null || leverPos == null || !getLevel().hasChunkAt(leverPos)) return false;\n"
+                    "        BlockState lever = getLevel().getBlockState(leverPos);\n"
+                    "        return lever.hasProperty(LeverBlock.POWERED) && lever.getValue(LeverBlock.POWERED);")
 
 # Only server tick is permitted to poll and mutate queued reagents.
 once("    void consumeTick() {\n        Level level = getLevel();\n        if (level == null) return;",
