@@ -284,6 +284,14 @@ jobs:
           set -euo pipefail
           python3 arsmagica-fixes/v054_flicker_source_audit.py arsmagica-upstream
 
+      - name: CP4 restore original Flicker operator effects (v0.54)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v054_flicker_original_effects.py arsmagica-fixes/test_v054_flicker_original_effects.py
+          python3 arsmagica-fixes/v054_flicker_original_effects.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v054_flicker_original_effects.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
