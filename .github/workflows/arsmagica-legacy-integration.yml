@@ -238,6 +238,14 @@ jobs:
           python3 arsmagica-fixes/v049_cp2_bound_integrity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v049_cp2_bound_integrity.py arsmagica-upstream
 
+      - name: CP2 restore Bound Pickaxe, Axe and Shovel right-click casting (v0.50)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v050_cp2_bound_tool_use.py
+          python3 arsmagica-fixes/v050_cp2_bound_tool_use.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v050_cp2_bound_tool_use.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -370,7 +378,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.49-build-logs
+          name: ars-magica-restored-v0.50-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -384,7 +392,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.49
+          name: ArsMagica_Restored_Forge_1.20.1_v0.50
           path: dist/*
           if-no-files-found: error
           retention-days: 30
