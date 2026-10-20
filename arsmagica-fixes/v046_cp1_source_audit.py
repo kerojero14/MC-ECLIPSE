@@ -6,6 +6,7 @@ facts about the *merged* restoration, rather than mistaking upstream for it.
 """
 from pathlib import Path
 import json
+import re
 import sys
 
 if len(sys.argv) != 2:
@@ -71,10 +72,27 @@ for path in files:
                         "types":[x.get("type","?") for x in recipes_list]})
     except (ValueError, KeyError, TypeError) as exc:
         errors.append(f"{path.name}: {exc}")
-report = {"part_count":len(files),"parts":details,"noncraftable_original_parts":noncraftable,"errors":errors}
+# Every registered spell part must have actual data. This is a stronger
+# requirement than merely counting JSON files: omissions would prevent a
+# registered shape, modifier or component from being crafted in survival.
+registrations_path = src / "common/init/AMSpellParts.java"
+registrations_source = registrations_path.read_text(encoding="utf-8")
+registered = set(re.findall(r'SPELL_PARTS\.register\("([^"]+)"', registrations_source))
+provided = {path.stem for path in files}
+missing = sorted(registered - provided)
+extensions = sorted(provided - registered)
+if len(registered) < 100:
+    raise RuntimeError("CP1 spell parts registry unexpectedly small")
+if missing:
+    errors.extend(f"Registered spell part missing recipe: {name}" for name in missing)
+report = {"part_count":len(files), "registered_part_count":len(registered),
+          "registered_without_data":missing, "additional_data_parts":extensions,
+          "parts":details,"noncraftable_original_parts":noncraftable,"errors":errors}
 output = root / "cp1_recipe_inventory.json"
 output.write_text(json.dumps(report, indent=2, ensure_ascii=False)+"\n",encoding="utf-8")
-print("CP1 RECIPE INVENTORY:",len(files),"data files, problems=",len(errors))
+print("CP1 RECIPE INVENTORY:",len(files),"data files,",len(registered),
+      "registered parts, missing=",len(missing),"known noncraftable=",noncraftable,
+      "problems=",len(errors))
 for error in errors[:30]:
     print("CP1 RECIPE PROBLEM",error)
 # Empty recipe is legitimate for noncraftable components; inventory report
