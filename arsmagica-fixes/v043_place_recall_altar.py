@@ -64,13 +64,10 @@ replace_one(altar,
 # The v0.36 restoration already contains the full rune, parchment, book-lock,
 # binding-catalyst and per-ingredient ritual state machine. Preserve it intact:
 # replacing consumeTick() with an upstream stub would skip real AM2 mechanics.
-# This patch only persists its existing isCrafting flag and prevents an
-# in-progress completed queue from being regenerated on a chunk reload.
-replace_one(altar,
-    "    public Queue<ISpellIngredient> getRecipe() {\n"
-    "        if (recipe == null || recipe.isEmpty()) {",
-    "    public Queue<ISpellIngredient> getRecipe() {\n"
-    "        if (recipe == null || (!isCrafting && recipe.isEmpty())) {")
+# This patch only persists its existing isCrafting flag while leaving recipe rebuilding, start runes and the final parchment under
+# the existing v0.36 book-lock and multiblock rules.
+# v0.36 also replaces getRecipe() with book-lock and power guards.
+# Never overwrite its original-ritual ordering to impose a generic queue rule.
 props = root / "gradle.properties"
 replace_one(props, "mod_version=1.5.0-restored.42", "mod_version=1.5.0-restored.43")
 print("PASS v0.43: proper Place Block item usage, safe Recall, preserved altar ritual state and persistent isCrafting")
