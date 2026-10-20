@@ -412,6 +412,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+      - name: Dedicated Forge server reaches ready state (v0.52)
+        if: success()
+        timeout-minutes: 8
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd arsmagica-upstream
+          mkdir -p run/server
+          printf 'eula=true\n' > run/server/eula.txt
+          timeout --signal=TERM --kill-after=15s 180s ./gradlew --no-daemon runServer > ../arsmagica-server-smoke.log 2>&1
+          status=$?
+          printf 'runServer exit code: %s\n' "$status" | tee ../arsmagica-server-status.txt
+          if test -f run/server/logs/latest.log; then
+            echo '=== Dedicated server latest.log (last 100 lines) ==='
+            tail -n 100 run/server/logs/latest.log
+          fi
+          # Gradle may be terminated by our timeout after server readiness.
+          # Do not mark success just because a process stayed alive 180 s.
+          # The game's "Done" message proves registries, datapacks and
+          # overworld loading got through the dedicated server startup.
+          if ! test -f run/server/logs/latest.log ||
+             ! grep -Eq 'Done \([0-9.,]+s\)! For help' run/server/logs/latest.log; then
+            echo '::error::Dedicated Forge server did not reach the ready state'
+            tail -n 140 ../arsmagica-server-smoke.log || true
+            exit 1
+          fi
+          echo 'PASS: dedicated Forge server finished loading datapacks and reached ready state'
+
       - name: Probe game client startup with software OpenGL
         if: success()
         timeout-minutes: 10
@@ -440,6 +468,10 @@ jobs:
           name: arsmagica-v052-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
+            arsmagica-server-smoke.log
+            arsmagica-server-status.txt
+            arsmagica-upstream/run/server/logs/latest.log
+            arsmagica-upstream/run/server/crash-reports/*.txt
             arsmagica-client-status.txt
             arsmagica-upstream/run/client/logs/latest.log
             arsmagica-upstream/run/client/crash-reports/*.txt
