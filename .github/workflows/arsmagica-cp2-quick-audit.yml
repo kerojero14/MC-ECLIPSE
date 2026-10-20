@@ -8,6 +8,7 @@ on:
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
+      - '.github/workflows/arsmagica-cp2-quick-audit.yml'
       - 'arsmagica-fixes/**'
 
 permissions:
