@@ -168,6 +168,13 @@ jobs:
           python3 arsmagica-fixes/v040_original_summon.py arsmagica-upstream
           python3 arsmagica-fixes/test_v040_original_summon.py arsmagica-upstream
 
+      - name: Restore AM2 original Telekinesis (v0.41)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 arsmagica-fixes/v041_original_telekinesis.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v041_original_telekinesis.py arsmagica-upstream
+
       - name: Java 17 parser for merged source
         run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
 
@@ -288,7 +295,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.40-build-logs
+          name: ars-magica-restored-v0.41-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -300,7 +307,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.40
+          name: ArsMagica_Restored_Forge_1.20.1_v0.41
           path: dist/*
           if-no-files-found: error
           retention-days: 30
