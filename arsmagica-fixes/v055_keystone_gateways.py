@@ -313,11 +313,20 @@ text=items.read_text(encoding="utf-8")
 import re
 matches=list(re.finditer(r'(?m)^\s*RegistryObject<[^\n]+\bKEYSTONE\s*=.*?;\s*
 # Upgrade the existing Keystone registry entry in place to keep its original ID.
-# Replace the single older KEYSTONE registration with the new usable Item class.
 items=base/"common/init/AMItems.java"
 text=items.read_text(encoding="utf-8")
 import re
-matches=list(re.finditer(r'(?m)^\s*RegistryObject<[^\n]+\bKEYSTONE\s*=.*?;\s*
+matches=list(re.finditer(r"RegistryObject<[^>]*>\s*KEYSTONE\s*=\s*[^;]+;",text))
+if len(matches)!=1:
+    raise RuntimeError("Expected exactly one older Keystone registration, got "+
+                       str(len(matches))+"; lines="+str([line for line in text.splitlines() if "KEYSTONE" in line]))
+replacement="""RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem>
+            KEYSTONE = ITEMS.register("keystone",
+                com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);"""
+m=matches[0]
+text=text[:m.start()]+replacement+text[m.end():]
+items.write_text(text,encoding="utf-8")
+
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 def make_json(path,data):
     p=root/path
