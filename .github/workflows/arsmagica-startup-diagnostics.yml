@@ -190,6 +190,15 @@ jobs:
           python3 arsmagica-fixes/v043_place_recall_altar.py arsmagica-upstream
           python3 arsmagica-fixes/test_v043_place_recall_altar.py arsmagica-upstream
 
+      - name: Restore ten Guardian second phases and altar in-world recipe UI (v0.44)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v044_guardian_phases.py arsmagica-fixes/v044_altar_status_ui.py
+          python3 arsmagica-fixes/v044_guardian_phases.py arsmagica-upstream
+          python3 arsmagica-fixes/v044_altar_status_ui.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v044_guardian_phases.py arsmagica-upstream
+
       - name: Java 17 parser for merged source
         run: python3 restoration/tools/check_java17_syntax.py --checkout arsmagica-upstream
 
@@ -310,7 +319,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.43-build-logs
+          name: ars-magica-restored-v0.44-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -322,7 +331,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.43
+          name: ArsMagica_Restored_Forge_1.20.1_v0.44
           path: dist/*
           if-no-files-found: error
           retention-days: 30
@@ -352,7 +361,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v043-client-startup-diagnostics
+          name: arsmagica-v044-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-client-status.txt
