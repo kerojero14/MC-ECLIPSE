@@ -201,7 +201,7 @@ for idx,(dungeon,boss,label,mats,*_) in enumerate(DUNGEONS):
     save(pools/f'{dungeon}/arena.json',pool(dungeon,'arena',[('grand_arena',2)]))
     spec_file=worldgen/f'{dungeon}.json'
     spec=json.loads(spec_file.read_text())
-    spec['size']=9
+    spec['size']=7
     spec['max_distance_from_center']=128
     spec.setdefault('spawn_overrides',{})
     save(spec_file,spec)
