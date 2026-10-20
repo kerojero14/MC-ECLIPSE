@@ -55,6 +55,9 @@ for marker in (
     "AMTags.Items.SPELLCRAFTING_START",
     "AMTags.Items.SPELLCRAFTING_END",
     "full.subList(1, full.size() - 1)",
+    "for (var group : spell.shapeGroups())",
+    "for (var part : spell.spellStack().parts())",
+    "data.recipe().isEmpty()) return null",
     "itemIngredient.getCount() != 1",
 ):
     assert marker in helper, "CP1 recipe boundary invariant lost: "+marker
