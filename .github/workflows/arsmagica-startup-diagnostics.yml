@@ -445,8 +445,10 @@ jobs:
           cd arsmagica-upstream
           mkdir -p run/server
           printf 'eula=true\n' > run/server/eula.txt
+          set +e
           timeout --signal=TERM --kill-after=15s 180s ./gradlew --no-daemon runServer > ../arsmagica-server-smoke.log 2>&1
           status=$?
+          set -e
           printf 'runServer exit code: %s\n' "$status" | tee ../arsmagica-server-status.txt
           if test -f run/server/logs/latest.log; then
             echo '=== Dedicated server latest.log (last 100 lines) ==='
