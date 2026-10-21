@@ -121,7 +121,7 @@ public final class EclipseGuardianDimensionFixtures {
                                      anchor.getZ()+0.5,reagent);
         level.addFreshEntity(item);
         MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(
-            player,TickEvent.Phase.START,LogicalSide.SERVER));
+            TickEvent.Phase.START,player));
         return !item.isAlive();
     }
 
