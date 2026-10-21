@@ -264,6 +264,33 @@ public final class EclipseKeystoneLockGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template="empty",batch="eclipse_restoration")
+    public static void lockedReceptaclesCannotBeBroken(GameTestHelper helper) {
+        var gate=place(helper);
+        long code=(3L<<32)|(2L<<16)|1L;
+        if(!gate.configureLock(code)){
+            helper.fail("Cannot lock receptacle for break test");return;
+        }
+        var level=helper.getLevel();
+        var player=helper.makeMockPlayer();
+        var first=new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                level,gate.getBlockPos(),gate.getBlockState(),player);
+        com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone
+                .EclipseKeystoneBreakProtection.onBreak(first);
+        if(!first.isCanceled()){
+            helper.fail("A locked Keystone block can be broken");return;
+        }
+        gate.configureLock(0L);
+        var second=new net.minecraftforge.event.level.BlockEvent.BreakEvent(
+                level,gate.getBlockPos(),gate.getBlockState(),player);
+        com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone
+                .EclipseKeystoneBreakProtection.onBreak(second);
+        if(second.isCanceled()){
+            helper.fail("An unlocked Keystone block cannot be broken");return;
+        }
+        helper.succeed();
+    }
 }
 """,encoding="utf-8")
 
@@ -273,4 +300,4 @@ if t.count("mod_version=1.5.0-restored.58")!=1:
     raise RuntimeError("v0.59 must build on complete v0.58 baseline")
 props.write_text(t.replace("mod_version=1.5.0-restored.58",
                            "mod_version=1.5.0-restored.59"),encoding="utf-8")
-print("PASS v0.59: three-rune persistent Keystone receptacle locks, inventory authorization, protected block breaking and 3 in-world GameTests")
+print("PASS v0.59: three-rune persistent Keystone receptacle locks, inventory authorization, protected block breaking and 4 in-world GameTests")
