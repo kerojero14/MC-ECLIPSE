@@ -171,10 +171,10 @@ public final class EclipseKeystoneMenu extends AbstractContainerMenu {
         this.inventory=inventory;
         this.hand=hand;
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)
-            addSlot(new Slot(inventory,9+row*9+col,8+col*18,152+row*18));
+            addSlot(new Slot(inventory,9+row*9+col,36+col*18,135+row*18));
         for(int col=0;col<9;col++) {
             final int index=col;
-            addSlot(new Slot(inventory,index,8+col*18,210) {
+            addSlot(new Slot(inventory,index,36+col*18,193) {
                 @Override public boolean mayPickup(Player player) {
                     return !(hand==InteractionHand.MAIN_HAND && index==inventory.selected);
                 }
