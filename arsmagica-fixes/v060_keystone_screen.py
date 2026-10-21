@@ -146,14 +146,14 @@ public final class EclipseKeystoneScreen extends AbstractContainerScreen<Eclipse
         int[] stored=EclipseKeystoneItem.getColors(menu.keystone());
         String current=EclipseKeystoneItem.validColors(stored)?
                 Arrays.toString(stored):"Not programmed";
-        graphics.drawString(font,"Active: "+current,10,115,0xffbab1d6,false);
+        graphics.drawString(font,"Active: "+current,10,17,0xffbab1d6,false);
     }
     @Override public void render(GuiGraphics graphics,int mouseX,int mouseY,float partial) {
         renderBackground(graphics);
         for(int i=0;i<3;i++) {
             int color=selected[i];
             runeButtons[i].setMessage(Component.literal(color<0?"Empty":
-                    DyeColor.byId(color).getName().getString()));
+                    DyeColor.byId(color).getName()));
         }
         super.render(graphics,mouseX,mouseY,partial);
         renderTooltip(graphics,mouseX,mouseY);
