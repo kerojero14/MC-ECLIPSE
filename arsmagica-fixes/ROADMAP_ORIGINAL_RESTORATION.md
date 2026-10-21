@@ -65,6 +65,15 @@ Die frühere CP1-v0.47-Prüfung restaurierte acht originale Rezepte. v0.66 setzt
 - Original-`Beam` bleibt für spätere Wiederherstellung vorgemerkt: dessen altes `standardFocus` benötigt eine saubere existierende 1.20.1-Item-Entsprechung und darf nicht durch ein erfundenes Item ersetzt werden.
 - Weitere der historischen 121 Spell-Part-Datensätze müssen noch einzeln mit dem Original abgeglichen werden; 15 verglichene Rezepte sind nicht gleichbedeutend mit vollständigem Crafting-Original.
 
+## CP1 v0.67 – Altar-Fortschritt und Oculus-Freischaltung
+
+Die vorherige v0.66-Forge-Kompilierung und JAR-Verifizierung waren erfolgreich, doch der GameTest-Lauf [39668186338](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39668186338) meldete unter 67 Tests **einen Pflichtfehler beim Water Guardian**, nicht bei den sieben neuen Rezepttests. Die v0.67 korrigiert deshalb ergänzend die Testumgebung: Beide echten Zutaten (Eichenboot + Wassereimer) werden auf derselben originalen Redstone-Runenstruktur im Ozeanbiom abgelegt und über den produktiven Forge-PlayerTick-Ritualauslöser geprüft. Der echte Testlauf muss diesen Fix bestätigen.
+
+- **Altar-Fehler:** Der vorhandene `consumeTick()`-Pfad synchronisierte und speicherte teils nur eine *zurückgegebene Rest-Zutat*. War eine Zutat oder Etherium-Stufe genau vollständig verbraucht, konnte ein Rezeptschritt entfernt werden, ohne den BlockEntity-Speicherzustand als verändert zu kennzeichnen. v0.67 erfasst die Rezept-Queue vor und nach dem Tick und persistiert/synchronisiert **jede echte Änderung**, auch vollständige Entfernung, Abbruch, Buchstatus, Start-Rune und Power-Anforderung. Keine kostenlosen Zutaten und keine Erleichterung der Altarbedingungen.
+- **Drei zusätzliche Forge GameTests** prüfen echte ItemEntity-Zutaten: gestückelter Mengenverbrauch über mehrere Stacks, Ablehnung falscher Zutaten, kein Überverbrauch.
+- **Oculus-Hinweis:** Der historische Gate bleibt. Standardmäßig `require_compendium_crafting = true`. Ohne Crafting-Event und magisches Level >0 sagt die alte Version nur „Magical forces prevent ...“; v0.67 erklärt zusätzlich, dass das Arcane Compendium **selbst im Crafting Table hergestellt** werden muss. Creative/Spectator oder Deaktivieren der Config erlauben Zugang, wie bereits im Basisport.
+- **Noch offen:** Interaktive Reload-/Server-Neustart-Tests, 1:1 historische Altarstruktur und Etherium-Netzwerk/Power-Verteilung; Water-Guardian-GameTest bleibt Release-Gate, bis der korrigierte Zwei-Zutaten-Ritualtest tatsächlich besteht.
+
 ## Prioritäten / Fertigstellung
 
 | Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
