@@ -244,7 +244,7 @@ public final class EclipseKeystoneReceptacleBlockEntity extends BlockEntity {
     private static BlockPos findDestination(ServerLevel level,BlockPos origin,long code){
         // Bound loaded-chunk scan; never force-load a destination or teleport
         // outside the current server level without synchronizing the player.
-        for(BlockPos.MutableBlockPos mutable:BlockPos.betweenClosedMutable(
+        for(BlockPos mutable:BlockPos.betweenClosed(
                 origin.offset(-32,-8,-32),origin.offset(32,8,32))){
             if(mutable.equals(origin) || !level.hasChunkAt(mutable))continue;
             if(!level.getBlockState(mutable).is(AMBlocks.KEYSTONE_RECEPTACLE.get()))continue;
@@ -262,14 +262,14 @@ change("common/init/AMBlocks.java",
 '    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone.EclipseKeystoneReceptacleBlock> KEYSTONE_RECEPTACLE = BLOCKS.register("keystone_receptacle", com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone.EclipseKeystoneReceptacleBlock::new);\n    RegistryObject<Block>                   MAGIC_WALL                  = BLOCKS.register("magic_wall",')
 change("common/init/AMItems.java",
 '    RegistryObject<BlockItem>                    MAGIC_WALL                       = registerBlockItem64(AMBlocks.MAGIC_WALL);',
-'    RegistryObject<BlockItem>                    KEYSTONE_RECEPTACLE             = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);\n    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem> KEYSTONE = ITEMS.register("keystone", com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);\n    RegistryObject<BlockItem>                    MAGIC_WALL                       = registerBlockItem64(AMBlocks.MAGIC_WALL);')
+'    RegistryObject<BlockItem>                    KEYSTONE_RECEPTACLE             = registerBlockItem64(AMBlocks.KEYSTONE_RECEPTACLE);\n    RegistryObject<com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem> KEYSTONE_RUNE_KEY = ITEMS.register("keystone_rune_key", com.github.minecraftschurlimods.arsmagicalegacy.common.item.EclipseKeystoneItem::new);\n    RegistryObject<BlockItem>                    MAGIC_WALL                       = registerBlockItem64(AMBlocks.MAGIC_WALL);')
 change("common/init/AMBlockEntities.java",
 '    RegistryObject<BlockEntityType<AltarCoreBlockEntity>>         ALTAR_CORE',
 '    RegistryObject<BlockEntityType<com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone.EclipseKeystoneReceptacleBlockEntity>> KEYSTONE_RECEPTACLE = BLOCK_ENTITY_TYPES.register("keystone_receptacle", () -> BlockEntityType.Builder.of(com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone.EclipseKeystoneReceptacleBlockEntity::new, AMBlocks.KEYSTONE_RECEPTACLE.get()).build(null));\n    RegistryObject<BlockEntityType<AltarCoreBlockEntity>>         ALTAR_CORE')
 assets=root/"src/main/resources/assets/arsmagicalegacy/models"
 (assets/"item").mkdir(parents=True,exist_ok=True)
 (assets/"block").mkdir(parents=True,exist_ok=True)
-(assets/"item/keystone.json").write_text(json.dumps({"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ender_eye"}},indent=2)+"\n")
+(assets/"item/keystone_rune_key.json").write_text(json.dumps({"parent":"minecraft:item/generated","textures":{"layer0":"minecraft:item/ender_eye"}},indent=2)+"\n")
 (assets/"block/keystone_receptacle.json").write_text(json.dumps({"parent":"minecraft:block/cube_all","textures":{"all":"minecraft:block/chiseled_stone_bricks"}},indent=2)+"\n")
 (assets/"item/keystone_receptacle.json").write_text(json.dumps({"parent":"arsmagicalegacy:block/keystone_receptacle"},indent=2)+"\n")
 states=root/"src/main/resources/assets/arsmagicalegacy/blockstates"
@@ -277,8 +277,8 @@ states.mkdir(parents=True,exist_ok=True)
 (states/"keystone_receptacle.json").write_text(json.dumps({"variants":{"":{"model":"arsmagicalegacy:block/keystone_receptacle"}}},indent=2)+"\n")
 recipes=root/"src/main/resources/data/arsmagicalegacy/recipes"
 recipes.mkdir(parents=True,exist_ok=True)
-(recipes/"keystone.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":[" E ","RDR"," S "],"key":{"E":{"item":"minecraft:ender_pearl"},"R":{"item":"arsmagicalegacy:blank_rune"},"D":{"item":"minecraft:diamond"},"S":{"item":"minecraft:stone_bricks"}},"result":{"item":"arsmagicalegacy:keystone"}},indent=2)+"\n")
-(recipes/"keystone_receptacle.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":["SSS","SKS","SSS"],"key":{"S":{"item":"minecraft:stone_bricks"},"K":{"item":"arsmagicalegacy:keystone"}},"result":{"item":"arsmagicalegacy:keystone_receptacle"}},indent=2)+"\n")
+(recipes/"keystone_rune_key.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":[" E ","RDR"," S "],"key":{"E":{"item":"minecraft:ender_pearl"},"R":{"item":"arsmagicalegacy:blank_rune"},"D":{"item":"minecraft:diamond"},"S":{"item":"minecraft:stone_bricks"}},"result":{"item":"arsmagicalegacy:keystone_rune_key"}},indent=2)+"\n")
+(recipes/"keystone_receptacle.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":["SSS","SKS","SSS"],"key":{"S":{"item":"minecraft:stone_bricks"},"K":{"item":"arsmagicalegacy:keystone_rune_key"}},"result":{"item":"arsmagicalegacy:keystone_receptacle"}},indent=2)+"\n")
 loot=root/"src/main/resources/data/arsmagicalegacy/loot_tables/blocks"
 loot.mkdir(parents=True,exist_ok=True)
 (loot/"keystone_receptacle.json").write_text(json.dumps({"type":"minecraft:block","pools":[{"rolls":1,"entries":[{"type":"minecraft:item","name":"arsmagicalegacy:keystone_receptacle"}],"conditions":[{"condition":"minecraft:survives_explosion"}]}]},indent=2)+"\n")
