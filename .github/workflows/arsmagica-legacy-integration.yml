@@ -338,6 +338,14 @@ jobs:
           python3 arsmagica-fixes/v061_keystone_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v061_keystone_inventory.py arsmagica-upstream
 
+      - name: CP6 repair real ritual spell and Keystone GameTest environment (v0.62)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v062_gametest_runtime_fixes.py arsmagica-fixes/test_v062_gametest_runtime.py
+          python3 arsmagica-fixes/v062_gametest_runtime_fixes.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v062_gametest_runtime.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
