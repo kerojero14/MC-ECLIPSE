@@ -157,6 +157,12 @@ public final class EclipseGuardianDimensionFixtures {
             helper.fail("Air Guardian source gold-inlay ring missing from GameTest template");return;
         }
         BlockPos high=new BlockPos(floor.getX(),Math.max(133,floor.getY()+12),floor.getZ());
+        // Inlays are rail-like blocks: a solid support platform is
+        // required at the elevated Y; otherwise neighbor updates pop
+        // them off before Patchouli sees the valid structure.
+        for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++)
+            level.setBlock(high.below().offset(dx,0,dz),
+                net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(),3);
         for(int dx=-1;dx<=1;dx++)for(int dz=-1;dz<=1;dz++){
             level.setBlock(high.offset(dx,0,dz),
                  level.getBlockState(floor.offset(dx,0,dz)),3);
