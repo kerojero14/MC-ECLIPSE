@@ -69,8 +69,37 @@ edit(test,'''        helper.runAfterDelay(10, () -> {
         });
     }''')
 
+# Guard against turning a snow golem in a cold biome into a free boss:
+# no original iron-inlay ring means no Ice Guardian, even though the snow
+# golem's support-floor fallback is now attempted.
+edit(test,'''    private static void setupBiome(GameTestHelper helper, ServerLevel serverlevel, ResourceKey<Biome> biomeKey) {''','''    @GameTest(template = "empty", batch = BATCH, timeoutTicks = 20)
+    public static void testIceGuardianRequiresIronRunes(GameTestHelper helper) {
+        ServerLevel serverlevel = helper.getLevel();
+        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
+        Player player = helper.makeMockPlayer();
+        player.moveTo(helper.absolutePos(new BlockPos(1, 4, 1)), 0, 90);
+        serverlevel.addFreshEntity(player);
+        helper.runAfterDelay(2, () -> {
+            helper.setBlock(new BlockPos(1, 2, 1), Blocks.SNOW_BLOCK);
+            helper.setBlock(new BlockPos(1, 3, 1), Blocks.SNOW_BLOCK);
+            helper.setBlock(new BlockPos(1, 4, 1), Blocks.CARVED_PUMPKIN);
+        });
+        helper.runAfterDelay(10, () -> {
+            var floor=helper.absolutePos(new BlockPos(1,2,1));
+            if(!serverlevel.getEntitiesOfClass(
+                    com.github.minecraftschurlimods.arsmagicalegacy.common.entity.IceGuardian.class,
+                    new AABB(floor).inflate(9)).isEmpty()) {
+                helper.fail("Ice Guardian spawned without the original iron-inlay ritual circle");
+                return;
+            }
+            cleanup(helper, player);
+        });
+    }
+
+    private static void setupBiome(GameTestHelper helper, ServerLevel serverlevel, ResourceKey<Biome> biomeKey) {''')
+
 props=root/"gradle.properties"
 p=props.read_text(encoding="utf-8")
 if p.count("mod_version=1.5.0-restored.62")!=1:raise RuntimeError("v0.63 requires complete v0.62")
 props.write_text(p.replace("mod_version=1.5.0-restored.62","mod_version=1.5.0-restored.63"),encoding="utf-8")
-print("PASS v0.63 snow-golem ritual checks actual iron-inlay floor without bypassing cold biome or structure")
+print("PASS v0.63 snow-golem ritual floor check with cold-biome and no-iron-ring negative GameTest")
