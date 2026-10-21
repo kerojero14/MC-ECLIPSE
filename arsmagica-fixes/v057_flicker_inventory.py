@@ -46,7 +46,7 @@ replacement="""    /** Original Packed Earth: places a real BLOCK sourced from t
                 BlockState place=block.getBlock().defaultBlockState();
                 // Prevent accidentally replacing gateway/altar or creating
                 // an unsafe player-intersecting solid block.
-                if(!level.isUnobstructed(place,at,null))continue;
+                if(!level.isUnobstructed(place,at,net.minecraft.world.phys.shapes.CollisionContext.empty()))continue;
                 if(!energy(level,origin,8))return false;
                 ItemStack taken=inventory.extractItem(slot,1,false);
                 if(taken.getCount()!=1)return false;
