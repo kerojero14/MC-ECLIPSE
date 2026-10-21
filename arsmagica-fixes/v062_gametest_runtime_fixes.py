@@ -75,6 +75,17 @@ change(path,
             throw new IllegalStateException("Obelisk ritual GameTest built invalid projectile spells");
     }""")
 
+# Ice Guardian used Forge's globally cached Minecraft FakePlayer instead of
+# a GameTest-local player, unlike the other 9 boss tests. A cached player
+# can be tied to a different simulation instance and fail proximity
+# matching in EntitySummonTrigger. Use the same local fixture pattern.
+path="src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/BossSpawnTest.java"
+change(path,
+    """        Player player = FakePlayerFactory.getMinecraft(serverlevel);
+        player.moveTo(helper.absolutePos(new BlockPos(1, 4, 1)), 0, 90);""",
+    """        Player player = helper.makeMockPlayer();
+        player.moveTo(helper.absolutePos(new BlockPos(1, 4, 1)), 0, 90);""")
+
 # Do not alter gameplay / ritual definitions, report remaining live failures.
 props=root/"gradle.properties"
 s=props.read_text(encoding="utf-8")
