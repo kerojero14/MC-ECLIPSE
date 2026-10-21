@@ -86,6 +86,12 @@ edit(test,'''    private static void setupBiome(GameTestHelper helper, ServerLev
         });
         helper.runAfterDelay(10, () -> {
             var floor=helper.absolutePos(new BlockPos(1,2,1));
+            if(serverlevel.getEntitiesOfClass(
+                    net.minecraft.world.entity.animal.SnowGolem.class,
+                    new AABB(floor).inflate(9)).isEmpty()) {
+                helper.fail("Negative Ice Guardian test did not actually summon a snow golem");
+                return;
+            }
             if(!serverlevel.getEntitiesOfClass(
                     com.github.minecraftschurlimods.arsmagicalegacy.common.entity.IceGuardian.class,
                     new AABB(floor).inflate(9)).isEmpty()) {
