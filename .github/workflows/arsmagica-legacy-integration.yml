@@ -388,6 +388,8 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v067_cp1_altar_progress.py arsmagica-fixes/v067_cp1_altar_gametests.py arsmagica-fixes/test_v067_cp1_altar.py
           python3 arsmagica-fixes/v067_cp1_altar_progress.py arsmagica-upstream
           python3 arsmagica-fixes/v067_cp1_altar_gametests.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v067_water_guardian_regression.py
+          python3 arsmagica-fixes/v067_water_guardian_regression.py arsmagica-upstream
           python3 arsmagica-fixes/test_v067_cp1_altar.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
