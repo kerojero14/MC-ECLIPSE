@@ -35,10 +35,13 @@ for part in ('@Mod.EventBusSubscriber','@SubscribeEvent',
              'gate.isLocked()','event.setCanceled(true)'):
     assert part in guard,part
 for method in ('keyInInventoryControlsAccess','lockPersistsInBlockEntityNbt',
-               'invalidKeysCannotConfigureLock'):
+               'invalidKeysCannotConfigureLock','lockedReceptaclesCannotBeBroken'):
     assert method+'(GameTestHelper helper)' in gt,method
-assert gt.count('@GameTest(template="empty"')==3
+assert gt.count('@GameTest(template="empty"')==4
+assert 'EclipseKeystoneBreakProtection.onBreak(first)' in gt
+assert 'first.isCanceled()' in gt
+assert 'second.isCanceled()' in gt
 assert 'mod_version=1.5.0-restored.59' in (root/"gradle.properties").read_text()
 assert (root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseRestorationGameTests.java").exists()
 assert (root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseSpecialSummonGameTest.java").exists()
-print("PASS v0.59 lock key security, no route/NBT regressions and 3 Forge GameTests declared")
+print("PASS v0.59 lock key security, no route/NBT regressions and 4 Forge GameTests declared")
