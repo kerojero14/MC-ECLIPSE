@@ -34,7 +34,8 @@ functions=[
 for method,code in functions:
  start=s.index('    public static void '+method+'(GameTestHelper helper) {')
  # preserve annotation above; replace body only up to the next GameTest marker
- end=s.index('\n    @GameTest(',start)
+ end=s.find('\n    @GameTest(',start)
+ if end==-1:end=s.index('\n    private static void setupBiome(',start)
  s=s[:start]+'    public static void '+method+'(GameTestHelper helper) {\n        '+code+'\n    }\n'+s[end:]
 p.write_text(s,encoding="utf-8")
 
