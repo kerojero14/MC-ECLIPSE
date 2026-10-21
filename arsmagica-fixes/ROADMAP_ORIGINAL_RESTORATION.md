@@ -1,4 +1,4 @@
-# Ars Magica Restored — Roadmap nach Keystone v0.61 / P0-Diagnose v0.62
+# Ars Magica Restored — Roadmap bis v0.65 und verbleibende AM2-Originalfunktionen
 
 **Plattform:** Minecraft 1.20.1 / Forge 47.4.10 / Java 17 / Mod-ID `arsmagicalegacy`
 
@@ -46,14 +46,22 @@ Die Diagnose in v0.62, Workflow [39628595266](https://github.com/kerojero14/MC-E
 - Benötigt Forge-Compile + echten GameTest-Nachweis; solange rote Tests auftreten, bleibt Release P0 offen.
 - Client-Startup-Workflow ist bisher ein **Diagnostik-Smoke**: `runClient` endet per Timeout und der Schritt verwendet `exit 0`; ein bestandener Workflow allein ist deshalb **keine** vollständig bestätigte manuelle Client- oder Multiplayer-Abnahme.
 
+## Aktueller Stand v0.65
+
+v0.64 GameTest-Diagnose: [Lauf 39655177460](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39655177460) — **60 GameTests, 2 verpflichtende Fehler** bei Air Guardian und Ender Guardian. Fire Guardian und die drei neuen negativen Dimension-/Höhen-Tests haben bestanden.
+
+In v0.65 wurden der Item-Drop für den Air Guardian am tatsächlichen hohen Runenanker und der vollständige 5×5×2-Ender-Ritualkreis korrigiert. **Diese Version ist noch Kandidat, keine bestätigte Komplettreparatur.**
+
+Der detaillierte Abgleich aller weiterhin offenen **Original-AM2-Systeme und 15 priorisierten Meilensteine** steht in [ORIGINAL_AM2_GAP_AUDIT_v065.md](ORIGINAL_AM2_GAP_AUDIT_v065.md).
+
 ## Prioritäten / Fertigstellung
 
 | Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
 | --- | --- | --- | --- |
-| **P0** | **Stabilität und Release-Gate** | Upstream Skill-Unlock-GameTests (10 fehlgeschlagen in v0.58), Boss-/Ritual-GameTests (weitere 3 Pflicht-Fails), Fehlermeldungen der neuen v0.61 Tests beheben; Forge-Client und dedizierter Server starten; Version-Reihung und `main` Integration | alle erforderlichen Tests grün; JAR reproduzierbar; Server und 2 Spieler 60+ Minuten ohne Crash/Dupes |
+| **P0** | **Stabilität und Release-Gate** | nach v0.63 vollständig grüne Skill-, Keystone- und Ice-Guardian-Tests behalten; die beiden v0.64-Pflichtfehler Air und Ender mit v0.65 abstellen; Forge-Client und dedizierter Server starten; Version-Reihung und `main` Integration | alle erforderlichen Tests grün; JAR reproduzierbar; Server und 2 Spieler 60+ Minuten ohne Crash/Dupes |
 | **P1** | **Keystone-Originalparität** | Historische drei Slotpositionen/Original-GUI, Preset-Scrollbar, vollständiges Rune-Bag-Handling bei vollem Inventar/Disconnect; Key-Recovery, IKeystoneLockable für Türen/Truhen/Barrieren/Maschinen; klassische Portalstruktur-Varianten, Standort-Registry und Dimensionen | 2 Spieler testen Schlosszugriff, Bag-Inventar, Pick-up, Reload, Portal-Routing und Sicherheitsfälle |
 | **P1** | **Spell Crafting und Altäre (CP1)** | lückenlose originale Rezeptmatrix, Altar-Essences/Katalysatoren, Form/Reihenfolge, Altar-Fortschritt-Sync, Fehler- und Inventarrollback, 1:1 GUI | automatisierte Crafting-GameTests und Survival-Zauber von Rezept bis Wirkung |
-| **P1** | **13 Flicker-Operatoren (CP4)** | jede Originalfunktion mit Energie-, Affinitäts-, Inventar-, Redstone- und Blockfilterregeln; Item-Transport, Light, Interdiction, Butchery, Containment, Felled Oak, Fishing, Flat Lands, Gentle Rains, Lunar Tides, Nature's Bounty, Packed Earth, Progeny | 13 maschinennahe Tests inkl. Chunk-Unload und Antidupe |
+| **P1** | **13 Flicker-Operatoren (CP4)** | jede Originalfunktion mit Energie-, Affinitäts-, Inventar-, Redstone- und Blockfilterregeln; Item-Transport, Light, Interdiction, Butchery, Containment, Felled Oak, Fishing, Flat Lands, Gentle Rains, Moonstone Attractor, Nature's Bounty, Packed Earth, Progeny | 13 maschinennahe Tests inkl. Chunk-Unload und Antidupe |
 | **P2** | **Binding und gebundene Items (CP2)** | Original-Katalysatoren, Inventarzustand, Angriff/Zauber/Tod/Drop, Hoe/Bow/Pickaxe/Axe/Shovel parity, MP-Sync | Tool-GameTests, PvE und Server-Reconnect |
 | **P2** | **Beschwörungen und Bosse (CP3)** | Battle Chicken, Hell Cow, Phylactery-Binding, Besitzerlogik und Spezial-KI, Original-Loot, Modelle/Texturen, 10 Guardian-Spezialphasen und Rituale | Boss-Ritual-Tests, Spawn-Survival, Gruppen-/PvP-Faction-Sicherheit |
 | **P2** | **Teleport-Zauber (CP5)** | Blink, Recall, Transplace mit serverseitig synchronen Zielmarkern, Cross-Dimension und Cooldown, sichere Landezonen | 2 Dimensionen, 2 Spieler, Restart und Weltwechsel |
