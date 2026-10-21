@@ -16,9 +16,9 @@
 
 v0.61, Workflow [39625103668](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39625103668):
 - 56 Tests ausgeführt, **14 Pflicht- und 3 optionale Tests fehlgeschlagen**.
-- 10 Original-`SkillLearnRitualTest`-Fälle konstruierten einen Zauber mit `SELF` innerhalb des `SpellStack`, obwohl der aktuelle Spell-Validator `ShapeGroup` + einen mit Component beginnenden `SpellStack` fordert. v0.62 repariert **Testkonstruktion**, ohne die Tests aus dem Lauf auszuschließen.
+- 10 Original-`SkillLearnRitualTest`-Fälle konstruierten einen Zauber mit `SELF` innerhalb des `SpellStack`, obwohl der aktuelle Spell-Validator `ShapeGroup` + einen mit Component beginnenden `SpellStack` fordert. v0.62 repariert **Testkonstruktion**, ohne die Tests aus dem Lauf auszuschließen. Beide Obelisk-Ritualprüfungen werden analog repariert.
 - Neuer `lockMenuRespectsInventoryKeys`-Test: Mockspieler wurde vor der Distanzprüfung nicht explizit zur Position des Rezeptakels bewegt. v0.62 setzt die Testposition und erhält die Zugriffsprüfung.
-- Weitere Pflicht-Fails in den Ritualen `ice_guardian`, `purification`, `corruption`: noch ungeklärt; brauchen Serverlogs und einen reproduzierbaren Spieltest.
+- Die zwei `purification`/`corruption`-Pflichttests hatten ebenfalls ungültige Spells (`PROJECTILE` im `SpellStack`); v0.62 verschiebt `PROJECTILE` in eine valide `ShapeGroup` und lässt die echten Struktur-/Item- und Zauberprüfungen aktiv. `ice_guardian` bleibt ungeklärt; braucht Serverlogs und einen reproduzierbaren Test.
 - 3 optionale Guardian-Ritualtests sind weiterhin rot. Sie bleiben sichtbar, nicht stillschweigend deaktiviert.
 
 **Sobald v0.62 GameTests laufen, müssen ihre konkreten Ergebnisse erneut ausgewertet werden.** Ein erfolgreicher Forge-Build ist weiterhin keine Survival-/Multiplayer-Freigabe.
