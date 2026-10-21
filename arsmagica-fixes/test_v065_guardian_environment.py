@@ -10,7 +10,7 @@ negative=(base/"EclipseGuardianRequirementGameTests.java").read_text()
 boss=(base/"BossSpawnTest.java").read_text()
 for text in (
     'if(!invoke(level,high,new ItemStack(AMItems.TARMA_ROOT.get()))',
-    'if(!has(level,high,AMEntities.AIR_GUARDIAN.get()))',
+    '!has(level,high,AMEntities.AIR_GUARDIAN.get())',
     'Blocks.COAL_BLOCK.defaultBlockState()',
     'AMBlocks.BLACK_AUREM.get().defaultBlockState()',
     'AMBlocks.GOLD_INLAY.get().defaultBlockState()',
