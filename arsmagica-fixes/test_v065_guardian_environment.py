@@ -29,7 +29,7 @@ assert negative.count('@GameTest(')==3
 for name in ('testFireGuardianSpawnRitual','testAirGuardianSpawnRitual','testEnderGuardianSpawnRitual'):
     assert name+'(GameTestHelper helper)' in boss,name
 for key,needle in (
-    ('spawn_fire_guardian','"ultrawarm_dimension"'),
+    ('spawn_fire_guardian','arsmagicalegacy:ultrawarm_dimension'),
     ('spawn_air_guardian','"min": 128'),
     ('spawn_ender_guardian','"dimension_type": "minecraft:the_end"')
 ):
