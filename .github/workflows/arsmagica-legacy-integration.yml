@@ -496,7 +496,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.57-build-logs
+          name: ars-magica-restored-v0.64-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -510,7 +510,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.57
+          name: ArsMagica_Restored_Forge_1.20.1_v0.64
           path: dist/*
           if-no-files-found: error
           retention-days: 30
