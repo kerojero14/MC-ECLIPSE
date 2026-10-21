@@ -364,6 +364,14 @@ jobs:
           python3 arsmagica-fixes/v064_guardian_ritual_parity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v064_guardian_ritual_parity.py arsmagica-upstream
 
+      - name: CP3 resolve Air/Ender Guardian original-dimension GameTest failures (v0.65)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v065_guardian_environment.py arsmagica-fixes/test_v065_guardian_environment.py
+          python3 arsmagica-fixes/v065_guardian_environment.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v065_guardian_environment.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -496,7 +504,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.64-build-logs
+          name: ars-magica-restored-v0.65-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -510,7 +518,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.64
+          name: ArsMagica_Restored_Forge_1.20.1_v0.65
           path: dist/*
           if-no-files-found: error
           retention-days: 30
