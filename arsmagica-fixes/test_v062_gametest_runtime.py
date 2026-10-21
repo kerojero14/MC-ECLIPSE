@@ -7,6 +7,7 @@ root=Path(sys.argv[1])
 skill=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/SkillLearnRitualTest.java").read_text()
 key=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseKeystoneInventoryGameTests.java").read_text()
 obelisk=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/ObeliskConversionRitualTest.java").read_text()
+boss=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/BossSpawnTest.java").read_text()
 assert 'ShapeGroup.of(parts[0])' in skill
 assert 'SpellStack.of(Arrays.copyOfRange(parts,1,parts.length))' in skill
 assert 'if (!spell.isValid())' in skill
@@ -22,5 +23,7 @@ assert 'SpellStack.of(AMSpellParts.FIRE_DAMAGE.get())' in obelisk
 assert '!PURIFICATION_SPELL.isValid() || !CORRUPTION_SPELL.isValid()' in obelisk
 assert obelisk.count('@GameTest(template = "corruption_ritual"')==1
 assert obelisk.count('@GameTest(template = "purification_ritual"')==1
+assert 'Player player = helper.makeMockPlayer();' in boss
+assert 'Player player = FakePlayerFactory.getMinecraft(serverlevel);' not in boss
 assert 'mod_version=1.5.0-restored.62' in (root/"gradle.properties").read_text()
 print("PASS v0.62 10 ritual tests remain mandatory; valid spell construction and real key distance")
