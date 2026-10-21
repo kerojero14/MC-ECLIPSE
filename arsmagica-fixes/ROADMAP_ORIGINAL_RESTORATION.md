@@ -34,6 +34,18 @@ Die Diagnose in v0.62, Workflow [39628595266](https://github.com/kerojero14/MC-E
 
 **Release-Sperre bleibt**, bis sämtliche Pflichttests auf dem tatsächlichen v0.63-Head grün sind und Server-/Client-Smoke-Tests bestanden wurden.
 
+## CP3 v0.64 – Fire / Air / Ender Guardian
+
+**v0.63 validiert:** [Forge-Build](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39639023665) und [GameTest/Server/Client-Diagnostik](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39639023877) erfolgreich: **57 GameTests, 0 verpflichtende Fehler, 3 optionale Fehler**.
+
+**v0.64 in Umsetzung:** Historische Ritualvoraussetzungen bleiben vollständig bestehen: Fire Guardian nur in ultrawarmen Dimensionen (Nether) mit Gold-Runen/Obsidian und Wasseressenz, Air Guardian nur ab Y=128 mit Gold-Runenkreis und Tarma Root, Ender Guardian nur im End mit Gold-Runen/Kohle/Black Aurem und Ender Eye.
+
+- Die bisherigen drei optionalen GameTests werden zu **drei verpflichtenden realistischen positiven** Dimension-/Höhen-Tests.
+- Drei zusätzliche verpflichtende **Negativtests** prüfen, dass derselbe Boss in falscher Dimension beziehungsweise unter Y=128 *nicht* beschworen werden kann.
+- Keine Abschaltung der historischen Biome, Struktur, Dimensions- und Reagenzprüfungen; alle sechs Forge GameTests müssen grün sein.
+- Benötigt Forge-Compile + echten GameTest-Nachweis; solange rote Tests auftreten, bleibt Release P0 offen.
+- Client-Startup-Workflow ist bisher ein **Diagnostik-Smoke**: `runClient` endet per Timeout und der Schritt verwendet `exit 0`; ein bestandener Workflow allein ist deshalb **keine** vollständig bestätigte manuelle Client- oder Multiplayer-Abnahme.
+
 ## Prioritäten / Fertigstellung
 
 | Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
