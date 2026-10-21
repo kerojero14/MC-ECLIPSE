@@ -302,6 +302,14 @@ jobs:
           python3 arsmagica-fixes/v057_flicker_inventory.py arsmagica-upstream
           python3 arsmagica-fixes/test_v057_flicker_inventory.py arsmagica-upstream
 
+      - name: CP3 historic Battle Chicken and Hell Cow combat parity (v0.58)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v058_summon_combat_integration.py arsmagica-fixes/test_v058_summon_combat_integration.py
+          python3 arsmagica-fixes/v058_summon_combat_integration.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v058_summon_combat_integration.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
