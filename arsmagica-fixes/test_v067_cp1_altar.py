@@ -38,5 +38,13 @@ for name in ("completesAcrossMultipleStacksWithoutDupes","wrongReagentNeverCount
     assert name+"(GameTestHelper helper)" in test
 assert "new IngredientSpellIngredient(Ingredient.of(Items.DIAMOND)" in test
 assert "new ItemEntity(helper.getLevel()" in test
+guardian=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseGuardianDimensionFixtures.java").read_text()
+water=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/BossSpawnTest.java").read_text()
+assert 'public static void water(GameTestHelper helper)' in guardian
+assert 'PatchouliCompat.WATER_GUARDIAN_SPAWN_RITUAL' in guardian
+assert 'new ItemStack(Items.OAK_BOAT),new ItemStack(Items.WATER_BUCKET)' in guardian
+assert 'items.stream().allMatch(item -> !item.isAlive())' in guardian
+assert 'setupBiome(helper,helper.getLevel(),Biomes.OCEAN);' in water
+assert 'EclipseGuardianDimensionFixtures.water(helper);' in water
 assert 'mod_version=1.5.0-restored.67' in (root/"gradle.properties").read_text()
 print("PASS CP1 v0.67 altar progress persists completed and partial stages, 3 Forge GameTests, helpful Oculus message")
