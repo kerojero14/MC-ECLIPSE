@@ -23,6 +23,17 @@ v0.61, Workflow [39625103668](https://github.com/kerojero14/MC-ECLIPSE/actions/r
 
 **Sobald v0.62 GameTests laufen, müssen ihre konkreten Ergebnisse erneut ausgewertet werden.** Ein erfolgreicher Forge-Build ist weiterhin keine Survival-/Multiplayer-Freigabe.
 
+## P0 – Aktueller Befund der neu gemessenen Forge-GameTests
+
+Die Diagnose in v0.62, Workflow [39628595266](https://github.com/kerojero14/MC-ECLIPSE/actions/runs/39628595266), reduzierte den Stand **von 14 auf 1 fehlgeschlagenen Pflichttest** (insgesamt 56 GameTests; zehn Skill-Unlocks, zwei Obelisk-Rituale und Keystone-Zugriff nun erfolgreich). Weiterhin **3 optionale Guardian-Tests** rot.
+
+- **Noch rot:** `testIceGuardianSpawnRitual` – Ice Guardian erscheint nicht, obwohl Schneegolem-Aufbau getestet wird.
+- **v0.63-Kandidat:** `EntitySummonTrigger` prüft für Schneegolems zusätzlich die exakte Bodenhöhe `entityPos.below()` für das historische Eisen-Runen-Multiblock. Alle bestehenden Struktur- und Kaltbiomprüfungen müssen weiterhin bestehen; keine Boss-Spawns ohne Ring.
+- Zusätzlicher negativer GameTest: Schneegolem in kaltem Biom **ohne** Eisen-Runen darf keinen Guardian erzeugen.
+- Bei weiterem Fehlschlag zeigt der positive GameTest den Forge-Kaltbiom-Tag und die Patchouli-Multiblockprüfung an drei Höhen.
+
+**Release-Sperre bleibt**, bis sämtliche Pflichttests auf dem tatsächlichen v0.63-Head grün sind und Server-/Client-Smoke-Tests bestanden wurden.
+
 ## Prioritäten / Fertigstellung
 
 | Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
