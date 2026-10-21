@@ -11,6 +11,7 @@ on:
       - 'feat/arsmagica-v053-special-summons'
       - 'feat/arsmagica-v054-keystone-gateways'
       - 'feat/arsmagica-v055-flicker-parity'
+      - 'feat/arsmagica-v056-gameplay-tests'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -294,6 +295,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v055_flicker_parity.py arsmagica-fixes/test_v055_flicker_parity.py
           python3 arsmagica-fixes/v055_flicker_parity.py arsmagica-upstream
           python3 arsmagica-fixes/test_v055_flicker_parity.py arsmagica-upstream
+
+      - name: CP6 in-world summon, Keystone, Flicker and mock-player GameTests (v0.56)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v056_gametest_scenarios.py arsmagica-fixes/test_v056_gametest_scenarios.py
+          python3 arsmagica-fixes/v056_gametest_scenarios.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v056_gametest_scenarios.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
