@@ -9,6 +9,7 @@ on:
       - 'feat/arsmagica-v051-summon-binding-parity'
       - 'feat/arsmagica-v052-summon-faction'
       - 'feat/arsmagica-v053-special-summons'
+      - 'feat/arsmagica-v054-keystone-gateways'
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
       - '.github/workflows/arsmagica-legacy-integration.yml'
@@ -276,6 +277,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v053_special_summons.py arsmagica-fixes/test_v053_special_summons.py
           python3 arsmagica-fixes/v053_special_summons.py arsmagica-upstream
           python3 arsmagica-fixes/test_v053_special_summons.py arsmagica-upstream
+
+      - name: CP5 original rune Keystone powered gateways (v0.54)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v054_keystone_gateways.py arsmagica-fixes/test_v054_keystone_gateways.py
+          python3 arsmagica-fixes/v054_keystone_gateways.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v054_keystone_gateways.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
