@@ -310,6 +310,14 @@ jobs:
           python3 arsmagica-fixes/v058_summon_combat_integration.py arsmagica-upstream
           python3 arsmagica-fixes/test_v058_summon_combat_integration.py arsmagica-upstream
 
+      - name: CP5 restore Keystone three-rune locks and inventory access (v0.59)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v059_keystone_lock_access.py arsmagica-fixes/test_v059_keystone_lock_access.py
+          python3 arsmagica-fixes/v059_keystone_lock_access.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v059_keystone_lock_access.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
