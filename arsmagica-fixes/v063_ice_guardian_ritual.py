@@ -54,8 +54,9 @@ edit(test,'''        helper.runAfterDelay(10, () -> {
                     .getMultiblockMatcher(com.github.minecraftschurlimods.arsmagicalegacy.compat.patchouli.PatchouliCompat.ICE_GUARDIAN_SPAWN_RITUAL);
             var cold=net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BIOME,
                     new net.minecraft.resources.ResourceLocation("forge","is_cold"));
-            var ice=serverlevel.getEntities(AMEntities.ICE_GUARDIAN.get(),
-                    new net.minecraft.world.phys.AABB(anchor).inflate(9.0), entity -> true);
+            var ice=serverlevel.getEntitiesOfClass(
+                    com.github.minecraftschurlimods.arsmagicalegacy.common.entity.IceGuardian.class,
+                    new net.minecraft.world.phys.AABB(anchor).inflate(9.0));
             if(ice.isEmpty()){
                 helper.fail("Ice Guardian did not spawn: biomeIsCold="
                     +serverlevel.getBiome(anchor).is(cold)
