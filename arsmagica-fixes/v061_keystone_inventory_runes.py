@@ -83,7 +83,7 @@ public final class EclipseKeystoneMenu extends AbstractContainerMenu {
         // the existing RuneBagMenu and persists to the actual bag's NBT.
         for(int i=0;i<BAG_SLOTS;i++) {
             final int index=i;
-            addSlot(new Slot(runeBag,i,36+(i%8)*18,85+(i/8)*18) {
+            addSlot(new Slot(runeBag,i,36+(i%8)*18,146+(i/8)*18) {
                 @Override public boolean mayPlace(ItemStack stack) {
                     return !bagStack.isEmpty() && rune(stack,index);
                 }
@@ -93,7 +93,7 @@ public final class EclipseKeystoneMenu extends AbstractContainerMenu {
             });
         }
         for(int row=0;row<3;row++)for(int col=0;col<9;col++)
-            addSlot(new Slot(inventory,9+row*9+col,36+col*18,145+row*18) {
+            addSlot(new Slot(inventory,9+row*9+col,36+col*18,201+row*18) {
                 @Override public boolean mayPickup(Player player) {
                     return !(9+rowIndex()*9+slotIndex()==keySlot || 9+rowIndex()*9+slotIndex()==bagSlot);
                 }
@@ -102,7 +102,7 @@ public final class EclipseKeystoneMenu extends AbstractContainerMenu {
             });
         for(int col=0;col<9;col++) {
             final int index=col;
-            addSlot(new Slot(inventory,index,36+col*18,203) {
+            addSlot(new Slot(inventory,index,36+col*18,259) {
                 @Override public boolean mayPickup(Player player) {
                     return index!=keySlot && index!=bagSlot;
                 }
@@ -191,10 +191,26 @@ public final class EclipseKeystoneMenu extends AbstractContainerMenu {
                 if(stack.isEmpty())return true;
             }
         }
-        // Runtime inventory.add() may fail if inventory is completely full.
-        // Do not drop or destroy real rune items during preset switching.
-        inventory.add(stack);
-        return stack.isEmpty();
+        // Only atomic one-item transfers: never partially merge then fail,
+        // which would otherwise duplicate the original rune on rollback.
+        for(int i=0;i<inventory.getContainerSize();i++) {
+            if(i==keySlot || i==bagSlot)continue;
+            ItemStack held=inventory.getItem(i);
+            if(!held.isEmpty() && ItemStack.isSameItemSameTags(held,stack)
+                    && held.getCount()+stack.getCount()<=held.getMaxStackSize()) {
+                held.grow(stack.getCount());
+                inventory.setChanged();
+                return true;
+            }
+        }
+        for(int i=0;i<inventory.getContainerSize();i++) {
+            if(i==keySlot || i==bagSlot)continue;
+            if(inventory.getItem(i).isEmpty()) {
+                inventory.setItem(i,stack);
+                return true;
+            }
+        }
+        return false;
     }
     private ItemStack takeOne(int color) {
         for(int i=0;i<16;i++) {
@@ -328,6 +344,20 @@ end=s.index("        super.render(graphics,mouseX,mouseY,partial);",start)
 s=s[:start]+s[end:]
 s=s.replace('int[] initial=EclipseKeystoneItem.getColors(menu.keystone());\n        System.arraycopy(initial,0,selected,0,3);','int[] initial=EclipseKeystoneItem.getColors(menu.keystone());\n        System.arraycopy(initial,0,selected,0,3);')
 s=s.replace('DyeColor.byId(color).getName()', 'DyeColor.byId(color).getName()')
+s=s.replace('imageHeight=226;', 'imageHeight=278;')
+s=s.replace('inventoryLabelY=125;', 'inventoryLabelY=190;')
+s=s.replace('bounds(x+10,y+49,214,18)', 'bounds(x+10,y+62,214,18)')
+s=s.replace('x+10,y+69,110,18', 'x+10,y+82,110,18')
+s=s.replace('bounds(x+125,y+69,99,18)', 'bounds(x+125,y+82,99,18)')
+s=s.replace('bounds(x+10,y+90,24,18)', 'bounds(x+10,y+102,24,18')
+s=s.replace('bounds(x+200,y+90,24,18)', 'bounds(x+200,y+102,24,18')
+s=s.replace('bounds(x+10,y+111,99,18)', 'bounds(x+10,y+121,99,18')
+s=s.replace('bounds(x+125,y+111,99,18)', 'bounds(x+125,y+121,99,18')
+s=s.replace('graphics.fill(x+3,y+3,x+imageWidth-3,y+131', 'graphics.fill(x+3,y+3,x+imageWidth-3,y+184')
+s=s.replace('graphics.fill(x+33,y+133,x+imageWidth-33,y+213', 'graphics.fill(x+33,y+198,x+imageWidth-33,y+276')
+s=s.replace('36+x,71+y', '36+x,137+y')
+s=s.replace('imageWidth/2,94', 'imageWidth/2,107')
+s=s.replace('"Active: "+current,10,17', '"Active: "+current,10,18')
 # Real menu has 39 inventory slots plus three rune slots and a rune bag;
 # enlarge screen minimally, preserving existing controls.
 p.write_text(s,encoding="utf-8")
