@@ -244,7 +244,7 @@ public final class EclipseKeystoneReceptacleBlockEntity extends BlockEntity {
     private static BlockPos findDestination(ServerLevel level,BlockPos origin,long code){
         // Bound loaded-chunk scan; never force-load a destination or teleport
         // outside the current server level without synchronizing the player.
-        for(BlockPos.MutableBlockPos mutable:BlockPos.betweenClosed(
+        for(BlockPos mutable:BlockPos.betweenClosed(
                 origin.offset(-32,-8,-32),origin.offset(32,8,32))){
             if(mutable.equals(origin) || !level.hasChunkAt(mutable))continue;
             if(!level.getBlockState(mutable).is(AMBlocks.KEYSTONE_RECEPTACLE.get()))continue;
@@ -277,7 +277,7 @@ states.mkdir(parents=True,exist_ok=True)
 (states/"keystone_receptacle.json").write_text(json.dumps({"variants":{"":{"model":"arsmagicalegacy:block/keystone_receptacle"}}},indent=2)+"\n")
 recipes=root/"src/main/resources/data/arsmagicalegacy/recipes"
 recipes.mkdir(parents=True,exist_ok=True)
-(recipes/"keystone.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":[" E ","RDR"," S "],"key":{"E":{"item":"minecraft:ender_pearl"},"R":{"item":"arsmagicalegacy:blank_rune"},"D":{"item":"minecraft:diamond"},"S":{"item":"minecraft:stone_bricks"}},"result":{"item":"arsmagicalegacy:keystone_rune_key"}},indent=2)+"\n")
+(recipes/"keystone_rune_key.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":[" E ","RDR"," S "],"key":{"E":{"item":"minecraft:ender_pearl"},"R":{"item":"arsmagicalegacy:blank_rune"},"D":{"item":"minecraft:diamond"},"S":{"item":"minecraft:stone_bricks"}},"result":{"item":"arsmagicalegacy:keystone_rune_key"}},indent=2)+"\n")
 (recipes/"keystone_receptacle.json").write_text(json.dumps({"type":"minecraft:crafting_shaped","pattern":["SSS","SKS","SSS"],"key":{"S":{"item":"minecraft:stone_bricks"},"K":{"item":"arsmagicalegacy:keystone_rune_key"}},"result":{"item":"arsmagicalegacy:keystone_receptacle"}},indent=2)+"\n")
 loot=root/"src/main/resources/data/arsmagicalegacy/loot_tables/blocks"
 loot.mkdir(parents=True,exist_ok=True)
