@@ -355,6 +355,14 @@ jobs:
           python3 arsmagica-fixes/v063_ice_guardian_ritual.py arsmagica-upstream
           python3 arsmagica-fixes/test_v063_ice_guardian_ritual.py arsmagica-upstream
 
+      - name: CP3 original Fire, Air, Ender Guardian dimensions and height ritual GameTests (v0.64)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v064_guardian_ritual_parity.py arsmagica-fixes/test_v064_guardian_ritual_parity.py
+          python3 arsmagica-fixes/v064_guardian_ritual_parity.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v064_guardian_ritual_parity.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -584,7 +592,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v063-client-startup-diagnostics
+          name: arsmagica-v064-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
