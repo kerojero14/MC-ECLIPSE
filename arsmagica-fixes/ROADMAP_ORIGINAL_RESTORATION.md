@@ -54,6 +54,17 @@ In v0.65 wurden der Item-Drop für den Air Guardian am tatsächlichen hohen Rune
 
 Der detaillierte Abgleich aller weiterhin offenen **Original-AM2-Systeme und 15 priorisierten Meilensteine** steht in [ORIGINAL_AM2_GAP_AUDIT_v065.md](ORIGINAL_AM2_GAP_AUDIT_v065.md).
 
+## CP1 v0.66 – sieben originale Spell-Crafting-Rezepte
+
+Die frühere CP1-v0.47-Prüfung restaurierte acht originale Rezepte. v0.66 setzt **sieben weitere historische `getRecipeItems()`-Sequenzen** aus den AM2-Originalquellen um: Fire Damage, Frost Damage, Lightning Damage, Light, Haste, Touch und Wall.
+
+- Exakt geordnete Materialstufen; historisches Fish-Meta 0 wird als roher `minecraft:cod` übersetzt. Vinteum- und Topaz-OreDict-Metadaten verwenden gleichwertige Forge-Tags.
+- Wall benötigt erneut **zwei Magic-Wall-Blöcke** plus das originale **2500 Etherium beliebigen Typs**.
+- Die bestehenden Mana-/Affinity-Daten und Zaubereffekte werden nicht verändert.
+- **Sieben neue Forge-GameTests prüfen die über DataManager tatsächlich geladenen Rezeptdaten**, nicht nur Textdateien. CI- und Survival-Bestätigung der v0.66 bleiben ein Release-Gate.
+- Original-`Beam` bleibt für spätere Wiederherstellung vorgemerkt: dessen altes `standardFocus` benötigt eine saubere existierende 1.20.1-Item-Entsprechung und darf nicht durch ein erfundenes Item ersetzt werden.
+- Weitere der historischen 121 Spell-Part-Datensätze müssen noch einzeln mit dem Original abgeglichen werden; 15 verglichene Rezepte sind nicht gleichbedeutend mit vollständigem Crafting-Original.
+
 ## Prioritäten / Fertigstellung
 
 | Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
