@@ -345,6 +345,8 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v062_gametest_runtime_fixes.py arsmagica-fixes/test_v062_gametest_runtime.py
           python3 arsmagica-fixes/v062_gametest_runtime_fixes.py arsmagica-upstream
           python3 arsmagica-fixes/test_v062_gametest_runtime.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v062_ritual_diagnostics.py
+          python3 arsmagica-fixes/v062_ritual_diagnostics.py arsmagica-upstream
 
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
