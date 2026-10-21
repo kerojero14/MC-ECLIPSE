@@ -6,6 +6,7 @@ if len(sys.argv)!=2:raise SystemExit("Usage: test_v062_gametest_runtime.py arsma
 root=Path(sys.argv[1])
 skill=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/SkillLearnRitualTest.java").read_text()
 key=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseKeystoneInventoryGameTests.java").read_text()
+obelisk=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/ObeliskConversionRitualTest.java").read_text()
 assert 'ShapeGroup.of(parts[0])' in skill
 assert 'SpellStack.of(Arrays.copyOfRange(parts,1,parts.length))' in skill
 assert 'if (!spell.isValid())' in skill
@@ -15,5 +16,11 @@ assert 'player.moveTo(position.getX()+0.5d,position.getY()+0.5d,position.getZ()+
 assert key.count('@GameTest(template="empty"')==3
 for m in ('lockMenuRespectsInventoryKeys','runeBagIsTheActualStorageAndPersists','realSlotsConsumeNoRunesAndReturnOnClose'):
     assert m in key
+assert 'ShapeGroup.of(AMSpellParts.PROJECTILE.get())' in obelisk
+assert 'SpellStack.of(AMSpellParts.LIGHT.get())' in obelisk
+assert 'SpellStack.of(AMSpellParts.FIRE_DAMAGE.get())' in obelisk
+assert '!PURIFICATION_SPELL.isValid() || !CORRUPTION_SPELL.isValid()' in obelisk
+assert obelisk.count('@GameTest(template = "corruption_ritual"')==1
+assert obelisk.count('@GameTest(template = "purification_ritual"')==1
 assert 'mod_version=1.5.0-restored.62' in (root/"gradle.properties").read_text()
 print("PASS v0.62 10 ritual tests remain mandatory; valid spell construction and real key distance")
