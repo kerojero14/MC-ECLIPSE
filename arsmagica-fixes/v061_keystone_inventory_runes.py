@@ -349,10 +349,10 @@ s=s.replace('inventoryLabelY=125;', 'inventoryLabelY=190;')
 s=s.replace('bounds(x+10,y+49,214,18)', 'bounds(x+10,y+62,214,18)')
 s=s.replace('x+10,y+69,110,18', 'x+10,y+82,110,18')
 s=s.replace('bounds(x+125,y+69,99,18)', 'bounds(x+125,y+82,99,18)')
-s=s.replace('bounds(x+10,y+90,24,18)', 'bounds(x+10,y+102,24,18')
-s=s.replace('bounds(x+200,y+90,24,18)', 'bounds(x+200,y+102,24,18')
-s=s.replace('bounds(x+10,y+111,99,18)', 'bounds(x+10,y+121,99,18')
-s=s.replace('bounds(x+125,y+111,99,18)', 'bounds(x+125,y+121,99,18')
+s=s.replace('bounds(x+10,y+90,24,18)', 'bounds(x+10,y+102,24,18)'
+s=s.replace('bounds(x+200,y+90,24,18)', 'bounds(x+200,y+102,24,18)'
+s=s.replace('bounds(x+10,y+111,99,18)', 'bounds(x+10,y+121,99,18)'
+s=s.replace('bounds(x+125,y+111,99,18)', 'bounds(x+125,y+121,99,18)'
 s=s.replace('graphics.fill(x+3,y+3,x+imageWidth-3,y+131', 'graphics.fill(x+3,y+3,x+imageWidth-3,y+184')
 s=s.replace('graphics.fill(x+33,y+133,x+imageWidth-33,y+213', 'graphics.fill(x+33,y+198,x+imageWidth-33,y+276')
 s=s.replace('36+x,71+y', '36+x,137+y')
