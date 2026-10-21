@@ -92,8 +92,9 @@ public final class EclipseGuardianDimensionFixtures {
                     new BlockPos(radius+dx,y,radius+dz));
                 BlockPos to=center.offset(dx,y-3,dz);
                 BlockState state=helper.getLevel().getBlockState(from);
-                if(!state.isAir())
-                    target.setBlock(to,state,3);
+                // Copy air too: Nether netherrack and End terrain must not
+                // masquerade as filled structure slots in the template.
+                target.setBlock(to,state,3);
             }
     }
 
