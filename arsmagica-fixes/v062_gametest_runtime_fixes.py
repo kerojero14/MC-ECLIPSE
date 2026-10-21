@@ -53,9 +53,31 @@ change(path,"""        BlockPos position=helper.absolutePos(relative);
         player.moveTo(position.getX()+0.5d,position.getY()+0.5d,position.getZ()+0.5d);
         if(!(helper.getLevel().getBlockEntity(position)""")
 
+# Obelisk rituals made the same upstream mistake: PROJECTILE was placed
+# in a SpellStack but must be an actual ShapeGroup; the generated spell
+# then fails the format contract before a real Projectile cast.
+path="src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/ObeliskConversionRitualTest.java"
+change(path,
+    "import com.github.minecraftschurlimods.arsmagicalegacy.api.spell.SpellStack;",
+    "import com.github.minecraftschurlimods.arsmagicalegacy.api.spell.SpellStack;\n"
+    "import com.github.minecraftschurlimods.arsmagicalegacy.api.spell.ShapeGroup;")
+change(path,
+    "PURIFICATION_SPELL = ArsMagicaAPI.get().makeSpell(List.of(), SpellStack.of(AMSpellParts.PROJECTILE.get(), AMSpellParts.LIGHT.get()), new CompoundTag());",
+    "PURIFICATION_SPELL = ArsMagicaAPI.get().makeSpell(SpellStack.of(AMSpellParts.LIGHT.get()), ShapeGroup.of(AMSpellParts.PROJECTILE.get()));")
+change(path,
+    "CORRUPTION_SPELL = ArsMagicaAPI.get().makeSpell(List.of(), SpellStack.of(AMSpellParts.PROJECTILE.get(), AMSpellParts.FIRE_DAMAGE.get()), new CompoundTag());",
+    "CORRUPTION_SPELL = ArsMagicaAPI.get().makeSpell(SpellStack.of(AMSpellParts.FIRE_DAMAGE.get()), ShapeGroup.of(AMSpellParts.PROJECTILE.get()));")
+change(path,
+    """        CORRUPTION_SPELL = ArsMagicaAPI.get().makeSpell(SpellStack.of(AMSpellParts.FIRE_DAMAGE.get()), ShapeGroup.of(AMSpellParts.PROJECTILE.get()));
+    }""",
+    """        CORRUPTION_SPELL = ArsMagicaAPI.get().makeSpell(SpellStack.of(AMSpellParts.FIRE_DAMAGE.get()), ShapeGroup.of(AMSpellParts.PROJECTILE.get()));
+        if (!PURIFICATION_SPELL.isValid() || !CORRUPTION_SPELL.isValid())
+            throw new IllegalStateException("Obelisk ritual GameTest built invalid projectile spells");
+    }""")
+
 # Do not alter gameplay / ritual definitions, report remaining live failures.
 props=root/"gradle.properties"
 s=props.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.61")!=1:raise RuntimeError("v0.62 expects 0.61")
 props.write_text(s.replace("mod_version=1.5.0-restored.61","mod_version=1.5.0-restored.62"),encoding="utf-8")
-print("PASS v0.62: original real ShapeGroup+SpellStack ritual test, and near-block Keystone access")
+print("PASS v0.62: real ShapeGroup+SpellStack skill/obelisk spells and near-block Keystone access")
