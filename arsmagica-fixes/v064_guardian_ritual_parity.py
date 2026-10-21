@@ -117,7 +117,7 @@ public final class EclipseGuardianDimensionFixtures {
             new GameProfile(UUID.nameUUIDFromBytes(("arsmagica-guardian-test-"+level.dimension()).getBytes()),
             "test-guardian-ritual"));
         player.moveTo(anchor.getX()+0.5,anchor.getY()+1.4,anchor.getZ()+0.5);
-        ItemEntity item=new ItemEntity(level,anchor.getX()+0.5,anchor.getY()+0.1,
+        ItemEntity item=new ItemEntity(level,anchor.getX()+0.5,anchor.getY()+0.7,
                                      anchor.getZ()+0.5,reagent);
         level.addFreshEntity(item);
         MinecraftForge.EVENT_BUS.post(new TickEvent.PlayerTickEvent(
