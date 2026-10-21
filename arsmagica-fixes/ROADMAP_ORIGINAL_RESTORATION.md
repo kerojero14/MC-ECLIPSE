@@ -1,0 +1,34 @@
+# Ars Magica Restored — Roadmap nach Keystone v0.61
+
+**Plattform:** Minecraft 1.20.1 / Forge 47.4.10 / Java 17 / Mod-ID `arsmagicalegacy`
+
+**Wichtige Einschränkung:** Die neue Restaurationslinie liegt in gestapelten Pull Requests (bis einschließlich v0.61) und nicht komplett in `main`. Forge-Kompilierung ist kein Beweis für uneingeschränkte Spielbarkeit. Abnahme erfordert echte Server-, Client-, Survival- und Multiplayer-Tests.
+
+## Aktueller Keystone-Stand (CP5)
+
+- v0.54: einfache gleichdimensionale Rune-Key-Gateways mit Etherium und Multiblock.
+- v0.59: separate persistente Rezeptakel-Schlösser, Inventarschlüssel-Abgleich und Abbauschutz.
+- v0.60: GUI mit benannten Original-NBT-Key-Presets (Speichern, Abrufen, Löschen).
+- **v0.61:** echte verschiebbare 3 Runen-Items im Keystone-Editor; Rune Bag als Inventar-Container mit gespeicherten Stacks; der Preset-Abruf arrangiert physische Runen mit Duplikationsschutz; getrennte Rezeptakel-Schloss-GUI mit synchronisierten 3 Rune-Indikatoren und serverseitig authentifizierten Lock/Unlock-Aktionen.
+- **Noch nicht 1:1 original:** original pixelgenaue GUI-Textur, Rune-Bag-GUI-Layout/Position, Hotkey-/Preset-Liste mit Scrollbar, Keystone-Recovery, alle Blocktypen aus dem historischen `IKeystoneLockable`-Vertrag (Truhen, Türen, Falltüren, Barrieren, Maschinen), Originalportal-Powerrouting und größere Portal-Registry/Cross-Dimension-Unterstützung.
+
+## Prioritäten / Fertigstellung
+
+| Priorität | Ziel / nächster Checkpoint | Konkrete offene Implementierungen | Erforderliche Abnahme |
+| --- | --- | --- | --- |
+| **P0** | **Stabilität und Release-Gate** | Upstream Skill-Unlock-GameTests (10 fehlgeschlagen in v0.58), Boss-/Ritual-GameTests (weitere 3 Pflicht-Fails), Fehlermeldungen der neuen v0.61 Tests beheben; Forge-Client und dedizierter Server starten; Version-Reihung und `main` Integration | alle erforderlichen Tests grün; JAR reproduzierbar; Server und 2 Spieler 60+ Minuten ohne Crash/Dupes |
+| **P1** | **Keystone-Originalparität** | Historische drei Slotpositionen/Original-GUI, Preset-Scrollbar, vollständiges Rune-Bag-Handling bei vollem Inventar/Disconnect; Key-Recovery, IKeystoneLockable für Türen/Truhen/Barrieren/Maschinen; klassische Portalstruktur-Varianten, Standort-Registry und Dimensionen | 2 Spieler testen Schlosszugriff, Bag-Inventar, Pick-up, Reload, Portal-Routing und Sicherheitsfälle |
+| **P1** | **Spell Crafting und Altäre (CP1)** | lückenlose originale Rezeptmatrix, Altar-Essences/Katalysatoren, Form/Reihenfolge, Altar-Fortschritt-Sync, Fehler- und Inventarrollback, 1:1 GUI | automatisierte Crafting-GameTests und Survival-Zauber von Rezept bis Wirkung |
+| **P1** | **13 Flicker-Operatoren (CP4)** | jede Originalfunktion mit Energie-, Affinitäts-, Inventar-, Redstone- und Blockfilterregeln; Item-Transport, Light, Interdiction, Butchery, Containment, Felled Oak, Fishing, Flat Lands, Gentle Rains, Lunar Tides, Nature's Bounty, Packed Earth, Progeny | 13 maschinennahe Tests inkl. Chunk-Unload und Antidupe |
+| **P2** | **Binding und gebundene Items (CP2)** | Original-Katalysatoren, Inventarzustand, Angriff/Zauber/Tod/Drop, Hoe/Bow/Pickaxe/Axe/Shovel parity, MP-Sync | Tool-GameTests, PvE und Server-Reconnect |
+| **P2** | **Beschwörungen und Bosse (CP3)** | Battle Chicken, Hell Cow, Phylactery-Binding, Besitzerlogik und Spezial-KI, Original-Loot, Modelle/Texturen, 10 Guardian-Spezialphasen und Rituale | Boss-Ritual-Tests, Spawn-Survival, Gruppen-/PvP-Faction-Sicherheit |
+| **P2** | **Teleport-Zauber (CP5)** | Blink, Recall, Transplace mit serverseitig synchronen Zielmarkern, Cross-Dimension und Cooldown, sichere Landezonen | 2 Dimensionen, 2 Spieler, Restart und Weltwechsel |
+| **P3** | **Originalpräsentation und Politur** | originale GUI-/Boss-/Mob-Modelle, Animationen, Effekte, Sounds, deutsch/englische Texte, vollständiges Creative-Tab und Rezeptbuch | Client-FPS, GUI-Screenshots, Assets ohne Missing-Texture |
+| **P3** | **Modpack-Release** | Kompatibilität mit 40+ Forge-Mods, Config-/Performance-Audits, Server-Backup, Migrationshinweise, Benutzer-Dokumentation | reproduzierbares Release-Build, Installations-/Upgrade-Tests |
+
+### Release-Regeln
+
+1. **Kein `fertig`, bis der jeweilige Code echte Forge- und GameTest-Läufe bestanden hat.** Ein PR oder ein grün gebautes JAR ist nur eine Kandidatenversion.
+2. Jeder Mechanik-PR braucht historische Quellenreferenz, positive und negative Regressionstests sowie Mehrspieler-/Survival-Abnahmekriterien.
+3. Keine kaputten Rune-Bag-/Keystone-Welten nach Updates: existierendes `arsmagicalegacy:keystone_runes`, `gateway_code` und `gateway_lock_code` bleiben kompatibel.
+4. Priorität zuerst P0-Build/Tests, dann Keystone-Restparität, danach Spell Crafting und Flicker, anschließend Spezialmechaniken und Optik.
