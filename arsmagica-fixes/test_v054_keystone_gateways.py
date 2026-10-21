@@ -17,8 +17,8 @@ for word in ["private long code;","private boolean active;","putLong(RUNES,code)
 assert "EclipseKeystoneItem.getKey(stack)" in block
 assert "KEYSTONE_RECEPTACLE" in (base/"common/init/AMBlocks.java").read_text()
 assert "KEYSTONE_RECEPTACLE" in (base/"common/init/AMBlockEntities.java").read_text()
-assert 'ITEMS.register("keystone"' in (base/"common/init/AMItems.java").read_text()
-for rel in ["data/arsmagicalegacy/recipes/keystone.json","data/arsmagicalegacy/recipes/keystone_receptacle.json",
+assert 'ITEMS.register("keystone_rune_key"' in (base/"common/init/AMItems.java").read_text()
+for rel in ["data/arsmagicalegacy/recipes/keystone_rune_key.json","data/arsmagicalegacy/recipes/keystone_receptacle.json",
             "assets/arsmagicalegacy/models/item/keystone.json","assets/arsmagicalegacy/blockstates/keystone_receptacle.json"]:
  json.loads((root/"src/main/resources"/rel).read_text())
 assert "mod_version=1.5.0-restored.54" in (root/"gradle.properties").read_text()
