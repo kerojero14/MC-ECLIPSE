@@ -72,6 +72,32 @@ public final class EclipseKeystoneEditorGameTests {
         helper.succeed();
     }
     @GameTest(template="empty",batch="eclipse_restoration")
+    public static void editorKeysWorkWithExistingKeystoneLocks(GameTestHelper helper) {
+        var player=helper.makeMockPlayer();
+        ItemStack key=new ItemStack(AMItems.KEYSTONE_RUNE_KEY.get());
+        var white=ColoredRuneItem.byColor(DyeColor.WHITE);
+        var red=ColoredRuneItem.byColor(DyeColor.RED);
+        player.getInventory().setItem(0,new ItemStack(white,2));
+        player.getInventory().setItem(1,new ItemStack(red,1));
+        int[] colors={0,0,14};
+        if(!EclipseKeystoneItem.program(key,player,colors)){
+            helper.fail("Cannot program Keystone from real rune stacks");return;
+        }
+        player.getInventory().setItem(2,key);
+        var relative=new net.minecraft.core.BlockPos(1,2,1);
+        helper.setBlock(relative,com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMBlocks.KEYSTONE_RECEPTACLE.get());
+        var entity=helper.getLevel().getBlockEntity(helper.absolutePos(relative));
+        if(!(entity instanceof com.github.minecraftschurlimods.arsmagicalegacy.common.block.keystone.EclipseKeystoneReceptacleBlockEntity gate)){
+            helper.fail("No Keystone lock receptacle");return;
+        }
+        if(!gate.configureLock(EclipseKeystoneItem.getKey(key))
+                || !gate.canPlayerAccess(player)){
+            helper.fail("Editor key did not authorize the existing v0.59 rune lock");return;
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template="empty",batch="eclipse_restoration")
     public static void unsafePresetNamesAndColorsRejected(GameTestHelper helper) {
         ItemStack key=new ItemStack(AMItems.KEYSTONE_RUNE_KEY.get());
         if(EclipseKeystoneItem.saveCombination(key," ",new int[]{1,2,3})
@@ -86,4 +112,4 @@ public final class EclipseKeystoneEditorGameTests {
     }
 }
 """,encoding="utf-8")
-print("PASS v0.60 three in-world Forge GameTests declared")
+print("PASS v0.60 four in-world Forge GameTests declared")
