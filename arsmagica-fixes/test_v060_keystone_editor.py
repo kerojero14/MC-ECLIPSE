@@ -45,8 +45,8 @@ assert 'KEYSTONE_EDITOR = AMRegistries.MENU_TYPES.register("keystone_editor"' in
 assert 'public boolean isLocked()' in block
 assert 'getLockKey()' in block
 assert 'findDestination(level,pos,gate.code)' in block
-for method in ('requiresActuallyOwnedRuneStacks','namedPresetsSurviveStackSaveReload','unsafePresetNamesAndColorsRejected'):
+for method in ('requiresActuallyOwnedRuneStacks','namedPresetsSurviveStackSaveReload','unsafePresetNamesAndColorsRejected','editorKeysWorkWithExistingKeystoneLocks'):
     assert method+"(GameTestHelper helper)" in game,method
-assert game.count('@GameTest(template="empty"')==3
+assert game.count('@GameTest(template="empty"')==4
 assert 'mod_version=1.5.0-restored.60' in (root/"gradle.properties").read_text()
-print("PASS v0.60 item/menu/screen/server packet & legacy portal NBT invariants; three GameTests")
+print("PASS v0.60 item/menu/screen/server packet & legacy portal NBT invariants; four GameTests")
