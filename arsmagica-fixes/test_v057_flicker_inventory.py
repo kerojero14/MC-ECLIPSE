@@ -8,7 +8,7 @@ p=s[a:b]
 for mark in ("level.getBlockEntity(origin.below())","ForgeCapabilities.ITEM_HANDLER","Direction.UP",
  "BlockPos.betweenClosed(","level.hasChunkAt(at)","old.canBeReplaced()",
  "inventory.extractItem(slot,1,true)","sample.getCount()!=1","instanceof net.minecraft.world.item.BlockItem",
- "level.isUnobstructed(place,at,null)","energy(level,origin,8)","inventory.extractItem(slot,1,false)",
+ "level.isUnobstructed(place,at,net.minecraft.world.phys.shapes.CollisionContext.empty())","energy(level,origin,8)","inventory.extractItem(slot,1,false)",
  "level.setBlock(at,place,Block.UPDATE_ALL)","inventory.insertItem(slot,taken,false)",
  "Block.popResource(level,origin.above(),remains)"):
  assert mark in p,mark
