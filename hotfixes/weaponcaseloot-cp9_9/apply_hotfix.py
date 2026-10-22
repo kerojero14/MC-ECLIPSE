@@ -26,40 +26,43 @@ for name in ["WeaponCaseItem.java","TierThreeCaseItem.java"]:
     data=data.replace(old,"return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide);")
     p.write_text(data)
 
-p=root/"tests/cp9_4_minecraft_stubs/net/minecraft/world/entity/player/Player.java"
-s=p.read_text();old=" public void drop(ItemStack s,boolean includeName){drops.add(s);}"
-if old not in s:raise RuntimeError("Unexpected mock Player")
-s=s.replace(old," public void setItemInHand(InteractionHand h,ItemStack s){if(h==InteractionHand.MAIN_HAND)mainHand=s;else offHand=s;}\n"+old)
-p.write_text(s)
+# Standalone CP9.8 GitHub patch archive omits the optional CP9.4 test fixtures.
+if (root/'tests/cp9_4_minecraft_stubs/net/minecraft/world/entity/player/Player.java').exists():
+    p=root/"tests/cp9_4_minecraft_stubs/net/minecraft/world/entity/player/Player.java"
+    s=p.read_text();old=" public void drop(ItemStack s,boolean includeName){drops.add(s);}"
+    if old not in s:raise RuntimeError("Unexpected mock Player")
+    s=s.replace(old," public void setItemInHand(InteractionHand h,ItemStack s){if(h==InteractionHand.MAIN_HAND)mainHand=s;else offHand=s;}\n"+old)
+    p.write_text(s)
 
-p=root/"tests/cp9_4_minecraft_stubs/dev/mceclipse/weaponcaseloot/CP9_4_CaseRuntimeTest.java"
-s=p.read_text()
-start=s.index("  // Full inventory, offhand use:")
-end=s.index("  // No server side effects on client;",start)
-repl="""  // Last case must replace the hand with the reward even if inventory is full.
-  Level fullLevel=new Level(false);ServerPlayer offhand=new ServerPlayer();offhand.inventory.isFull=true;
-  ItemStack secondHeld=new ItemStack(caseItem,1);offhand.offHand=secondHeld;
-  var finalHandResult=caseItem.use(fullLevel,offhand,InteractionHand.OFF_HAND);
-  yes(offhand.offHand.getItem() instanceof TierThreeSwordItem,"last offhand case reward missing");
-  yes(finalHandResult.result==offhand.offHand,"return stack can erase offhand reward");
-  yes(offhand.drops.isEmpty()&&offhand.inventory.items.isEmpty(),"one last case must not drop");
-  yes(offhand.offHand.getTag().contains("wcl_reveal_start"),"hand reward must reveal when ticked");
-  ServerPlayer stacked=new ServerPlayer();stacked.inventory.isFull=true;
-  stacked.offHand=new ItemStack(caseItem,3);
-  caseItem.use(fullLevel,stacked,InteractionHand.OFF_HAND);
-  yes(stacked.offHand.getCount()==2,"stacked offhand must consume exactly one");
-  yes(stacked.drops.size()==1 && stacked.drops.get(0).getItem() instanceof TierThreeSwordItem,
-       "full inventory stacked-case reward lost");
-  ServerPlayer single=new ServerPlayer();single.mainHand=new ItemStack(caseItem,1);
-  var singleResult=caseItem.use(new Level(false),single,InteractionHand.MAIN_HAND);
-  yes(single.mainHand.getItem() instanceof TierThreeSwordItem,"single mainhand reward missing");
-  yes(singleResult.result==single.mainHand,"response stack discarded mainhand reward");
+    p=root/"tests/cp9_4_minecraft_stubs/dev/mceclipse/weaponcaseloot/CP9_4_CaseRuntimeTest.java"
+    s=p.read_text()
+    start=s.index("  // Full inventory, offhand use:")
+    end=s.index("  // No server side effects on client;",start)
+    repl="""  // Last case must replace the hand with the reward even if inventory is full.
+      Level fullLevel=new Level(false);ServerPlayer offhand=new ServerPlayer();offhand.inventory.isFull=true;
+      ItemStack secondHeld=new ItemStack(caseItem,1);offhand.offHand=secondHeld;
+      var finalHandResult=caseItem.use(fullLevel,offhand,InteractionHand.OFF_HAND);
+      yes(offhand.offHand.getItem() instanceof TierThreeSwordItem,"last offhand case reward missing");
+      yes(finalHandResult.result==offhand.offHand,"return stack can erase offhand reward");
+      yes(offhand.drops.isEmpty()&&offhand.inventory.items.isEmpty(),"one last case must not drop");
+      yes(offhand.offHand.getTag().contains("wcl_reveal_start"),"hand reward must reveal when ticked");
+      ServerPlayer stacked=new ServerPlayer();stacked.inventory.isFull=true;
+      stacked.offHand=new ItemStack(caseItem,3);
+      caseItem.use(fullLevel,stacked,InteractionHand.OFF_HAND);
+      yes(stacked.offHand.getCount()==2,"stacked offhand must consume exactly one");
+      yes(stacked.drops.size()==1 && stacked.drops.get(0).getItem() instanceof TierThreeSwordItem,
+           "full inventory stacked-case reward lost");
+      ServerPlayer single=new ServerPlayer();single.mainHand=new ItemStack(caseItem,1);
+      var singleResult=caseItem.use(new Level(false),single,InteractionHand.MAIN_HAND);
+      yes(single.mainHand.getItem() instanceof TierThreeSwordItem,"single mainhand reward missing");
+      yes(singleResult.result==single.mainHand,"response stack discarded mainhand reward");
 
-"""
-s=s[:start]+repl+s[end:]
-if "ItemStack paused=pauser.inventory.items.get(0);" not in s:raise RuntimeError("Unexpected pause fixture")
-s=s.replace("ItemStack paused=pauser.inventory.items.get(0);","ItemStack paused=pauser.mainHand;")
-p.write_text(s)
+    """
+    s=s[:start]+repl+s[end:]
+    if "ItemStack paused=pauser.inventory.items.get(0);" not in s:raise RuntimeError("Unexpected pause fixture")
+    s=s.replace("ItemStack paused=pauser.inventory.items.get(0);","ItemStack paused=pauser.mainHand;")
+    p.write_text(s)
+
 
 p=root/"gradle.properties"
 s=p.read_text();assert "mod_version=0.9.0-cp9_7" in s
