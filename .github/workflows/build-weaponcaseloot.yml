@@ -1,0 +1,81 @@
+name: Build Weapon Case Loot 1.20.1
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'weapon_case_loot_restoration_cp8_1_source.zip'
+      - '.github/workflows/build-weaponcaseloot.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Unpack Weapon Case Loot source archive
+        id: unpack
+        shell: bash
+        run: |
+          if [[ ! -f weapon_case_loot_restoration_cp8_1_source.zip ]]; then
+            echo "::notice::Upload weapon_case_loot_restoration_cp8_1_source.zip to repository root to start the actual build."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "present=true" >> "$GITHUB_OUTPUT"
+          mkdir -p wcl-build
+          unzip -q weapon_case_loot_restoration_cp8_1_source.zip -d wcl-build
+          test -f wcl-build/weapon_case_loot_restoration_cp8_1/build.gradle
+          test -f wcl-build/weapon_case_loot_restoration_cp8_1/scripts/verify_cp8_1.py
+
+      - name: Set up Java 17
+        if: steps.unpack.outputs.present == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.8
+        if: steps.unpack.outputs.present == 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Verify original files and Java rules
+        if: steps.unpack.outputs.present == 'true'
+        working-directory: wcl-build/weapon_case_loot_restoration_cp8_1
+        run: python3 scripts/verify_cp8_1.py
+
+      - name: Build the actual Forge mod
+        if: steps.unpack.outputs.present == 'true'
+        working-directory: wcl-build/weapon_case_loot_restoration_cp8_1
+        run: gradle --no-daemon --stacktrace --console=plain build
+
+      - name: Verify mod JAR
+        if: steps.unpack.outputs.present == 'true'
+        working-directory: wcl-build/weapon_case_loot_restoration_cp8_1
+        run: python3 scripts/verify_built_jar.py
+
+      - name: Upload playable JAR candidate
+        if: steps.unpack.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-forge-1.20.1
+          path: wcl-build/weapon_case_loot_restoration_cp8_1/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Preserve error reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-build-diagnostics
+          path: |
+            wcl-build/weapon_case_loot_restoration_cp8_1/build/reports/**
+            wcl-build/weapon_case_loot_restoration_cp8_1/build/test-results/**
+          if-no-files-found: ignore
