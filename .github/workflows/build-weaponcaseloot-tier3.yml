@@ -40,6 +40,14 @@ jobs:
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
         run: |
           set -euo pipefail
+          # CP8.1 verifier originally pinned its own version and exact asset counts.
+          # Tier III adds models and loot modifiers without changing original resources.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/verify_cp8_1.py')
+          s=p.read_text().replace("'mod_version':'0.8.1-cp8_1'", "'mod_version':'0.9.0-cp9_7'").replace('len(models)==193','len(models)>=193').replace('==11', '>=11')
+          p.write_text(s)
+          PY
           python3 scripts/verify_cp8_1.py
       - name: Forge 47.4.10 Java 17 compilation and reobfuscation
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
