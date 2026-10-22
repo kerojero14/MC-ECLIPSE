@@ -1,0 +1,99 @@
+name: Weapon Case Loot CP9.9 Case Fix Build
+on:
+  push:
+    paths:
+      - '.github/workflows/build-weaponcaseloot-cp9_9.yml'
+      - 'hotfixes/weaponcaseloot-cp9_9/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forge-hotfix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Reconstruct the already Forge-compiled CP9.7 project
+        run: |
+          set -euo pipefail
+          echo 'f593b1d41744669d3d5809b002c0bbf0ef83273328f1f1c6c4d6d84aafa7575b  weaponcaseloot_cp9_8_tier3_patch.zip' | sha256sum -c -
+          mkdir -p wcl-compile
+          unzip -q weapon_case_loot_restoration_cp8_1_source.zip -d wcl-compile
+          unzip -qo weaponcaseloot_cp9_8_tier3_patch.zip -d wcl-compile/weapon_case_loot_restoration_cp8_1
+          test -f wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/java/dev/mceclipse/weaponcaseloot/TierThreeCaseItem.java
+
+      - name: Apply CP9.9 reward hand-slot hotfix
+        run: |
+          set -euo pipefail
+          python3 hotfixes/weaponcaseloot-cp9_9/apply_hotfix.py wcl-compile/weapon_case_loot_restoration_cp8_1
+          grep -q 'mod_version=0.9.1-cp9_9' wcl-compile/weapon_case_loot_restoration_cp8_1/gradle.properties
+          grep -q 'player.setItemInHand(hand, reward)' wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/java/dev/mceclipse/weaponcaseloot/WeaponCaseItem.java
+          grep -q 'player.setItemInHand(hand, reward)' wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/java/dev/mceclipse/weaponcaseloot/TierThreeCaseItem.java
+
+      - name: CP9.9 case consumption and 90-tick roulette regression
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_cp9_4.py
+          python3 scripts/verify_cp9_7.py
+          python3 scripts/verify_cp9_0.py
+
+      - name: Compile Forge 47.4.10 for Java 17
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace --console=plain build 2>&1 | tee ../../cp9_9-forge-build.log
+
+      - name: Validate newly compiled Tier III hotfix JAR
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_built_jar.py
+          python3 scripts/verify_cp9_0.py --candidate-jar build/libs/weaponcaseloot-0.9.1-cp9_9.jar
+          jar tf build/libs/weaponcaseloot-0.9.1-cp9_9.jar | grep 'TierThreeCaseItem.class'
+          test -f build/libs/weaponcaseloot-0.9.1-cp9_9.jar
+
+      - name: Upload compiled hotfix artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-tier3-0.9.1-cp9_9-case-fix
+          path: wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.1-cp9_9.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish successful test build to repository
+        run: |
+          set -euo pipefail
+          mkdir -p releases build_reports
+          cp wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.1-cp9_9.jar releases/weaponcaseloot-tier3-0.9.1-cp9_9-case-fix.jar
+          printf '%s\n' '# CP9.9 Forge build: SUCCESS' 'Forge 47.4.10, Java 17, Minecraft 1.20.1' 'Case reward hand-slot fix compiled and mock-tested.' 'Creative inventory crash is NOT confirmed fixed; client crash log required.' > build_reports/weaponcaseloot-cp9_9-status.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add releases/weaponcaseloot-tier3-0.9.1-cp9_9-case-fix.jar build_reports/weaponcaseloot-cp9_9-status.md
+          git commit -m 'Build CP9.9 Weapon Case Loot case-loss fix [skip ci]'
+          git push
+
+      - name: Save failure diagnostics
+        if: failure()
+        run: |
+          mkdir -p build_reports
+          printf '%s\n' '# CP9.9 Forge build: FAILED' 'See error log.' > build_reports/weaponcaseloot-cp9_9-status.md
+          if [[ -f cp9_9-forge-build.log ]]; then
+            tail -n 400 cp9_9-forge-build.log > build_reports/weaponcaseloot-cp9_9-error.log
+          else
+            echo 'Pre-compiler source/test/setup error (see Actions step logs)' > build_reports/weaponcaseloot-cp9_9-error.log
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build_reports/weaponcaseloot-cp9_9-status.md build_reports/weaponcaseloot-cp9_9-error.log
+          (git commit -m 'Record CP9.9 build failure [skip ci]' && git push) || true
