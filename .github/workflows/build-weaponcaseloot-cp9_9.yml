@@ -26,6 +26,7 @@ jobs:
       - name: Reconstruct the already Forge-compiled CP9.7 project
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           echo 'f593b1d41744669d3d5809b002c0bbf0ef83273328f1f1c6c4d6d84aafa7575b  weaponcaseloot_cp9_8_tier3_patch.zip' | sha256sum -c -
           mkdir -p wcl-compile
           unzip -q weapon_case_loot_restoration_cp8_1_source.zip -d wcl-compile
@@ -35,6 +36,7 @@ jobs:
       - name: Apply CP9.9 reward hand-slot hotfix
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           python3 hotfixes/weaponcaseloot-cp9_9/apply_hotfix.py wcl-compile/weapon_case_loot_restoration_cp8_1
           grep -q 'mod_version=0.9.1-cp9_9' wcl-compile/weapon_case_loot_restoration_cp8_1/gradle.properties
           grep -q 'player.setItemInHand(hand, reward)' wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/java/dev/mceclipse/weaponcaseloot/WeaponCaseItem.java
@@ -44,6 +46,7 @@ jobs:
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           python3 scripts/verify_cp9_4.py
           python3 scripts/verify_cp9_7.py
           python3 scripts/verify_cp9_0.py
@@ -52,12 +55,14 @@ jobs:
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           gradle --no-daemon --stacktrace --console=plain build 2>&1 | tee ../../cp9_9-forge-build.log
 
       - name: Validate newly compiled Tier III hotfix JAR
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           python3 scripts/verify_built_jar.py
           python3 scripts/verify_cp9_0.py --candidate-jar build/libs/weaponcaseloot-0.9.1-cp9_9.jar
           jar tf build/libs/weaponcaseloot-0.9.1-cp9_9.jar | grep 'TierThreeCaseItem.class'
@@ -74,6 +79,7 @@ jobs:
       - name: Publish successful test build to repository
         run: |
           set -euo pipefail
+          exec > >(tee -a "$GITHUB_WORKSPACE/cp9_9-preflight.log") 2>&1
           mkdir -p releases build_reports
           cp wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.1-cp9_9.jar releases/weaponcaseloot-tier3-0.9.1-cp9_9-case-fix.jar
           printf '%s\n' '# CP9.9 Forge build: SUCCESS' 'Forge 47.4.10, Java 17, Minecraft 1.20.1' 'Case reward hand-slot fix compiled and mock-tested.' 'Creative inventory crash is NOT confirmed fixed; client crash log required.' > build_reports/weaponcaseloot-cp9_9-status.md
@@ -90,8 +96,10 @@ jobs:
           printf '%s\n' '# CP9.9 Forge build: FAILED' 'See error log.' > build_reports/weaponcaseloot-cp9_9-status.md
           if [[ -f cp9_9-forge-build.log ]]; then
             tail -n 400 cp9_9-forge-build.log > build_reports/weaponcaseloot-cp9_9-error.log
+          elif [[ -f cp9_9-preflight.log ]]; then
+            tail -n 400 cp9_9-preflight.log > build_reports/weaponcaseloot-cp9_9-error.log
           else
-            echo 'Pre-compiler source/test/setup error (see Actions step logs)' > build_reports/weaponcaseloot-cp9_9-error.log
+            echo 'Pre-compiler error; no preflight log found' > build_reports/weaponcaseloot-cp9_9-error.log
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
