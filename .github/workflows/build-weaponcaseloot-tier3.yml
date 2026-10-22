@@ -1,0 +1,90 @@
+name: Weapon Case Loot Tier III CP9.8 Forge Build
+on:
+  push:
+    paths:
+      - 'weaponcaseloot_cp9_8_tier3_patch.zip'
+      - '.github/workflows/build-weaponcaseloot-tier3.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forge-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+      - name: Rebuild full source using trusted CP8.1 baseline and Tier III patch
+        run: |
+          set -euo pipefail
+          echo 'f593b1d41744669d3d5809b002c0bbf0ef83273328f1f1c6c4d6d84aafa7575b  weaponcaseloot_cp9_8_tier3_patch.zip' | sha256sum -c -
+          mkdir -p wcl-compile
+          unzip -q weapon_case_loot_restoration_cp8_1_source.zip -d wcl-compile
+          test -f wcl-compile/weapon_case_loot_restoration_cp8_1/build.gradle
+          unzip -qo weaponcaseloot_cp9_8_tier3_patch.zip -d wcl-compile/weapon_case_loot_restoration_cp8_1
+          grep -q 'mod_version=0.9.0-cp9_7' wcl-compile/weapon_case_loot_restoration_cp8_1/gradle.properties
+          test -f wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/java/dev/mceclipse/weaponcaseloot/TierThreeSwordItem.java
+          test -f wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/resources/assets/weaponcaseloot/textures/item/weaponcase_tier3.png
+      - name: Validate base and Tier III source
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_cp8_1.py
+      - name: Forge 47.4.10 Java 17 compilation and reobfuscation
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace --console=plain build 2>&1 | tee ../../cp9_8-forge-build.log
+      - name: Verify actual compiled JAR
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          python3 scripts/verify_built_jar.py
+          jar tf build/libs/weaponcaseloot-0.9.0-cp9_7.jar | grep 'TierThreeCaseItem.class'
+      - name: Upload Forge test JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-tier3-0.9.0-test-jar
+          path: wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish compiled JAR in repository
+        run: |
+          set -euo pipefail
+          mkdir -p releases build_reports
+          cp wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.0-cp9_7.jar releases/weaponcaseloot-tier3-0.9.0-test.jar
+          printf '%s\n' '# CP9.8 Forge build: SUCCESS' 'Java 17 / Gradle 8.8 / Minecraft 1.20.1 / Forge 47.4.10' 'Output: releases/weaponcaseloot-tier3-0.9.0-test.jar' 'This is a compile-verified test build, not yet Minecraft-client-tested.' > build_reports/weaponcaseloot-cp9_8-status.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add releases/weaponcaseloot-tier3-0.9.0-test.jar build_reports/weaponcaseloot-cp9_8-status.md
+          git commit -m 'Build Weapon Case Loot Tier III CP9.8 test JAR [skip ci]'
+          git push
+      - name: Save diagnostic logs after error
+        if: failure()
+        run: |
+          mkdir -p build_reports
+          printf '%s\n' '# CP9.8 Forge build: FAILED' 'See build_reports/weaponcaseloot-cp9_8-error.log for compiler output.' > build_reports/weaponcaseloot-cp9_8-status.md
+          if [ -f cp9_8-forge-build.log ]; then tail -n 450 cp9_8-forge-build.log > build_reports/weaponcaseloot-cp9_8-error.log; else printf '%s\n' 'Failed before Gradle compilation (setup/source validation)' > build_reports/weaponcaseloot-cp9_8-error.log; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build_reports/weaponcaseloot-cp9_8-status.md build_reports/weaponcaseloot-cp9_8-error.log
+          (git commit -m 'Record Weapon Case Loot CP9.8 build error [skip ci]' && git push) || true
+      - name: Upload diagnostic logs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-cp9_8-build-failure
+          path: |
+            cp9_8-forge-build.log
+            build_reports/weaponcaseloot-cp9_8-error.log
+          if-no-files-found: ignore
