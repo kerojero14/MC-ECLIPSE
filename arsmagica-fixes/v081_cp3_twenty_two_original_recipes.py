@@ -55,7 +55,7 @@ for name,seq in recipes.items():
     before=doc["recipe"]
     doc["recipe"]=seq
     file.write_text(json.dumps(doc,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    report.append({"originalName":name,"steps":len(seq),"requiresMissingOriginalCP4Item":name in blocked,"changed":before!=seq})
+    report.append({"originalName":name,"steps":len(seq),"ingredients":seq,"requiresMissingOriginalCP4Item":name in blocked,"changed":before!=seq})
 (root/"cp3_v081_additional_original_recipes.json").write_text(
     json.dumps({"originalJarSha256":"0f2ee1fd09b7b22f44ea4250120d24534e726986a0b63af5fe689fb03475b006",
       "classCount":22,"craftableWithoutCP4":18,"lockedUntilCP4":4,
