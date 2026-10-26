@@ -24,13 +24,15 @@ menu = "common/block/inscriptiontable/InscriptionTableMenu.java"
 edit(menu, """            if (pIndex == 0) {
                 if (!moveItemStackTo(stack, 1, 37, false)) return ItemStack.EMPTY;
             } else if (pIndex > 0 && pIndex < 10) {
-                if (tableSlot.getItem() == ItemStack.EMPTY && tableSlot.mayPlace(stack) && !moveItemStackTo(stack, 0, 1, false))
-                    return ItemStack.EMPTY;
-                else if (!moveItemStackTo(stack, 10, slots.size(), false)) return ItemStack.EMPTY;
+                // V36_QUICKMOVE: moving into an empty inscription slot must not
+                // also fall through to a player inventory transfer.
+                if (tableSlot.getItem().isEmpty() && tableSlot.mayPlace(stack)) {
+                    if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stack, 10, slots.size(), false)) return ItemStack.EMPTY;
             } else if (pIndex > 9 && pIndex < slots.size()) {
-                if (tableSlot.getItem() == ItemStack.EMPTY && tableSlot.mayPlace(stack) && !moveItemStackTo(stack, 0, 1, false))
-                    return ItemStack.EMPTY;
-                else if (!moveItemStackTo(stack, 1, 10, true)) return ItemStack.EMPTY;
+                if (tableSlot.getItem().isEmpty() && tableSlot.mayPlace(stack)) {
+                    if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stack, 1, 10, true)) return ItemStack.EMPTY;
             }""", """            if (pIndex == 0) {
                 // Vanilla shift-click never calls Slot.tryRemove(), so write the
                 // recipe BEFORE inserting it in the player's inventory.
