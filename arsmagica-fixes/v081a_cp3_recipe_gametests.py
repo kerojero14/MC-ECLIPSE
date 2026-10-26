@@ -58,7 +58,7 @@ public final class EclipseCP3OriginalRecipesBatch5GameTests {
     }
     @GameTest(template="empty",batch="eclipse_cp3_original_5")
     public static void buffPower(GameTestHelper h) {
-        check(h,"buff_power","minecraft:glass_bottle","minecraft:redstone",
+        check(h,"effect_power","minecraft:glass_bottle","minecraft:redstone",
             "minecraft:glowstone_dust","minecraft:ghast_tear","minecraft:spider_eye",
             "minecraft:nether_wart","minecraft:gunpowder","minecraft:emerald");
     }
