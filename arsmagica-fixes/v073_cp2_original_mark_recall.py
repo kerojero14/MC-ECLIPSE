@@ -129,9 +129,6 @@ once(registry,
 recall=src/"common/spell/component/Recall.java"
 # The original v0.43 safety patch already has the restrictive SAME DIMENSION and
 # collision checks. Never replace it with an unconditional Entity.moveTo.
-once(recall,
-"import com.github.minecraftschurlimods.arsmagicalegacy.api.ArsMagicaAPI;",
-"import com.github.minecraftschurlimods.arsmagicalegacy.api.ArsMagicaAPI;")
 # This guarded injection is before the old saved-spell fallback, and explicitly
 # requires the target to be living as in original 1.10.2.
 once(recall,
@@ -165,7 +162,7 @@ skill.parent.mkdir(parents=True,exist_ok=True)
 if skill.exists():raise RuntimeError("Mark skill already exists")
 skill.write_text(json.dumps({"cost":{"arsmagicalegacy:green":1},"hidden":False,
     "occulus_tab":"arsmagicalegacy:utility",
-    "parents":["arsmagicalegacy:transplace"],"x":75,"y":367},indent=2)+"\n",encoding="utf-8")
+    "parents":["arsmagicalegacy:transplace"],"x":105,"y":345},indent=2)+"\n",encoding="utf-8")
 # Original ability icon recreated as a small original red bookmark glyph, not
 # copied from an external mod pack. Grayscale border fits existing Oculus UI.
 png=asset/"assets/arsmagicalegacy/textures/skill/mark.png"
