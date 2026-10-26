@@ -457,6 +457,29 @@ jobs:
           python3 arsmagica-fixes/audit_original_spell_parts_cp2_cp3.py arsmagica-upstream
           python3 arsmagica-fixes/test_original_spell_parts_cp2_cp3.py arsmagica-upstream
 
+      - name: Diagnose previously layered v0.72 SpellRecipe and Lectern source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy')
+          for name,keys in {
+              'common/item/SpellRecipeItem.java':['getPageCount','placeInLectern','useOn('],
+              'common/handler/EventHandler.java':['lectern.pageCount','OpenSpellRecipeGuiInLecternPacket'],
+          }.items():
+              lines=(base/name).read_text(encoding='utf-8').splitlines()
+              print('V072_LAYERED_FILE',name)
+              seen=set()
+              for i,x in enumerate(lines):
+                  if not any(k in x for k in keys):continue
+                  for n in range(max(0,i-7),min(len(lines),i+21)):
+                      if n in seen:continue
+                      seen.add(n)
+                      print(f'{n+1:4d} {lines[n]}')
+              print('V072_LAYERED_END',name)
+          PY
+
       - name: CP1 v0.72 dedicated-server Lectern fix, source regression and four end-to-end seam GameTests
         shell: bash
         run: |
