@@ -29,9 +29,9 @@ after="""        // Original 1.10.2 RandomTeleport uses a 9-block base RANGE mod
         Entity entity = target.getEntity();
         if (level.isClientSide()) return SpellCastResult.SUCCESS;
         for (int i=0;i<100;i++) {
-            double x=entity.getX()+(level.random.nextDouble()-0.5d)*range;
-            double y=entity.getY()+(level.random.nextDouble()-0.5d)*range;
-            double z=entity.getZ()+(level.random.nextDouble()-0.5d)*range;
+            double x=entity.getX()+(level.getRandom().nextDouble()-0.5d)*range;
+            double y=entity.getY()+(level.getRandom().nextDouble()-0.5d)*range;
+            double z=entity.getZ()+(level.getRandom().nextDouble()-0.5d)*range;
             if (!safeTeleportTarget(level,entity,x,y,z)) continue;
             // 1.10.2 fires a cancelable EnderTeleportEvent. The 1.20.1
             // Forge equivalent is EntityTeleportEvent.EnderEntity.
