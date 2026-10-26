@@ -690,6 +690,14 @@ jobs:
           python3 arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-upstream
           python3 arsmagica-fixes/test_v080_cp3_coverage.py arsmagica-upstream
 
+      - name: CP3 v0.81 all 119 original classes versus actual 1.20.1 recipe-stage matrix
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081_original_119_stage_matrix.py arsmagica-fixes/test_v081_stage_matrix.py
+          python3 arsmagica-fixes/v081_original_119_stage_matrix.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081_stage_matrix.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
@@ -845,6 +853,7 @@ jobs:
             arsmagica-upstream/cp3_v080_more_original_recipes.json
             arsmagica-upstream/cp3_v080_original_modifier_recipes.json
             arsmagica-upstream/cp3_v081_fidelity_evidence.json
+            arsmagica-upstream/cp3_v081_original_119_stage_matrix.json
             arsmagica-upstream/cp3_v081_additional_original_recipes.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
