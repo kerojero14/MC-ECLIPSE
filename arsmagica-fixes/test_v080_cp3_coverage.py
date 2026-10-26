@@ -6,9 +6,9 @@ if len(sys.argv)!=2:raise SystemExit("Usage: test_v080_cp3_coverage.py arsmagica
 root=Path(sys.argv[1]);doc=json.loads((root/"cp3_v080_fidelity_evidence.json").read_text())
 assert doc["historicalClassCount"]==119
 assert doc["historicalNonemptyRecipeCount"]==116
-assert len(doc["uniqueResourceNames"])==doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]==53
-assert doc["verifiedOriginalRecipeCoveragePercent"]==45.69
-assert doc["remainingHistoricalSequencesWithoutIndividualBytecodeParityTest"]==63
+assert len(doc["uniqueResourceNames"])==doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]==62
+assert doc["verifiedOriginalRecipeCoveragePercent"]==53.45
+assert doc["remainingHistoricalSequencesWithoutIndividualBytecodeParityTest"]==54
 assert doc["sourceSpellPartJsonCount"]>=doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]
 assert doc["registeredOrJsonCountIsNotBehaviorParity"] is True
-print("PASS CP3 counts remain evidence-backed: 53/116 recipe parity, 63 unverified, no 100% claim")
+print("PASS CP3 counts remain evidence-backed: 62/116 recipe parity, 54 unverified, no 100% claim")
