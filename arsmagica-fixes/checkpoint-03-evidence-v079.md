@@ -40,3 +40,23 @@ v0.78 was **compiled and JAR verified** and ran 124 GameTests, 123 passed. Remai
 ## What is not yet complete
 
 CP3 is **PARTIAL**: 32 further recipes across v0.77–v0.79 and 15 earlier CP1 recipes have been addressed (some previous overlaps possible); this is **not** proof that all 119 historical parts have matching altar semantics. Survival client, multiplayer, power consumption/refunds, book locking and all specialty CP4 items require live acceptance. **No v0.79 downloaded or released JAR is verified yet.**
+
+## Rune / parchment transaction boundary (v0.79c)
+
+The historical recipe assembler includes the initial rune and the final
+spell parchment in `ISpell.recipe()` for GUI preview, while
+`EclipseAltarCp1RecipeSteps.ingredients()` deliberately removes exactly
+those two outer stages from the ingredient queue and the actual altar
+consumes them separately. Two **new Forge GameTests** now use a real
+server-registered Self → Haste spell and assert that internal stages
+are exactly `fullRecipe.size() - 2` and preserve identity/order,
+plus a negative check that `ISpell.EMPTY` creates no queue.
+This guards against double charging and free, malformed spells.
+
+**Evidence state:** Previous v0.79 head `e6254c6` compiled and passed
+Forge Java 17 reobfuscation/JAR structural verification. The latest
+v0.79c integration commit additionally includes the boundary
+GameTests; its compilation and combined runtime GameTests remain
+pending. Last confirmed previous v0.78 run: 123/124 passed, only
+Ice Guardian ritual outstanding. Do not claim the new matcher is green
+until the new GameTestServer run finishes.
