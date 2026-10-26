@@ -46,12 +46,12 @@ public final class EclipseOriginalAccelerate extends AbstractComponent {
  public SpellCastResult invoke(ISpell spell,LivingEntity caster,@Nullable Entity direct,Level level,
       List<ISpellModifier> modifiers,BlockHitResult target,int index,int ticks) {
     if(!(level instanceof ServerLevel server))return SpellCastResult.EFFECT_FAILED;
-    if(server.random.nextFloat()>=0.5f)return SpellCastResult.SUCCESS;
+    if(server.getRandom().nextFloat()>=0.5f)return SpellCastResult.SUCCESS;
     BlockPos pos=target.getBlockPos();
     if(!server.hasChunkAt(pos))return SpellCastResult.EFFECT_FAILED;
     var state=server.getBlockState(pos);
     if(state.isAir()||!state.isRandomlyTicking())return SpellCastResult.EFFECT_FAILED;
-    state.randomTick(server,pos,server.random);
+    state.randomTick(server,pos,server.getRandom());
     return SpellCastResult.SUCCESS;
  }
 }
@@ -223,7 +223,7 @@ public final class EclipseOriginalAppropriation extends AbstractComponent {
      }
      if(!(target instanceof LivingEntity living)||target instanceof Player
              || !living.isAlive() || target.isPassenger() || target.isVehicle()
-             || !target.getType().canSummon()) return SpellCastResult.EFFECT_FAILED;
+             ) return SpellCastResult.EFFECT_FAILED;
      CompoundTag data=new CompoundTag();
      if(!target.save(data))return SpellCastResult.EFFECT_FAILED;
      if(data.toString().length()>65536)return SpellCastResult.EFFECT_FAILED;
