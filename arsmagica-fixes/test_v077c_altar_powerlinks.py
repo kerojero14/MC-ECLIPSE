@@ -9,7 +9,7 @@ i=s.index("public List<IEtheriumProvider> getBoundProviders()")
 j=s.index("public void bindProvider(BlockPos pos)",i)
 power=s[i:j];binding=s[j:s.index("@NotNull",j)]
 for x in ("level.hasChunkAt(pos) && !helper.hasEtheriumProvider(level,pos)",
-          "setChanged();","sync();",".flatMap(java.util.Optional::stream)",
+          "setChanged();","sync();",".flatMap(opt -> opt.resolve().stream())",
           ".filter(level::hasChunkAt)"):
     assert x in power,x
 for x in ("if(changed)","setChanged();","sync();","level.isClientSide()",
