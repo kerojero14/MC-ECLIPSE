@@ -1,5 +1,8 @@
 # Ars Magica Restored — Roadmap bis v0.65 und verbleibende AM2-Originalfunktionen
 
+> **Aktualisierter Original-JAR-Abgleich (AM2 1.10.2, 1.5.1-19) und 16 verbindliche Checkpoints:** [ORIGINAL_AM2_1102_CP_ROADMAP.md](ORIGINAL_AM2_1102_CP_ROADMAP.md). Dieser Abgleich berücksichtigt die tatsächliche Nutzer-JAR und den PR-v0.67-Ausgangsstand (70/70 Pflicht-GameTests bestanden). Die älteren v0.61–v0.65-Befunde unten sind historisch und dürfen nicht als neuester Fehlerstand gelesen werden. CP1 ist ab v0.68 mit einer zweisprachigen Ingame-Zauberanleitung begonnen.
+
+
 **Plattform:** Minecraft 1.20.1 / Forge 47.4.10 / Java 17 / Mod-ID `arsmagicalegacy`
 
 **Wichtige Einschränkung:** Die neue Restaurationslinie liegt in gestapelten Pull Requests (bis einschließlich v0.61) und nicht komplett in `main`. Forge-Kompilierung ist kein Beweis für uneingeschränkte Spielbarkeit. Abnahme erfordert echte Server-, Client-, Survival- und Multiplayer-Tests.
