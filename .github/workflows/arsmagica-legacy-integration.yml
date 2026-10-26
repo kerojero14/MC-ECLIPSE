@@ -640,6 +640,13 @@ jobs:
           python3 arsmagica-fixes/v079b_ice_guardian_matcher.py arsmagica-upstream
           python3 arsmagica-fixes/test_v079b_ice_guardian_matcher.py arsmagica-upstream
 
+      - name: CP3 v0.81e surface exact Ice Guardian ritual fixture failure without bypass
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081e_ice_ritual_diagnostics.py
+          python3 arsmagica-fixes/v081e_ice_ritual_diagnostics.py arsmagica-upstream
+
       - name: CP3 v0.79c true altar start rune and finish parchment boundaries
         shell: bash
         run: |
