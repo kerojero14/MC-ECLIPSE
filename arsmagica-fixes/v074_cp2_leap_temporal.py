@@ -133,7 +133,11 @@ once(temporal,
         CompoundTag outer=entity.getPersistentData().getCompound(ArsMagicaAPI.MOD_ID);
         CompoundTag tag=outer.getCompound("TemporalAnchor");
         double x=tag.getDouble("X"),y=tag.getDouble("Y"),z=tag.getDouble("Z");
-        if(!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(z)) return;
+        if(!Double.isFinite(x)||!Double.isFinite(y)||!Double.isFinite(z)) {
+            outer.remove("TemporalAnchor");
+            entity.getPersistentData().put(ArsMagicaAPI.MOD_ID,outer);
+            return;
+        }
         net.minecraft.core.BlockPos destination=net.minecraft.core.BlockPos.containing(x,y,z);
         var level=entity.level();
         if(!level.getWorldBorder().isWithinBounds(destination)
@@ -144,7 +148,11 @@ once(temporal,
                 || level.getFluidState(destination).is(net.minecraft.tags.FluidTags.LAVA)
                 || !level.noCollision(entity,entity.getBoundingBox().move(
                     x-entity.getX(),y-entity.getY(),z-entity.getZ())))
-            return; // Keep snapshot, never overwrite with invalid coordinates.
+            { // Refuse invalid destination; permit a fresh legitimate anchor later.
+                outer.remove("TemporalAnchor");
+                entity.getPersistentData().put(ArsMagicaAPI.MOD_ID,outer);
+                return;
+            }
         // Consume before the teleport to prevent repeated effects/duplication.
         outer.remove("TemporalAnchor");
         entity.getPersistentData().put(ArsMagicaAPI.MOD_ID,outer);
