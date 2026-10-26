@@ -9,7 +9,8 @@ data=root/"src/main/generated"
 mark=(src/"common/spell/component/EclipseOriginalMark.java").read_text()
 recall=(src/"common/spell/component/Recall.java").read_text()
 registry=(src/"common/init/AMSpellParts.java").read_text()
-assert 'SPELL_PARTS.register("mark",                EclipseOriginalMark::new)' in registry
+assert 'SPELL_PARTS.register("mark", EclipseOriginalMark::new)' in registry
+assert registry.count('SPELL_PARTS.register("mark"')==1
 assert 'if(!(target.getEntity() instanceof LivingEntity))' in mark
 assert 'if(getMark(caster)!=null)' in mark
 assert 'clearMark(caster)' in mark
