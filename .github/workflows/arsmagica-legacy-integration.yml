@@ -408,6 +408,14 @@ jobs:
           python3 arsmagica-fixes/v069_spell_recipe_tooltips.py arsmagica-upstream
           python3 arsmagica-fixes/test_v069_spell_recipe_tooltips.py arsmagica-upstream
 
+      - name: CP1 v0.70 Inscription Table real recipe writing and safe shift-click
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v070_inscription_table_crafting.py arsmagica-fixes/test_v070_inscription_table_crafting.py
+          python3 arsmagica-fixes/v070_inscription_table_crafting.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v070_inscription_table_crafting.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
