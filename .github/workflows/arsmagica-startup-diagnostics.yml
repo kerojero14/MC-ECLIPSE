@@ -734,15 +734,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 2
 
-      - name: Upload playable candidate JAR
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.76_candidate
-          path: dist/*
-          if-no-files-found: error
-          retention-days: 7
-
       - name: CP6 execute actual Forge GameTests (v0.56)
         if: success()
         timeout-minutes: 10
@@ -817,8 +808,19 @@ jobs:
           fi
           exit 0
 
+      - name: Upload playable candidate JAR
+        if: success()
+        continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArsMagica_Restored_Forge_1.20.1_v0.76_candidate
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
       - name: Upload client startup and crash logs
         if: always()
+        continue-on-error: true # Artifact quota does not invalidate a passed GameTest or server startup
         uses: actions/upload-artifact@v4
         with:
           name: arsmagica-v076-client-startup-diagnostics
