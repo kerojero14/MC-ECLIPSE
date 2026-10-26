@@ -12,7 +12,7 @@ on:
       - 'arsmagica-fixes/**'
 
 permissions:
-  contents: read
+  contents: write # Allow prerelease publishing independent of Actions artifact storage
 
 concurrency:
   group: arsmagica-startup-diagnostics-${{ github.ref }}
@@ -827,6 +827,28 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 7
+
+      - name: Publish tested candidate JAR to GitHub Release when artifact quota is exhausted
+        if: ${{ github.event_name == 'push' && success() }}
+        continue-on-error: true # GitHub permission restriction must not obscure GameTest success
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="arsmagica-v077-candidate-${GITHUB_SHA::8}"
+          test "$(find dist -maxdepth 1 -name '*.jar' | wc -l)" -eq 1
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" dist/*.jar dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$tag" dist/*.jar dist/SHA256SUMS.txt \
+              --title "Ars Magica Legacy v0.77 Forge 1.20.1 test candidate" \
+              --target "$GITHUB_SHA" \
+              --notes "Built on Forge 47.4.10 / Java 17. Pre-release test candidate, not full 119-part parity. CI must pass gameTestServer and dedicated server readiness before this job runs." \
+              --prerelease
+          fi
+          echo "CP3 candidate available at repository Releases, tag $tag"
 
       - name: Upload client startup and crash logs
         if: always()
