@@ -17,7 +17,13 @@ def edit(relative, before, after):
     path = src / relative
     text = path.read_text(encoding="utf-8")
     if text.count(before) != 1:
-        raise RuntimeError(f"v0.70 source drift ({relative}): expected exactly one anchor, got {text.count(before)}: {before[:100]}")
+        # The v0.36 overlay already implements some exact v0.70 safety fixes.
+        # Accept exact postconditions instead of aborting on a harmless
+        # already-applied change, but never silently skip different behavior.
+        if text.count(after) == 1:
+            print(f"PASS v0.70 already applied in earlier source layer: {relative}")
+            return
+        raise RuntimeError(f"v0.70 source drift ({relative}): expected one before or after anchor, got before={text.count(before)}, after={text.count(after)}: {before[:100]}")
     path.write_text(text.replace(before, after, 1), encoding="utf-8")
 
 menu = "common/block/inscriptiontable/InscriptionTableMenu.java"
