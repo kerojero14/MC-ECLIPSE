@@ -17,20 +17,52 @@ def edit(relative, before, after):
     path = src / relative
     text = path.read_text(encoding="utf-8")
     if text.count(before) != 1:
-        raise RuntimeError(f"v0.70 source drift ({relative}): expected exactly one anchor, got {text.count(before)}: {before[:100]}")
+        # The v0.36 overlay already implements some exact v0.70 safety fixes.
+        # Accept exact postconditions instead of aborting on a harmless
+        # already-applied change, but never silently skip different behavior.
+        if text.count(after) == 1:
+            print(f"PASS v0.70 already applied in earlier source layer: {relative}")
+            return
+        if (relative == "network/InscriptionTableSyncPacket.java"
+                and "V36_SERVER_DRAFT_GATE" in text
+                and "menu.getTablePos().equals(blockPos)" in text
+                and "skillHelper.knows(sender" in text
+                and "table.onSync(" in text):
+            # v0.36 already implemented a stricter same-menu/learned-skill
+            # draft validator. Do NOT replace it with weaker v0.70 code.
+            print("PASS v0.70 preserving stronger v0.36 Inscription Sync guard")
+            return
+        if (relative == "network/InscriptionTableCreateSpellPacket.java"
+                and "!sender.isCreative()" in text
+                and "menu.getTablePos().equals(pos)" in text):
+            old_call = """            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table) {
+                table.createSpell(sender);
+            }"""
+            new_call = """            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table
+                    && table.getSpellRecipe() != null && table.getSpellRecipe().isValid()) {
+                table.createSpell(sender);
+            }"""
+            if text.count(old_call) != 1:
+                raise RuntimeError("v0.70 layered creative packet guard changed")
+            path.write_text(text.replace(old_call, new_call, 1), encoding="utf-8")
+            print("PASS v0.70 preserved v0.36 creative menu security and added valid-recipe gate")
+            return
+        raise RuntimeError(f"v0.70 source drift ({relative}): expected one before or after anchor, got before={text.count(before)}, after={text.count(after)}: {before[:100]}")
     path.write_text(text.replace(before, after, 1), encoding="utf-8")
 
 menu = "common/block/inscriptiontable/InscriptionTableMenu.java"
 edit(menu, """            if (pIndex == 0) {
                 if (!moveItemStackTo(stack, 1, 37, false)) return ItemStack.EMPTY;
             } else if (pIndex > 0 && pIndex < 10) {
-                if (tableSlot.getItem() == ItemStack.EMPTY && tableSlot.mayPlace(stack) && !moveItemStackTo(stack, 0, 1, false))
-                    return ItemStack.EMPTY;
-                else if (!moveItemStackTo(stack, 10, slots.size(), false)) return ItemStack.EMPTY;
+                // V36_QUICKMOVE: moving into an empty inscription slot must not
+                // also fall through to a player inventory transfer.
+                if (tableSlot.getItem().isEmpty() && tableSlot.mayPlace(stack)) {
+                    if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stack, 10, slots.size(), false)) return ItemStack.EMPTY;
             } else if (pIndex > 9 && pIndex < slots.size()) {
-                if (tableSlot.getItem() == ItemStack.EMPTY && tableSlot.mayPlace(stack) && !moveItemStackTo(stack, 0, 1, false))
-                    return ItemStack.EMPTY;
-                else if (!moveItemStackTo(stack, 1, 10, true)) return ItemStack.EMPTY;
+                if (tableSlot.getItem().isEmpty() && tableSlot.mayPlace(stack)) {
+                    if (!moveItemStackTo(stack, 0, 1, false)) return ItemStack.EMPTY;
+                } else if (!moveItemStackTo(stack, 1, 10, true)) return ItemStack.EMPTY;
             }""", """            if (pIndex == 0) {
                 // Vanilla shift-click never calls Slot.tryRemove(), so write the
                 // recipe BEFORE inserting it in the player's inventory.

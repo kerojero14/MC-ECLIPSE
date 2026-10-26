@@ -12,7 +12,17 @@ if len(sys.argv)!=2:raise SystemExit("Usage: v075_cp2_mana_link.py arsmagica-ups
 root=Path(sys.argv[1]);src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def edit(path,before,after):
     p=src/path;s=p.read_text(encoding="utf-8")
-    if s.count(before)!=1:raise RuntimeError(f"source drift {path}: {s.count(before)} {before[:100]!r}")
+    if s.count(before)!=1:
+        print("MANA_LINK_LAYERED_SOURCE_BEGIN",path,flush=True)
+        a=s.splitlines()
+        if path.endswith("Spell.java"):
+            for i,line in enumerate(a):
+                if "float mana = mana(caster)" in line:
+                    for idx in range(max(0,i-3),min(len(a),i+35)):
+                        print(f"{idx+1:4d} {a[idx]}",flush=True)
+                    break
+        print("MANA_LINK_LAYERED_SOURCE_END",path,flush=True)
+        raise RuntimeError(f"source drift {path}: {s.count(before)} {before[:100]!r}")
     p.write_text(s.replace(before,after,1),encoding="utf-8")
 link=src/"common/magic/EclipseManaLink.java"
 if link.exists():raise RuntimeError("ManaLink file already exists")
@@ -162,16 +172,30 @@ edit(registry,
 # when the server actually calculates the cost.
 spell="common/spell/Spell.java"
 edit(spell,
-"""            if (manaHelper.getMana(caster) < mana) return SpellCastResult.NOT_ENOUGH_MANA;""",
-"""            if (manaHelper.getMana(caster) + com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.availableExtraMana(caster) < mana)
+"""            // Mana links extend the spendable pool; the authoritative check is server-only.
+            if (!level.isClientSide() && ManaLinkSupport.availableForCast(caster) < mana) return SpellCastResult.NOT_ENOUGH_MANA;""",
+"""            // Preserve original v0.36 ManaLinkSupport and add only the new link pool.
+            // Neither client HUD nor remote donors may veto a valid server-side cast.
+            if (!level.isClientSide() &&
+                    ManaLinkSupport.availableForCast(caster)
+                    + com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.availableExtraMana(caster) < mana)
                 return SpellCastResult.NOT_ENOUGH_MANA;""")
 edit(spell,
-"""            manaHelper.decreaseMana(caster, mana, true);
+"""            float localCost = caster instanceof ServerPlayer serverPlayer
+                    ? ManaLinkSupport.spendFromLinks(serverPlayer, mana) : mana;
+            manaHelper.decreaseMana(caster, localCost, true);
             burnoutHelper.increaseBurnout(caster, burnout);""",
-"""            float own=Math.min(mana,Math.max(0f,manaHelper.getMana(caster)));
-            manaHelper.decreaseMana(caster, own, true);
-            float deficit=mana-own;
-            if(deficit>0f) com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.spendDeficit(caster,deficit);
+"""            // Spend own mana and each donor exactly once. Preserve the v0.36
+            // legacy link provider for existing saves and allow v0.75 links.
+            float own=Math.min(mana,Math.max(0f,manaHelper.getMana(caster)));
+            float deficit=Math.max(0f,mana-own);
+            float paid=deficit>0f
+                    ? com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.spendDeficit(caster,deficit)
+                    : 0f;
+            float remaining=mana-paid;
+            float localCost=caster instanceof ServerPlayer serverPlayer
+                    ? ManaLinkSupport.spendFromLinks(serverPlayer,remaining) : remaining;
+            manaHelper.decreaseMana(caster,Math.max(0f,localCost),true);
             burnoutHelper.increaseBurnout(caster, burnout);""")
 # ManaLink's exact historical recipe uses CP4-specific machines/items.
 # Resource is intentionally omitted until those actual items exist,

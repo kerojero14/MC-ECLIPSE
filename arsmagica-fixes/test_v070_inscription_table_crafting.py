@@ -27,9 +27,17 @@ assert 'if (isHovering(recipeSlot.x, recipeSlot.y, 16, 16, pMouseX, pMouseY))' i
 assert '            area.drop(part, mouseX, mouseY);\n            // Persist drag-and-drop changes without requiring a GUI close.\n            sync();' in screen
 assert 'InscriptionTableSyncPacket(table.getBlockPos(), name, spell)' in menu
 for packet in (sync, creative):
-    assert 'player.containerMenu instanceof InscriptionTableMenu menu' in packet
-    assert 'menu.isFor(table) || !menu.stillValid(player)' in packet
-assert '!player.isCreative()' in creative
-assert 'table.getSpellRecipe() == null || !table.getSpellRecipe().isValid()' in creative
+    # v0.36's already-layered guards use sender+getTablePos and must never
+    # be downgraded to the unpatched upstream packet.
+    old_guard = ('player.containerMenu instanceof InscriptionTableMenu menu' in packet
+                and 'menu.isFor(table) || !menu.stillValid(player)' in packet)
+    layered_guard = ('sender.containerMenu instanceof com.github.minecraftschurlimods.arsmagicalegacy.common.block.inscriptiontable.InscriptionTableMenu menu' in packet
+                    and 'menu.stillValid(sender)' in packet
+                    and 'menu.getTablePos().equals(' in packet)
+    assert old_guard or layered_guard
+assert '!player.isCreative()' in creative or '!sender.isCreative()' in creative
+assert ('table.getSpellRecipe() == null || !table.getSpellRecipe().isValid()' in creative
+        or 'table.getSpellRecipe() != null && table.getSpellRecipe().isValid()' in creative)
+assert 'V36_SERVER_DRAFT_GATE' in sync and 'skillHelper.knows(sender' in sync
 assert 'mod_version=1.5.0-restored.70' in (root / 'gradle.properties').read_text(encoding='utf-8')
 print("PASS v0.70 CP1: recipe written before insertion, no shift-click bypass, early sync, secure creative path")
