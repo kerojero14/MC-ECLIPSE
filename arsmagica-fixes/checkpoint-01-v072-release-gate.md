@@ -16,11 +16,11 @@ Original `SlotInscriptionTable.onPickup` calls `writeRecipeAndDataToBook` on the
 * Use this server-safe overload in `EventHandler.rightClickBlock`; do not open an invalid/empty book.
 * Require real valid `spell_recipe` before insertion on Lectern and guard null player in `useOn`.
 * Keep old one-argument page-counter overload for client compatibility.
-* Run four Forge GameTests: book->recipe name/shape/component, no duplication of start/end altar wrapper reagents, incomplete book remains unchanged, and item NBT save/reload.
+* Run seven Forge GameTests: book->recipe name/shape/component, real normal and Shift-click menu output with server reset, existing Spell Recipe insertion, no duplicate altar wrapper reagents, incomplete book unchanged, and item NBT save/reload.
 
 ## Evidence obtained
-* The original JAR SHA-256 was verified again locally against actual user upload.
-* All four v0.72 string insertions matched official 1.20.1 upstream exactly.
+* The original JAR SHA-256 was verified again locally against actual user upload. Original `TileEntityInscriptionTable.writeRecipeAndDataToBook` bytecode explicitly clears currentRecipe, all shape groups and spell name after a successful written-book pickup. v0.72b now restores this reset and prevents stale client onClose synchronization.
+* All four v0.72 server-Lectern insertions matched official 1.20.1 upstream exactly. Eleven v0.72b finalization insertions matched the v0.70-patched menu/screen source.
 * Forge workflows apply patch after v0.71, execute regression tests, compile Forge, and (startup workflow) run gameTestServer and dedicated-server smoke.
 * **NO successful v0.72 Forge build, user-client Survival playback, or actual two-networked-player verification has been observed in this session**.
 
