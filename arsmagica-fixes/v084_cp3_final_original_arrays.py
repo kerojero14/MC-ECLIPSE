@@ -128,8 +128,10 @@ for itemname,display in (
     model=assets/"models/item"/(itemname+".json")
     if model.exists():raise RuntimeError("Original core item model collision "+itemname)
     model.parent.mkdir(parents=True,exist_ok=True)
+    texture=("minecraft:item/ender_eye" if itemname=="original_end_portal_block_reagent"
+             else a+"item/"+itemname)
     model.write_text(json.dumps({"parent":"minecraft:item/generated",
-              "textures":{"layer0":a+"item/"+itemname}},indent=2)+"\n")
+              "textures":{"layer0":texture}},indent=2)+"\n")
     for lang,label in (("en_us",display),("de_de",display)):
         f=assets/"lang"/(lang+".json")
         obj=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
