@@ -24,9 +24,10 @@ batches={
  "v079":["absorption","banish_rain","disarm","physical_damage","plow","forge","melt_armor","reflect","swift_swim","water_breathing","haste","entangle","plant"],
  "v080":["slowness","astral_distortion","rift","watery_grave","flight","wizards_autumn","divine_intervention","ender_intervention","grow"],
  "v080c":["bounce","duration","gravity","radius","mining_power","range","piercing","velocity","rune_procs"],
+ "v081":["storm","drowning_damage","silence","true_sight","moonrise","daylight","invisibility","night_vision","magic_damage","fury","damage","healing","blindness","mana_drain","life_drain","dispel","solar","lunar","color","chain","prosperity","mana_blast"],
 }
 keys=sorted(set(x for group in batches.values() for x in group))
-assert len(keys)==62
+assert len(keys)==84
 directory=root/"src/main/generated/data/arsmagicalegacy/spell_parts"
 for key in keys:
     p=directory/(key+".json")
@@ -52,7 +53,7 @@ report={
  "gameplayTestsAreRequiredForFullCP3":True,
  "minecraft121LegacyItemOrManaDependenciesNotCountedAsCompleted":True
 }
-(root/"cp3_v080_fidelity_evidence.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+(root/"cp3_v081_fidelity_evidence.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print("CP3 original recipe fidelity measured: "
       f"{len(keys)}/116 = {100*len(keys)/116:.2f}% individually overlaid; "
       f"{nonempty}/{len(data_files)} resource recipes present, not equivalent to original parity.")
