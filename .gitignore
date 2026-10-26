@@ -1,0 +1,17 @@
+# Temporary files from the local/Codespaces Forge build runner.
+# Never commit generated copies of the source or built JARs to this branch.
+/arsmagica-upstream/
+/restoration/
+/local-build-logs/
+/dist/
+/forge-build.log
+/source_sha256.txt
+/arsmagica-gametest-smoke.log
+/arsmagica-gametest-status.txt
+/arsmagica-server-smoke.log
+/arsmagica-server-restart-smoke.log
+/arsmagica-server-status.txt
+/arsmagica-server-restart-status.txt
+/arsmagica-client-smoke.log
+/arsmagica-client-status.txt
+/arsmagica-before-restart-level.dat
