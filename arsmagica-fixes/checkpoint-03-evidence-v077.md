@@ -45,3 +45,18 @@ reconnect/cancel/failure refund, all recipe GameTests and real Survival
 client/server tests. Historical CP4-specific items (Mana Battery, Conduit,
 Mana Focus) remain a real dependency. Source compilation is necessary,
 not sufficient.
+
+
+## Runtime GameTest blocker diagnosed and addressed (v0.77b)
+
+The first live v0.76 `runGameTestServer` ran **102 tests with 101 successes
+and one failure**: `testiceguardianspawnritual`. The failure diagnostics
+proved the Ice Guardian test template had no matched iron-inlay circle at
+the snow-golem floor and reported a non-cold fixture biome; all CP2
+Mark/Leap/Chrono and other test batches passed in that run.
+The v0.77b patch now constructs Patchouli's actual 8-inlay rail-shape
+pattern in the test world and fills the test-chunk biome to Ice Spikes,
+while the *real ritual requirement* includes explicit cold and snowy
+biomes alongside an optional Forge cold tag. The existing negative test
+that forbids summoning without the inlay ring is retained.
+**v0.77b GameTest green status remains pending CI verification.**
