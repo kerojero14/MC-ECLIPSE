@@ -35,11 +35,13 @@ def edit(relative, before, after):
         if (relative == "network/InscriptionTableCreateSpellPacket.java"
                 and "!sender.isCreative()" in text
                 and "menu.getTablePos().equals(pos)" in text):
-            old_call = "            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table) {\\n                table.createSpell(sender);\\n            }"
-            # Decode escaped newlines to exact Java source text.
-            old_call = old_call.replace("\\\\n", "\\n")
-            new_call = "            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table\\n                    && table.getSpellRecipe() != null && table.getSpellRecipe().isValid()) {\\n                table.createSpell(sender);\\n            }"
-            new_call = new_call.replace("\\\\n", "\\n")
+            old_call = """            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table) {
+                table.createSpell(sender);
+            }"""
+            new_call = """            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table
+                    && table.getSpellRecipe() != null && table.getSpellRecipe().isValid()) {
+                table.createSpell(sender);
+            }"""
             if text.count(old_call) != 1:
                 raise RuntimeError("v0.70 layered creative packet guard changed")
             path.write_text(text.replace(old_call, new_call, 1), encoding="utf-8")
