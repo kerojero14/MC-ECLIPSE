@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CP3 v0.81a: three further exact historical getRecipe() ingredient arrays.
+"""CP3 v0.81a: original recipe consolidation and a new modifier getRecipe() array.
 
 Verified directly with javap -c -p against the user supplied
 ArsMagica2-1.10.2-1.5.1-19.jar (SHA256 below). No guessed substitutes.
@@ -20,7 +20,7 @@ JAR_SHA256 = "0f2ee1fd09b7b22f44ea4250120d24534e726986a0b63af5fe689fb03475b006"
 HISTORICAL = {
     "accelerate": ["arsmagicalegacy:yellow_rune", "minecraft:leather_boots", "minecraft:redstone"],
     "freeze": ["arsmagicalegacy:blue_rune", "minecraft:snow_block"],
-    "buff_power": ["minecraft:glass_bottle", "minecraft:redstone", "minecraft:glowstone_dust",
+    "effect_power": ["minecraft:glass_bottle", "minecraft:redstone", "minecraft:glowstone_dust",
                    "minecraft:ghast_tear", "minecraft:spider_eye", "minecraft:nether_wart",
                    "minecraft:gunpowder", "minecraft:emerald"],
 }
@@ -54,7 +54,7 @@ def main():
         json.dumps({"originalJarSha256": JAR_SHA256,
                     "source": "am2.spell.component.Accelerate/Freeze + am2.spell.modifier.BuffPower getRecipe() javap",
                     "entries": result}, indent=2) + "\n", encoding="utf-8")
-    print("PASS CP3 v0.81a: 3 historical recipes overlaid,",
+    print("PASS CP3 v0.81a: 2 previously restored recipes revalidated, 1 modifier overlaid,",
           sum(entry["changed"] for entry in result), "modified")
 
 if __name__ == "__main__":
