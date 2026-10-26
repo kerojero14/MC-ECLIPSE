@@ -8,7 +8,9 @@ spell=(base/"common/spell/Spell.java").read_text()
 toggle=(base/"common/spell/shape/EclipseOriginalToggle.java").read_text()
 link=(base/"common/magic/EclipseManaLink.java").read_text()
 assert 'if (!level.isClientSide() &&' in spell
-assert '!Float.isFinite(mana) || !Float.isFinite(burnout)' in spell
+assert 'EclipseSpellCastingGuard.validCost(mana)' in spell
+assert 'EclipseSpellCastingGuard.validCost(burnout)' in spell
+assert 'ManaLinkSupport.availableForCast(caster)' in spell
 for x in ("PermissionAPI.getPermission(serverPlayer, AMPermissions.CAN_CAST_SPELL)",
           "player.hasEffect(AMMobEffects.SILENCE.get())",
           "spells.hasReagents(player,reagents)",
