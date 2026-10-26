@@ -28,6 +28,11 @@ for node in tree.body:
     checked+=1
     print(f"V070_ANCHOR_{checked:02d} {path} matches={count}",flush=True)
     if count==1:continue
+    if path.startswith("network/"):
+        print("NETWORK_PRE_V070_SOURCE_BEGIN",path)
+        for i,line in enumerate(java.splitlines()):print(f"  {i+1:4} {line}")
+        print("NETWORK_PRE_V070_SOURCE_END",path)
+        continue
     first=original.strip().splitlines()[0].strip()
     words=[v.strip() for v in original.strip().splitlines()[:3] if v.strip()]
     all_lines=java.splitlines()
