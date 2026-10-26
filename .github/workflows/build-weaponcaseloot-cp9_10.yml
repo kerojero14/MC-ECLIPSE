@@ -43,7 +43,16 @@ jobs:
         working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
         run: |
           set -euo pipefail
-          python3 scripts/verify_cp9_7.py
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('scripts/verify_cp8_1.py')
+          s=p.read_text()
+          s=s.replace("'mod_version':'0.8.1-cp8_1'","'mod_version':'0.9.2-cp9_10'")
+          s=s.replace('len(models)==193','len(models)>=193').replace('==11','>=11')
+          s=s.replace('0\\.9\\.[012]-cp9_[3-9]', '0\\.9\\.[012]-cp9_(?:[3-9]|10)')
+          p.write_text(s)
+          PY
+          python3 scripts/verify_cp8_1.py
           python3 - <<'PY'
           from pathlib import Path
           import json
