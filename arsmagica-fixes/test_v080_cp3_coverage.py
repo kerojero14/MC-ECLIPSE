@@ -3,12 +3,12 @@
 import sys,json
 from pathlib import Path
 if len(sys.argv)!=2:raise SystemExit("Usage: test_v080_cp3_coverage.py arsmagica-upstream")
-root=Path(sys.argv[1]);doc=json.loads((root/"cp3_v080_fidelity_evidence.json").read_text())
+root=Path(sys.argv[1]);doc=json.loads((root/"cp3_v081_fidelity_evidence.json").read_text())
 assert doc["historicalClassCount"]==119
 assert doc["historicalNonemptyRecipeCount"]==116
-assert len(doc["uniqueResourceNames"])==doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]==62
-assert doc["verifiedOriginalRecipeCoveragePercent"]==53.45
-assert doc["remainingHistoricalSequencesWithoutIndividualBytecodeParityTest"]==54
+assert len(doc["uniqueResourceNames"])==doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]==84
+assert doc["verifiedOriginalRecipeCoveragePercent"]==72.41
+assert doc["remainingHistoricalSequencesWithoutIndividualBytecodeParityTest"]==32
 assert doc["sourceSpellPartJsonCount"]>=doc["uniqueOriginalSequencesExplicitlyOverlayAudited"]
 assert doc["registeredOrJsonCountIsNotBehaviorParity"] is True
-print("PASS CP3 counts remain evidence-backed: 62/116 recipe parity, 54 unverified, no 100% claim")
+print("PASS CP3 counts remain evidence-backed: 84/116 recipe parity, 32 unverified, no 100% claim")
