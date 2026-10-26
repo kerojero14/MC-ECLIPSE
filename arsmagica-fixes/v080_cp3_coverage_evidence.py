@@ -24,7 +24,8 @@ batches={
  "v079":["absorption","banish_rain","disarm","physical_damage","plow","forge","melt_armor","reflect","swift_swim","water_breathing","haste","entangle","plant"],
  "v080":["slowness","astral_distortion","rift","watery_grave","flight","wizards_autumn","divine_intervention","ender_intervention","grow"],
  "v080c":["bounce","duration","gravity","radius","mining_power","range","piercing","velocity","rune_procs"],
- "v081a":["accelerate","freeze","buff_power"],
+ "v076":["accelerate","freeze"],
+ "v081a":["effect_power"],
 }
 keys=sorted(set(x for group in batches.values() for x in group))
 assert len(keys)==65
