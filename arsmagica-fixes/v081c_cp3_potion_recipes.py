@@ -47,23 +47,24 @@ def step(value):
         part={"tag":A("original_dyes")}
     else:part={"item":value}
     return {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":part}
-data={}
-for key,(old,items) in SPECS.items():
-    f=folder/(key+".json")
-    if not f.exists():raise RuntimeError("Expected real registry resource missing "+old+" -> "+key)
-    obj=json.loads(f.read_text(encoding="utf-8"))
-    if not isinstance(obj.get("recipe"),list) or "reagents" not in obj:raise RuntimeError("Invalid resource "+key)
-    data[key]=(f,obj)
-dyeFile=TAGS/"original_dyes.json"
-if dyeFile.exists():raise RuntimeError("Historical dye tag already exists; review for collision")
-dyeFile.write_text(json.dumps({"replace":False,"values":[I(s) for s in ORIGINAL_DYES]},indent=2)+"\n",encoding="utf-8")
-entries=[]
-for key,(old,items) in SPECS.items():
-    f,obj=data[key]
-    previous=obj["recipe"]
-    obj["recipe"]=[step(item) for item in items]
-    f.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    entries.append({"historicalClass":old,"modernId":key,"originalIngredients":items,"changed":previous!=obj["recipe"]})
-(root/"cp3_v081c_potions_dyes_evidence.json").write_text(
- json.dumps({"originalSha256":SHA,"originalDyes":ORIGINAL_DYES,"recipes":entries},indent=2)+"\n",encoding="utf-8")
-print("PASS CP3 v0.81c 7 potion/wildcard-dye original recipes, typed potion identities preserved")
+if __name__=="__main__":
+    data={}
+    for key,(old,items) in SPECS.items():
+        f=folder/(key+".json")
+        if not f.exists():raise RuntimeError("Expected real registry resource missing "+old+" -> "+key)
+        obj=json.loads(f.read_text(encoding="utf-8"))
+        if not isinstance(obj.get("recipe"),list) or "reagents" not in obj:raise RuntimeError("Invalid resource "+key)
+        data[key]=(f,obj)
+    dyeFile=TAGS/"original_dyes.json"
+    if dyeFile.exists():raise RuntimeError("Historical dye tag already exists; review for collision")
+    dyeFile.write_text(json.dumps({"replace":False,"values":[I(s) for s in ORIGINAL_DYES]},indent=2)+"\n",encoding="utf-8")
+    entries=[]
+    for key,(old,items) in SPECS.items():
+        f,obj=data[key]
+        previous=obj["recipe"]
+        obj["recipe"]=[step(item) for item in items]
+        f.write_text(json.dumps(obj,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+        entries.append({"historicalClass":old,"modernId":key,"originalIngredients":items,"changed":previous!=obj["recipe"]})
+    (root/"cp3_v081c_potions_dyes_evidence.json").write_text(
+     json.dumps({"originalSha256":SHA,"originalDyes":ORIGINAL_DYES,"recipes":entries},indent=2)+"\n",encoding="utf-8")
+    print("PASS CP3 v0.81c 7 potion/wildcard-dye original recipes, typed potion identities preserved")
