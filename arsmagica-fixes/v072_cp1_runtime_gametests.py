@@ -87,7 +87,7 @@ public final class EclipseFirstSpellPipelineGameTests {
         var menu=new InscriptionTableMenu(1,player.getInventory(),table);
         ItemStack written=menu.getSlot(0).tryRemove(1,1,player).orElse(ItemStack.EMPTY);
         if(!written.is(AMItems.SPELL_RECIPE.get()) || written.getCount()!=1
-            || !table.getItem(0).isEmpty()){
+            || !table.getItem(0).isEmpty() || table.getSpellRecipe()!=null){
             helper.fail("Normal slot removal failed recipe conversion or duplicated book");return;
         }
         menu.removed(player);
@@ -117,8 +117,36 @@ public final class EclipseFirstSpellPipelineGameTests {
             if(stack.is(Items.WRITABLE_BOOK)) originals+=stack.getCount();
         }
         if(!extracted.is(Items.WRITABLE_BOOK) || !table.getItem(0).isEmpty()
-                || written!=1 || originals!=0){
+                || written!=1 || originals!=0 || table.getSpellRecipe()!=null){
             helper.fail("Shift-click lost or duplicated the written recipe: "+written+"/"+originals);return;
+        }
+        menu.removed(player);
+        helper.succeed();
+    }
+
+    @GameTest(template="empty",batch="eclipse_first_spell")
+    public static void existingWrittenRecipeCanBeEditedWithoutOverwrite(GameTestHelper helper) {
+        var level=helper.getLevel();
+        BlockPos pos=helper.absolutePos(new BlockPos(1,2,1));
+        var state=AMBlocks.INSCRIPTION_TABLE.get().defaultBlockState()
+            .setValue(InscriptionTableBlock.HALF,InscriptionTableBlock.Half.RIGHT);
+        level.setBlock(pos,state,3);
+        if(!(level.getBlockEntity(pos) instanceof InscriptionTableBlockEntity table)){
+            helper.fail("Cannot create Inscription Table BE");return;
+        }
+        var player=helper.makeMockPlayer();
+        var menu=new InscriptionTableMenu(1,player.getInventory(),table);
+        ItemStack original=InscriptionTableBlockEntity.makeRecipe(Component.literal("Saved"),firstSpell());
+        menu.getSlot(0).set(original);
+        if(table.getSpellRecipe()==null || !table.getSpellRecipe().equals(firstSpell())){
+            helper.fail("Inserting saved spell recipe did not populate editor");return;
+        }
+        ItemStack extracted=menu.quickMoveStack(player,0);
+        int found=0;
+        for(int i=0;i<player.getInventory().getContainerSize();i++)
+            if(player.getInventory().getItem(i).is(AMItems.SPELL_RECIPE.get())) found++;
+        if(!extracted.is(AMItems.SPELL_RECIPE.get()) || found!=1){
+            helper.fail("Existing written recipe duplicated or vanished");return;
         }
         menu.removed(player);
         helper.succeed();
@@ -166,4 +194,4 @@ public final class EclipseFirstSpellPipelineGameTests {
     }
 }
 """,encoding="utf-8")
-print("PASS v0.72 adds six Forge in-world game tests: Inscription Table output, altar wrapper, invalid book, persistence")
+print("PASS v0.72 adds seven Forge in-world game tests: Inscription Table output, altar wrapper, invalid book, persistence")
