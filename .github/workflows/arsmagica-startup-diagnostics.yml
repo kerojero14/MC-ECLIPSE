@@ -529,9 +529,10 @@ jobs:
 
       - name: Upload diagnostics (also when failed)
         if: always()
+        continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.67-build-logs
+          name: ars-magica-restored-v0.68-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -539,16 +540,16 @@ jobs:
             arsmagica-upstream/cp1_recipe_inventory.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 2
 
       - name: Upload playable candidate JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.67
+          name: ArsMagica_Restored_Forge_1.20.1_v0.68
           path: dist/*
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: CP6 execute actual Forge GameTests (v0.56)
         if: success()
