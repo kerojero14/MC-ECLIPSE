@@ -32,16 +32,33 @@ replace(provider,
         }
         return spent;""")
 obelisk="common/block/obelisk/ObeliskBlockEntity.java"
-replace(obelisk,
-"""    private final SimpleEtheriumProvider etheriumProvider = new SimpleEtheriumProvider(EtheriumType.NEUTRAL, Config.SERVER.MAX_ETHERIUM_STORAGE.get()).setCallback(ObeliskBlockEntity::onConsume);""",
-"""    // The generator itself owns persistence of every mana transfer.
-    private final SimpleEtheriumProvider etheriumProvider = new SimpleEtheriumProvider(
-        EtheriumType.NEUTRAL, Config.SERVER.MAX_ETHERIUM_STORAGE.get())
-        .setCallback((level, consumerPos, actualSpent) -> {
+# The old v0.36 mod overlay changes the Obelisk initializer and callback.
+# Preserve its existing constructor/fuel hooks instead of requiring the
+# untouched upstream one-line initializer byte-for-byte.
+import re
+p=base/obelisk
+s=p.read_text(encoding="utf-8")
+declaration=re.search(
+    r'(?m)^\s*private\s+final\s+SimpleEtheriumProvider\s+etheriumProvider\s*=\s*[^;]+;',
+    s)
+if declaration is None:
+    print("CP3 Obelisk source diagnostics:")
+    for line in s.splitlines():
+        if "etheriumProvider" in line or "SimpleEtheriumProvider" in line:
+            print(line[:500])
+    raise RuntimeError("Cannot locate real layered Obelisk provider initializer")
+old=declaration.group(0)
+callback='''        .setCallback((level, consumerPos, actualSpent) -> {
             if(actualSpent > 0 && level != null && !level.isClientSide()) {
                 setChanged();
             }
-        });""")
+        });'''
+base_initializer=re.sub(r'\.setCallback\([\s\S]*?\)\s*;\s*$', '',old).rstrip()
+if base_initializer.endswith(';'):
+    base_initializer=base_initializer[:-1].rstrip()
+new=base_initializer+ "\n"+callback
+if old==new:raise RuntimeError("Obelisk provider callback unexpectedly unchanged")
+p.write_text(s[:declaration.start()]+new+s[declaration.end():],encoding="utf-8")
 ingredient="common/spell/EtheriumSpellIngredient.java"
 replace(ingredient,
 """                int amount = amount();
