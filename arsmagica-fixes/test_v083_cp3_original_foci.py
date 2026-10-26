@@ -41,4 +41,8 @@ assert len(report["historicalFocusGrids"])==5 and len(report["originalSpellParts
 tests=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseCP3OriginalFocusRecipesGameTests.java").read_text()
 assert tests.count('@GameTest(template="empty"')==7
 assert "mod_version=1.5.0-restored.83" in (root/"gradle.properties").read_text()
+creative=(root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/init/EclipseOriginalCreativeVisibility.java").read_text()
+assert creative.count("event.accept(AMItems.")==7
+assert "CreativeModeTabs.INGREDIENTS" in creative and "CreativeModeTabs.FUNCTIONAL_BLOCKS" in creative
+
 print("PASS CP3 v0.83 five historical Focus grids + pixels, seven real spell-part recipe sequences + seven registered GameTests")

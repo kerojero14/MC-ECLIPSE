@@ -743,6 +743,13 @@ jobs:
           python3 arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v083_cp3_original_foci.py arsmagica-upstream
 
+      - name: CP3/4 v0.83b make real historical Foci and power blocks Creative-visible
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v083b_cp4_creative_visibility.py
+          python3 arsmagica-fixes/v083b_cp4_creative_visibility.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
