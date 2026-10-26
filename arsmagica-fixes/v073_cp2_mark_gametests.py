@@ -47,8 +47,8 @@ public final class EclipseOriginalMarkGameTests {
             new BlockHitResult(loc,Direction.UP,p,false),0,0);
         var saved=EclipseOriginalMark.getMark(caster);
         if(result!=SpellCastResult.SUCCESS || saved==null
-            || saved.getInt("arsmagicalegacy:recall_pos_x")!=p.getX()
-            || saved.getInt("arsmagicalegacy:recall_pos_y")!=p.getY()
+            || Math.abs(saved.getDouble("arsmagicalegacy:recall_pos_x")-loc.x())>0.000001d
+            || Math.abs(saved.getDouble("arsmagicalegacy:recall_pos_y")-loc.y())>0.000001d
             || !saved.getString("arsmagicalegacy:recall_dimension")
                 .equals(level.dimension().location().toString())) {
             h.fail("Original Mark did not store dimension and target coordinates");return;
