@@ -104,6 +104,7 @@ once(screen,
         if (book.getItem() instanceof ISpellItem
                 || book.is(com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMItems.SPELL_RECIPE.get())) {
             screen.menu.getSpellRecipe().ifPresent(screen::existingRecipe);
+            screen.menu.getSpellName().ifPresent(screen::existingName);
         } else {
             screen.sync();
         }
