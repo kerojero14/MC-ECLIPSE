@@ -385,12 +385,13 @@ for p,values in ((lang,{"block.arsmagicalegacy.mana_battery":"Mana Battery","blo
     p.write_text(json.dumps(old,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 data=root/"src/main/generated/data/arsmagicalegacy"
 for name,craft in {
- "mana_battery":{"type":"minecraft:crafting_shaped","pattern":["IGI","GVG","IGI"],
-                 "key":{"I":{"item":"minecraft:iron_ingot"},"G":{"item":"minecraft:gold_ingot"},
-                        "V":{"item":"arsmagicalegacy:vinteum_dust"}},
+ "mana_battery":{"type":"minecraft:crafting_shaped","pattern":["IVI","VAV","IVI"],
+                 "key":{"I":{"item":"arsmagicalegacy:chimerite"},
+                        "V":{"item":"arsmagicalegacy:vinteum_dust"},
+                        "A":{"item":"arsmagicalegacy:arcane_ash"}},
                  "result":{"item":"arsmagicalegacy:mana_battery"}},
- "essence_conduit":{"type":"minecraft:crafting_shaped","pattern":[" S ","SCS"," S "],
-                 "key":{"S":{"item":"minecraft:smooth_stone"},"C":{"item":"arsmagicalegacy:chimerite"}},
+ "essence_conduit":{"type":"minecraft:crafting_shaped","pattern":[" C"," S","SSS"],
+                 "key":{"S":{"item":"minecraft:stone"},"C":{"item":"arsmagicalegacy:chimerite"}},
                  "result":{"item":"arsmagicalegacy:essence_conduit"}}
 }.items():
     file=data/"recipes"/(name+".json")
