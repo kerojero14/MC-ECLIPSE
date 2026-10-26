@@ -29,7 +29,7 @@ once(menu,
                         || stack.is(AMItems.SPELL_RECIPE.get()))
                         ? stack.copy() : table.saveRecipe(stack).orElse(stack.copy());
                 boolean writtenNow = result.is(AMItems.SPELL_RECIPE.get())
-                        && !stack.is(AMItems.SPELL_RECIPE.get());""")
+                        && table.getSpellRecipe() != null && table.getSpellRecipe().isValid();""")
 once(menu,
 """                slot.set(ItemStack.EMPTY);
                 slot.setChanged();
@@ -42,8 +42,10 @@ once(menu,
 once(menu,
 """            return super.tryRemove(p_150642_, p_150643_, player).flatMap(stack -> stack.getItem() instanceof ISpellItem ? Optional.of(stack) : table.saveRecipe(stack));""",
 """            return super.tryRemove(p_150642_, p_150643_, player).flatMap(stack -> {
-                if (stack.is(AMItems.SPELL_RECIPE.get()) || stack.getItem() instanceof ISpellItem)
+                if (stack.is(AMItems.SPELL_RECIPE.get()) || stack.getItem() instanceof ISpellItem) {
+                    table.onSync(null,null);
                     return Optional.of(stack);
+                }
                 Optional<ItemStack> result = table.saveRecipe(stack);
                 if (result.isPresent() && result.get().is(AMItems.SPELL_RECIPE.get())) {
                     table.onSync(null,null);
