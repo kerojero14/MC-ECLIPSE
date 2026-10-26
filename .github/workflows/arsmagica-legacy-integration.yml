@@ -2,6 +2,10 @@ name: Ars Magica Restored - Forge 1.20.1
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/arsmagica-*.yml'
+      - 'arsmagica-fixes/**'
   push:
     paths:
       - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
@@ -548,6 +552,22 @@ jobs:
           python3 arsmagica-fixes/v075f_cp2_occulus_unlocks.py arsmagica-upstream
           python3 arsmagica-fixes/test_v075f_occulus_unlocks.py arsmagica-upstream
 
+      - name: CP2 v0.76 exact original 1.10.2 recipes and tri-affinity ManaLink
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v076_cp2_recipe_accuracy.py arsmagica-fixes/test_v076_cp2_recipes.py
+          python3 arsmagica-fixes/v076_cp2_recipe_accuracy.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v076_cp2_recipes.py arsmagica-upstream
+
+      - name: CP2 v0.76b verify linked-mana client, Toggle server permission and reagent safety
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v076b_cp2_cast_safety.py arsmagica-fixes/test_v076b_cast_safety.py
+          python3 arsmagica-fixes/v076b_cp2_cast_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v076b_cast_safety.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
@@ -689,7 +709,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.75-build-logs
+          name: ars-magica-restored-v0.76-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -705,7 +725,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.75_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.76_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
