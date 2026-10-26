@@ -646,6 +646,15 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v079c_altar_boundary_gametests.py
           python3 arsmagica-fixes/v079c_altar_boundary_gametests.py arsmagica-upstream
 
+      - name: CP3 v0.80 Etherium exact accounting and persistent survival GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080_cp3_etherium_transactions.py arsmagica-fixes/v080_cp3_survival_gametests.py arsmagica-fixes/test_v080_cp3_survival.py
+          python3 arsmagica-fixes/v080_cp3_etherium_transactions.py arsmagica-upstream
+          python3 arsmagica-fixes/v080_cp3_survival_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v080_cp3_survival.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
@@ -787,7 +796,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.79-build-logs
+          name: ars-magica-restored-v0.80-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -881,7 +890,7 @@ jobs:
         continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.79_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.80_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
@@ -894,14 +903,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="arsmagica-v079-candidate-${GITHUB_SHA::8}"
+          tag="arsmagica-v080-candidate-${GITHUB_SHA::8}"
           test "$(find dist -maxdepth 1 -name '*.jar' | wc -l)" -eq 1
           (cd dist && sha256sum -c SHA256SUMS.txt)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/*.jar dist/SHA256SUMS.txt --clobber
           else
             gh release create "$tag" dist/*.jar dist/SHA256SUMS.txt \
-              --title "Ars Magica Legacy v0.79 Forge 1.20.1 test candidate" \
+              --title "Ars Magica Legacy v0.80 Forge 1.20.1 test candidate" \
               --target "$GITHUB_SHA" \
               --notes "Built on Forge 47.4.10 / Java 17. Pre-release test candidate, not full 119-part parity. CI must pass gameTestServer and dedicated server readiness before this job runs." \
               --prerelease
@@ -913,7 +922,7 @@ jobs:
         continue-on-error: true # Artifact quota does not invalidate a passed GameTest or server startup
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v079-client-startup-diagnostics
+          name: arsmagica-v080-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
