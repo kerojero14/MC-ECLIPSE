@@ -46,9 +46,14 @@ public final class EclipseOriginalToggle extends AbstractShape {
         stack.getOrCreateTag().putBoolean(ACTIVE,enable);
         player.getInventory().setChanged();
         if(!enable)return SpellCastResult.SUCCESS;
-        return ArsMagicaAPI.get().getSpellHelper().invoke(
+        SpellCastResult result=ArsMagicaAPI.get().getSpellHelper().invoke(
                 spell,caster,null,level,new EntityHitResult(caster),
                 ticksUsed,index,awardXp);
+        if(!result.isSuccess()) {
+            stack.getOrCreateTag().putBoolean(ACTIVE,false);
+            player.getInventory().setChanged();
+        }
+        return result;
     }
 
     @Override public boolean needsToComeFirst(){return true;}
