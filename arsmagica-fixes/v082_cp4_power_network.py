@@ -410,7 +410,8 @@ for name,craft in {
     loot.write_text(json.dumps({"type":"minecraft:block","pools":[{"rolls":1,"entries":[entry],
                      "conditions":[{"condition":"minecraft:survives_explosion"}]}]},indent=2)+"\n")
 for name in ("mana_battery","essence_conduit"):
-    tag=data/"tags/blocks/mineable/pickaxe.json"
+    # Vanilla tool requirement tag, not arsmagicalegacy:mineable/pickaxe.
+    tag=root/"src/main/generated/data/minecraft/tags/blocks/mineable/pickaxe.json"
     tag.parent.mkdir(parents=True,exist_ok=True)
     current=json.loads(tag.read_text(encoding="utf-8")) if tag.exists() else {"replace":False,"values":[]}
     item="arsmagicalegacy:"+name
