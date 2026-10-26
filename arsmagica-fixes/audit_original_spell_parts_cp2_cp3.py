@@ -34,6 +34,12 @@ aliases={
     "velocity_added":"velocity",
     "feather_touch":"silk_touch",
     "ao_e":"aoe",
+    # Historical names whose modern implementations are explicitly renamed.
+    "chrono_anchor":"temporal_anchor",
+    "contingency_hit":"contingency_damage",
+    "drown":"drowning_damage",
+    "slow":"slowness",
+    "slowfall":"slow_falling",
 }
 result={"original_sha256":manifest["sha256"],"category_summary":{},"classes":[]}
 for group in ("components","shapes","modifiers"):
