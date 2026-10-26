@@ -91,6 +91,14 @@ after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
                 +" center="+serverlevel.getBlockState(inlayCenter)
                 +" north="+serverlevel.getBlockState(inlayCenter.north())
                 +" northWest="+serverlevel.getBlockState(inlayCenter.north().west())
+                +" northEast="+serverlevel.getBlockState(inlayCenter.north().east())
+                +" west="+serverlevel.getBlockState(inlayCenter.west())
+                +" east="+serverlevel.getBlockState(inlayCenter.east())
+                +" southWest="+serverlevel.getBlockState(inlayCenter.south().west())
+                +" south="+serverlevel.getBlockState(inlayCenter.south())
+                +" southEast="+serverlevel.getBlockState(inlayCenter.south().east())
+                +" belowMatches="+ironRing.test(serverlevel,inlayCenter.below())
+                +" aboveMatches="+ironRing.test(serverlevel,inlayCenter.above())
                 +" foundation="+serverlevel.getBlockState(inlayCenter.below()));
             return;
         }
