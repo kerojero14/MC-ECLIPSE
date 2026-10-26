@@ -882,6 +882,42 @@ jobs:
           fi
           echo 'PASS: dedicated Forge server finished loading datapacks and reached ready state'
 
+      - name: CP3 dedicated-server world-save and second-JVM restart acceptance
+        if: success()
+        timeout-minutes: 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd arsmagica-upstream
+          # The first dedicated server has already reached its ready state and
+          # shut down. A real level.dat must survive across a NEW JVM.
+          world="run/server/world"
+          test -s "$world/level.dat" || {
+            echo '::error::Dedicated Forge server did not save a Minecraft world'
+            exit 1
+          }
+          test -d "$world/region" || {
+            echo '::error::World region folder missing after first server'
+            exit 1
+          }
+          cp "$world/level.dat" ../arsmagica-before-restart-level.dat
+          echo 'Starting second dedicated Forge JVM against the SAME world ...'
+          set +e
+          timeout --signal=TERM --kill-after=15s 135s ./gradlew --no-daemon runServer > ../arsmagica-server-restart-smoke.log 2>&1
+          status=$?
+          set -e
+          printf 'runServer second JVM exit code: %s\n' "$status" > ../arsmagica-server-restart-status.txt
+          test -s "$world/level.dat" || {
+            echo '::error::World save missing after second JVM'
+            exit 1
+          }
+          if ! grep -Eq 'Done \\([0-9.,]+s\\)! For help' run/server/logs/latest.log; then
+            echo '::error::Second JVM failed to load SAME Forge world'
+            tail -n 100 ../arsmagica-server-restart-smoke.log
+            exit 1
+          fi
+          echo 'PASS: world persisted and a second, independent Forge server JVM reached READY using existing level.dat'
+
       - name: Probe game client startup with software OpenGL
         if: success()
         timeout-minutes: 10
@@ -949,6 +985,9 @@ jobs:
             arsmagica-upstream/run/gameTestServer/crash-reports/*.txt
             arsmagica-server-smoke.log
             arsmagica-server-status.txt
+            arsmagica-before-restart-level.dat
+            arsmagica-server-restart-smoke.log
+            arsmagica-server-restart-status.txt
             arsmagica-upstream/run/server/logs/latest.log
             arsmagica-upstream/run/server/crash-reports/*.txt
             arsmagica-client-status.txt
