@@ -690,6 +690,15 @@ jobs:
           python3 arsmagica-fixes/v081b_cp3_recipe_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v081b_cp3_original_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.81c restore typed 1.10.2 potions and original wildcard dyes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081c_cp3_potion_recipes.py arsmagica-fixes/v081c_cp3_potion_gametests.py arsmagica-fixes/test_v081c_cp3_potions.py
+          python3 arsmagica-fixes/v081c_cp3_potion_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081c_cp3_potion_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081c_cp3_potions.py arsmagica-upstream
+
       - name: CP3 v0.80 measured original recipe coverage, not registry count
         shell: bash
         run: |
@@ -855,6 +864,7 @@ jobs:
             arsmagica-upstream/cp3_v080_fidelity_evidence.json
             arsmagica-upstream/cp3_v081a_original_recipe_evidence.json
             arsmagica-upstream/cp3_v081b_original_recipe_evidence.json
+            arsmagica-upstream/cp3_v081c_potions_dyes_evidence.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
