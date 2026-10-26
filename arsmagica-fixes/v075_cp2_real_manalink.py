@@ -12,7 +12,15 @@ if len(sys.argv)!=2:raise SystemExit("Usage: v075_cp2_mana_link.py arsmagica-ups
 root=Path(sys.argv[1]);src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def edit(path,before,after):
     p=src/path;s=p.read_text(encoding="utf-8")
-    if s.count(before)!=1:raise RuntimeError(f"source drift {path}: {s.count(before)} {before[:100]!r}")
+    if s.count(before)!=1:
+        print("MANA_LINK_LAYERED_SOURCE_BEGIN",path,flush=True)
+        a=s.splitlines()
+        for i,line in enumerate(a):
+            if "getMana(caster)" in line or "decreaseMana(caster" in line:
+                for idx in range(max(0,i-4),min(len(a),i+6)):
+                    print(f"{idx+1:4d} {a[idx]}",flush=True)
+        print("MANA_LINK_LAYERED_SOURCE_END",path,flush=True)
+        raise RuntimeError(f"source drift {path}: {s.count(before)} {before[:100]!r}")
     p.write_text(s.replace(before,after,1),encoding="utf-8")
 link=src/"common/magic/EclipseManaLink.java"
 if link.exists():raise RuntimeError("ManaLink file already exists")
