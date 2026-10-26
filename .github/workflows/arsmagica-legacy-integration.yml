@@ -16,8 +16,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: arsmagica-restored-${{ github.ref }}
-  cancel-in-progress: false
+  group: arsmagica-restored-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-arsmagica-restored:
