@@ -391,6 +391,14 @@ jobs:
           python3 arsmagica-fixes/v067_water_guardian_regression.py arsmagica-upstream
           python3 arsmagica-fixes/test_v067_cp1_altar.py arsmagica-upstream
 
+      - name: CP0/CP1 original-JAR audit baseline and first spell crafting guide (v0.68)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/audit_original_am2_jar.py arsmagica-fixes/v068_spell_crafting_quickstart.py arsmagica-fixes/test_v068_spell_crafting_quickstart.py
+          python3 arsmagica-fixes/v068_spell_crafting_quickstart.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v068_spell_crafting_quickstart.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -521,9 +529,10 @@ jobs:
 
       - name: Upload diagnostics (also when failed)
         if: always()
+        continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.67-build-logs
+          name: ars-magica-restored-v0.68-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -531,16 +540,16 @@ jobs:
             arsmagica-upstream/cp1_recipe_inventory.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 2
 
       - name: Upload playable candidate JAR
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.67
+          name: ArsMagica_Restored_Forge_1.20.1_v0.68
           path: dist/*
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 7
 
       - name: CP6 execute actual Forge GameTests (v0.56)
         if: success()
@@ -620,7 +629,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v067-client-startup-diagnostics
+          name: arsmagica-v068-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
