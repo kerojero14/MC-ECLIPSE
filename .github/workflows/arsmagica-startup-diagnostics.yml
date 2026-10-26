@@ -411,6 +411,22 @@ jobs:
           python3 arsmagica-fixes/v069_spell_recipe_tooltips.py arsmagica-upstream
           python3 arsmagica-fixes/test_v069_spell_recipe_tooltips.py arsmagica-upstream
 
+      - name: Diagnose stacked v0.70 Inscription Table source anchors
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/block/inscriptiontable/InscriptionTableMenu.java')
+          a=p.read_text(encoding='utf-8').splitlines()
+          for i,line in enumerate(a):
+              if 'quickMoveStack' in line:
+                  print('STACKED_INSCRIPTION_BEGIN',i+1)
+                  for n in range(i,min(i+85,len(a))): print(f'{n+1:4d} {a[n]}')
+                  print('STACKED_INSCRIPTION_END')
+                  break
+          PY
+
       - name: CP1 v0.70 Inscription Table real recipe writing and safe shift-click
         shell: bash
         run: |
