@@ -13,6 +13,8 @@ assert "minecraft:ice_spikes" in tag["values"]
 assert {"id":"#forge:is_cold","required":False} in tag["values"]
 src=(root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/BossSpawnTest.java").read_text()
 for c in ("INLAY.get()","inlayCenter.offset(dx,0,dz)","fillBiomesFromNoise",
-          "testIceGuardianRequiresIronRunes","testIceGuardianSpawnRitual"):
+          "testIceGuardianRequiresIronRunes","testIceGuardianSpawnRitual",
+          "serverlevel.setBlock(inlayCenter,Blocks.AIR.defaultBlockState(),2)",
+          "setValue(com.github.minecraftschurlimods.arsmagicalegacy.common.block.InlayBlock.SHAPE,shape),18"):
     assert c in src,c
 print("PASS CP3 Ice Guardian original ring+cold tag positive and iron-free negative test preserved")
