@@ -122,12 +122,25 @@ registry=src/"common/init/AMSpellParts.java"
 once(registry,
 "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.component.ManaBlast;",
 "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.component.ManaBlast;\nimport com.github.minecraftschurlimods.arsmagicalegacy.common.spell.component.EclipseOriginalMark;")
-# A restored v0.36 source overlay already registered Mark. Replace the
-# old provider rather than adding another registry key and Java MARK field.
-# Pristine official upstream instead needs its first registered Mark.
+# Existing v0.36 restoration registers the historical Mark. Patch its provider
+# in-place so there is only one Java constant and one Forge registry id.
 import re
 reg_text=registry.read_text(encoding="utf-8")
-existing=re.findall(r'^.*RegistryObject<[^>]+>\\s+MARK\\s*=\\s*SPELL_PARTS\\.register\\("mark"[^;]*;
+existing=re.findall(
+    r'(?m)^[^\n]*RegistryObject<[^>]+>\s+MARK\s*=\s*SPELL_PARTS\.register\("mark"[^\n;]*;',
+    reg_text
+)
+fresh='    RegistryObject<EclipseOriginalMark> MARK = SPELL_PARTS.register("mark", EclipseOriginalMark::new);'
+if len(existing)==1:
+    registry.write_text(reg_text.replace(existing[0],fresh,1),encoding="utf-8")
+    print("PASS reused already-registered original Mark rather than duplicating it")
+elif len(existing)==0:
+    recall_line='    RegistryObject<Recall>             RECALL              = SPELL_PARTS.register("recall",              Recall::new);'
+    if reg_text.count(recall_line)!=1:raise RuntimeError("v0.73 recall registry anchor drift")
+    registry.write_text(reg_text.replace(recall_line,recall_line+"\n"+fresh,1),encoding="utf-8")
+else:
+    raise RuntimeError("Multiple Mark registry fields existed before v0.73")
+
 recall=src/"common/spell/component/Recall.java"
 # The original v0.43 safety patch already has the restrictive SAME DIMENSION and
 # collision checks. Never replace it with an unconditional Entity.moveTo.
