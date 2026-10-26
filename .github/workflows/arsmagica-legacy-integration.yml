@@ -493,6 +493,36 @@ jobs:
           python3 arsmagica-fixes/v074b_cp2_hourglass_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v074b_hourglass.py arsmagica-upstream
 
+      - name: CP2 v0.75 original ManaLink with server checked donor transfers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075_cp2_mana_link.py
+          python3 arsmagica-fixes/v075_cp2_mana_link.py arsmagica-upstream
+
+      - name: CP2 v0.75 real Accelerate, Freeze, ManaShield and Appropriation effects
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075b_cp2_original_components.py
+          python3 arsmagica-fixes/v075b_cp2_original_components.py arsmagica-upstream
+
+      - name: CP2 v0.75 Radius and Speed are distinct original modifiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075c_cp2_radius_speed.py arsmagica-fixes/test_v075c_modifiers.py
+          python3 arsmagica-fixes/v075c_cp2_radius_speed.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v075c_modifiers.py arsmagica-upstream
+
+      - name: CP2 v0.75 five real Forge GameTests and seven-part source regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075_cp2_gametests.py arsmagica-fixes/test_v075_original_parts.py
+          python3 arsmagica-fixes/v075_cp2_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v075_original_parts.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
@@ -634,7 +664,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.74-build-logs
+          name: ars-magica-restored-v0.75-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -650,7 +680,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.74_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.75_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
