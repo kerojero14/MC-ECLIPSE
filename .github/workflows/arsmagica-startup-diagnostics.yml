@@ -733,6 +733,16 @@ jobs:
           python3 arsmagica-fixes/v082_cp4_power_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v082_cp4_power.py arsmagica-upstream
 
+      - name: CP3 v0.83 original Foci crafting, textures and seven power-gated altar recipes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v083_cp3_original_focus_recipes.py arsmagica-fixes/v083_cp3_focus_textures.py arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-fixes/test_v083_cp3_original_foci.py
+          python3 arsmagica-fixes/v083_cp3_original_focus_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v083_cp3_focus_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v083_cp3_original_foci.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |

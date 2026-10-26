@@ -29,9 +29,10 @@ batches={
  "v081b":["appropriation","mark","recall","jump_boost","temporal_anchor","blizzard","dispel","drowning_damage","fire_rain","fury","life_drain","mana_drain","silence","storm","true_sight","chain","silk_touch","lunar","solar","target_non_solid","shrink","magic_damage"],
  "v081c":["blindness","night_vision","invisibility","damage","healing","speed","color"],
  "v081d":["aoe","wave","contingency_death","contingency_fall","contingency_fire","contingency_health","contingency_damage"],
+ "v083":["falling_star","mana_blast","mana_link","mana_shield","beam","self","toggle"],
 }
 keys=sorted(set(x for group in batches.values() for x in group))
-assert len(keys)==101
+assert len(keys)==108
 directory=root/"src/main/generated/data/arsmagicalegacy/spell_parts"
 for key in keys:
     p=directory/(key+".json")
