@@ -496,8 +496,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile arsmagica-fixes/v075_cp2_mana_link.py
-          python3 arsmagica-fixes/v075_cp2_mana_link.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v075_cp2_real_manalink.py
+          python3 arsmagica-fixes/v075_cp2_real_manalink.py arsmagica-upstream
 
       - name: CP2 v0.75 real Accelerate, Freeze, ManaShield and Appropriation effects
         shell: bash
