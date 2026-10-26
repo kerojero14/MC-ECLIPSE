@@ -737,6 +737,7 @@ jobs:
 
       - name: Upload playable candidate JAR
         if: success()
+        continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
           name: ArsMagica_Restored_Forge_1.20.1_v0.76_candidate
