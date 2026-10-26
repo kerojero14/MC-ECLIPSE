@@ -88,14 +88,18 @@ if not binding.is_file():raise RuntimeError("Original Binding shape/behavior not
 # Spell-Part id. Add the missing entry only if it does not already exist.
 registry=src/"common/init/AMSpellParts.java"
 registryText=registry.read_text(encoding="utf-8")
-if not re.search(r'SPELL_PARTS\\.register\\("binding"',registryText):
+if not re.search(r'SPELL_PARTS\.register\("binding"',registryText):
     importLine="import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Beam;"
     if "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Binding;" not in registryText:
         if registryText.count(importLine)!=1:
             raise RuntimeError("Cannot insert original Binding import safely")
         registryText=registryText.replace(importLine,
             "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Binding;\n"+importLine,1)
-    match=re.search(r'(?m)^    RegistryObject<AoE>[^\\n]*
+    match=re.search(r'(?m)^    RegistryObject<AoE>[^\n]*$',registryText)
+    if not match:raise RuntimeError("Cannot insert original Binding Spell-Part registration safely")
+    line='    RegistryObject<Binding> BINDING = SPELL_PARTS.register("binding", Binding::new);'
+    registryText=registryText[:match.end()]+"\n"+line+registryText[match.end():]
+    registry.write_text(registryText,encoding="utf-8")
 for term in ("BINDING_CATALYST_SWORD","BINDING_CATALYST_PICKAXE",
              "BINDING_CATALYST_AXE","BINDING_CATALYST_SHOVEL",
              "BINDING_CATALYST_HOE","BINDING_CATALYST_BOW"):
