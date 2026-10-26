@@ -30,6 +30,16 @@ for name in ("mana_battery","essence_conduit"):
         path=root/"src/main/generated/data/arsmagicalegacy"/parent/(name+".json")
         assert path.is_file(),path
         json.loads(path.read_text())
+# Original AMRecipes bytecode: IVI/VAV/IVI and " C"/" S"/"SSS".
+# Forge 1.20.1 requires equal 3-column shaped JSON row lengths.
+battery=json.loads((root/"src/main/generated/data/arsmagicalegacy/recipes/mana_battery.json").read_text())
+conduit=json.loads((root/"src/main/generated/data/arsmagicalegacy/recipes/essence_conduit.json").read_text())
+assert battery["pattern"]==["IVI","VAV","IVI"]
+assert battery["key"]=={"I":{"item":"arsmagicalegacy:chimerite"},
+                        "V":{"item":"arsmagicalegacy:vinteum_dust"},
+                        "A":{"item":"arsmagicalegacy:arcane_ash"}}
+assert conduit["pattern"]==[" C "," S ","SSS"]
+assert conduit["key"]=={"S":{"item":"minecraft:stone"},"C":{"item":"arsmagicalegacy:chimerite"}}
 texture=root/"src/main/resources/assets/arsmagicalegacy/textures/block"
 for name,sha in (
  ("mana_battery","b9e09681080bb392616a2d04e5a6e0728fd16bfd5277ef8a65f289e7fc1ec80b"),
