@@ -37,8 +37,13 @@ replace(item,
         if (spell.isEmpty()) return 0;
         int result = 0;
         result += spell.shapeGroups().size();
-        if (!AMUtil.reagentsToIngredients(spell.reagents(Objects.requireNonNull(ClientHelper.getLocalPlayer()))).isEmpty()) {
-            result++;
+        // The local player may not exist while a screen is loading.
+        // The dedicated server must not resolve client-only classes.
+        if (EffectiveSide.get().isClient()) {
+            Player viewer = ClientHelper.getLocalPlayer();
+            if (viewer != null && !AMUtil.reagentsToIngredients(spell.reagents(viewer)).isEmpty()) {
+                result++;
+            }
         }
         return result + 3;
     }""",
@@ -58,6 +63,9 @@ replace(item,
 
     /** Compatibility entry point for existing client-only page widgets. */
     public static int getPageCount(ItemStack stack) {
+        // Retain v0.36's effective-side guard: no client-only classes on a
+        // dedicated Forge server, even when called by future addons.
+        if (!EffectiveSide.get().isClient()) return getPageCount(stack, null);
         return getPageCount(stack, ClientHelper.getLocalPlayer());
     }""")
 replace(item,
