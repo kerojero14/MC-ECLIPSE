@@ -40,7 +40,10 @@ public final class EclipseCP3OriginalRecipesBatch5GameTests {
             if(expected==null
                 || !(data.recipe().get(i) instanceof IngredientSpellIngredient stage)
                 || stage.getCount()!=1 || !stage.ingredient().test(new ItemStack(expected))
-                || stage.ingredient().test(new ItemStack(Items.BEDROCK))) {
+                || stage.ingredient().test(new ItemStack(Items.BEDROCK))
+                || (ids.length>1 && !ids[i].equals(ids[(i+1)%ids.length])
+                    && stage.ingredient().test(new ItemStack(ForgeRegistries.ITEMS.getValue(
+                        new ResourceLocation(ids[(i+1)%ids.length])))))) {
                 helper.fail("Incorrect original recipe item for "+id+" stage "+i+": "+ids[i]);
                 return;
             }
