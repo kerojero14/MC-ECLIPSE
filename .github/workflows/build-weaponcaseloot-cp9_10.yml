@@ -1,0 +1,108 @@
+name: Weapon Case Loot CP9.10 Cross-Mod Chest Loot
+on:
+  push:
+    paths:
+      - '.github/workflows/build-weaponcaseloot-cp9_10.yml'
+      - 'hotfixes/weaponcaseloot-cp9_10/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  forge-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Reconstruct trusted Tier III source and CP9.9 loss fix
+        run: |
+          set -euo pipefail
+          echo 'f593b1d41744669d3d5809b002c0bbf0ef83273328f1f1c6c4d6d84aafa7575b  weaponcaseloot_cp9_8_tier3_patch.zip' | sha256sum -c -
+          mkdir -p wcl-compile
+          unzip -q weapon_case_loot_restoration_cp8_1_source.zip -d wcl-compile
+          unzip -qo weaponcaseloot_cp9_8_tier3_patch.zip -d wcl-compile/weapon_case_loot_restoration_cp8_1
+          python3 hotfixes/weaponcaseloot-cp9_9/apply_hotfix.py wcl-compile/weapon_case_loot_restoration_cp8_1
+
+      - name: Apply enhanced Vanilla and modded chest drops
+        run: |
+          set -euo pipefail
+          python3 hotfixes/weaponcaseloot-cp9_10/apply_loot.py wcl-compile/weapon_case_loot_restoration_cp8_1
+          grep -q 'mod_version=0.9.2-cp9_10' wcl-compile/weapon_case_loot_restoration_cp8_1/gradle.properties
+          grep -q 'cross_mod_chest' wcl-compile/weapon_case_loot_restoration_cp8_1/src/main/resources/data/forge/loot_modifiers/global_loot_modifiers.json
+
+      - name: Regression and resource checks
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          python3 scripts/verify_cp9_7.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root=Path('src/main/resources/data')
+          g=json.loads((root/'forge/loot_modifiers/global_loot_modifiers.json').read_text())
+          assert g['replace'] is False
+          assert len(g['entries'])==31 and len(set(g['entries']))==31
+          assert g['entries'][-1]=='weaponcaseloot:cross_mod_chest'
+          t=json.loads((root/'weaponcaseloot/loot_modifiers/cross_mod_chest.json').read_text())
+          assert t=={'type':'weaponcaseloot:cross_mod_chest','conditions':[]}
+          for name in ['WeaponCaseItem','TierThreeCaseItem']:
+            source=Path('src/main/java/dev/mceclipse/weaponcaseloot')/(name+'.java')
+            assert 'player.setItemInHand(hand, reward)' in source.read_text()
+          print('CP9.10 resource and CP9.9 case-loss regression: PASS')
+          PY
+
+      - name: Forge 47.4.10 full Java 17 build
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --stacktrace --console=plain build 2>&1 | tee ../../cp9_10-forge-build.log
+
+      - name: Validate built Forge JAR
+        working-directory: wcl-compile/weapon_case_loot_restoration_cp8_1
+        run: |
+          python3 scripts/verify_built_jar.py
+          jar tf build/libs/weaponcaseloot-0.9.2-cp9_10.jar | grep 'CrossModChestModifier.class'
+
+      - name: Upload Forge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weaponcaseloot-0.9.2-cross-mod-loot
+          path: wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.2-cp9_10.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish compiled JAR
+        run: |
+          set -euo pipefail
+          mkdir -p releases build_reports
+          cp wcl-compile/weapon_case_loot_restoration_cp8_1/build/libs/weaponcaseloot-0.9.2-cp9_10.jar releases/weaponcaseloot-tier3-0.9.2-crossmod-loot.jar
+          printf '%s\n' '# CP9.10 Forge build: SUCCESS' 'Minecraft 1.20.1 Forge 47.4.10 Java 17' 'Increased Vanilla rates, cross-mod chest loot, CP9.9 case-loss fix.' 'Actual Minecraft multiplayer runtime not yet tested.' > build_reports/weaponcaseloot-cp9_10-status.md
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add releases/weaponcaseloot-tier3-0.9.2-crossmod-loot.jar build_reports/weaponcaseloot-cp9_10-status.md
+          git commit -m 'Build CP9.10 cross-mod dungeon chest loot [skip ci]'
+          git push
+
+      - name: Save error report
+        if: failure()
+        run: |
+          mkdir -p build_reports
+          printf '%s\n' '# CP9.10 Forge build: FAILED' > build_reports/weaponcaseloot-cp9_10-status.md
+          if [ -f cp9_10-forge-build.log ]; then
+            tail -n 350 cp9_10-forge-build.log > build_reports/weaponcaseloot-cp9_10-error.log
+          else
+            echo 'Pre-build error: inspect GitHub Actions logs' > build_reports/weaponcaseloot-cp9_10-error.log
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add build_reports/weaponcaseloot-cp9_10-status.md build_reports/weaponcaseloot-cp9_10-error.log
+          (git commit -m 'Record CP9.10 build issue [skip ci]' && git push) || true
