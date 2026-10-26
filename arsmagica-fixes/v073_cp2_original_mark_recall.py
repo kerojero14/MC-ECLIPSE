@@ -225,6 +225,14 @@ if german.exists():
               "arsmagicalegacy.mark_set":"Markierung gesetzt",
               "arsmagicalegacy.mark_cleared":"Markierung entfernt"})
     german.write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+else:
+    german.parent.mkdir(parents=True,exist_ok=True)
+    german.write_text(json.dumps({
+        "skill.arsmagicalegacy.mark.name":"Markierung",
+        "skill.arsmagicalegacy.mark.description":"Setze eine Markierung und kehre mit Recall zu ihr zurück.",
+        "arsmagicalegacy.mark_set":"Markierung gesetzt",
+        "arsmagicalegacy.mark_cleared":"Markierung entfernt"
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 book=asset/"assets/arsmagicalegacy/patchouli_books/arcane_compendium/en_us/entries/components/mark.json"
 if book.exists():raise RuntimeError("Existing mark compendium page")
 book.write_text(json.dumps({"category":"arsmagicalegacy:components",
