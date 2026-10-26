@@ -174,7 +174,7 @@ once(recall,
         if (entity instanceof ServerPlayer player)""")
 
 part=asset/"data/arsmagicalegacy/spell_parts/mark.json"
-if part.exists():raise RuntimeError("Mark JSON already exists")
+if part.exists(): print("CP2 source layer already has mark.json; restoring exact original Mana/recipe")
 part.write_text(json.dumps({"affinities":{},"manaCost":5.0,"reagents":[],
     "recipe":[
         {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":{"item":"arsmagicalegacy:red_rune"}},
@@ -182,7 +182,7 @@ part.write_text(json.dumps({"affinities":{},"manaCost":5.0,"reagents":[],
     ]},indent=2)+"\n",encoding="utf-8")
 skill=asset/"data/arsmagicalegacy/arsmagicalegacy/skill/mark.json"
 skill.parent.mkdir(parents=True,exist_ok=True)
-if skill.exists():raise RuntimeError("Mark skill already exists")
+if skill.exists(): print("CP2 source layer already has mark Oculus skill; aligning coordinates")
 skill.write_text(json.dumps({"cost":{"arsmagicalegacy:green":1},"hidden":False,
     "occulus_tab":"arsmagicalegacy:utility",
     "parents":["arsmagicalegacy:transplace"],"x":105,"y":345},indent=2)+"\n",encoding="utf-8")
@@ -190,7 +190,7 @@ skill.write_text(json.dumps({"cost":{"arsmagicalegacy:green":1},"hidden":False,
 # copied from an external mod pack. Grayscale border fits existing Oculus UI.
 png=asset/"assets/arsmagicalegacy/textures/skill/mark.png"
 png.parent.mkdir(parents=True,exist_ok=True)
-if png.exists():raise RuntimeError("Mark skill texture already exists")
+if png.exists(): print("CP2 source layer already contains Mark artwork; preserving existing icon")
 width=16;height=16
 rows=[]
 for y in range(height):
@@ -204,7 +204,7 @@ for y in range(height):
     rows.append(bytes(row))
 def chunk(kind,data):
     return struct.pack(">I",len(data))+kind+data+struct.pack(">I",zlib.crc32(kind+data)&0xffffffff)
-png.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))
+if not png.exists(): png.write_bytes(b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">IIBBBBB",width,height,8,6,0,0,0))
     +chunk(b"IDAT",zlib.compress(b"".join(rows)))+chunk(b"IEND",b""))
 lang=asset/"assets/arsmagicalegacy/lang/en_us.json"
 data=json.loads(lang.read_text(encoding="utf-8"))
@@ -214,7 +214,7 @@ for key,value in {
     "arsmagicalegacy.mark_set":"Mark set",
     "arsmagicalegacy.mark_cleared":"Mark cleared"
 }.items():
-    if key in data:raise RuntimeError("Existing translation "+key)
+    if key in data: continue # retain already-restored original label
     data[key]=value
 lang.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 german=asset/"assets/arsmagicalegacy/lang/de_de.json"
@@ -234,8 +234,8 @@ else:
         "arsmagicalegacy.mark_cleared":"Markierung entfernt"
     },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 book=asset/"assets/arsmagicalegacy/patchouli_books/arcane_compendium/en_us/entries/components/mark.json"
-if book.exists():raise RuntimeError("Existing mark compendium page")
-book.write_text(json.dumps({"category":"arsmagicalegacy:components",
+if book.exists(): print("Preserving existing Mark Arcane Compendium entry")
+if not book.exists(): book.write_text(json.dumps({"category":"arsmagicalegacy:components",
     "icon":"arsmagicalegacy:textures/skill/mark.png",
     "name":"skill.arsmagicalegacy.mark.name",
     "pages":[{"type":"patchouli:text","text":"$(bold)Original Mark$(): Place a mark on a block, then use Recall on a living creature to send it to your saved position. Target a living creature with Mark again to toggle the existing mark. Mark is stored on the caster, not on one spell item."}]},indent=2)+"\n",encoding="utf-8")
