@@ -682,6 +682,15 @@ jobs:
           python3 arsmagica-fixes/v081_cp3_recipe_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v081_cp3_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.81b sixteen remaining original reagent and Etherium recipe contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081b_cp3_sixteen_remaining_recipes.py arsmagica-fixes/v081b_cp3_game_tests.py arsmagica-fixes/test_v081b_cp3_recipes.py
+          python3 arsmagica-fixes/v081b_cp3_sixteen_remaining_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081b_cp3_game_tests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081b_cp3_recipes.py arsmagica-upstream
+
       - name: CP3 v0.80 measured original recipe coverage, not registry count
         shell: bash
         run: |
@@ -855,6 +864,7 @@ jobs:
             arsmagica-upstream/cp3_v081_fidelity_evidence.json
             arsmagica-upstream/cp3_v081_original_119_stage_matrix.json
             arsmagica-upstream/cp3_v081_additional_original_recipes.json
+            arsmagica-upstream/cp3_v081b_original_sixteen_recipes.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
