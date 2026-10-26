@@ -30,9 +30,10 @@ batches={
  "v081c":["blindness","night_vision","invisibility","damage","healing","speed","color"],
  "v081d":["aoe","wave","contingency_death","contingency_fall","contingency_fire","contingency_health","contingency_damage"],
  "v083":["falling_star","mana_blast","mana_link","mana_shield","beam","self","toggle"],
+ "v084":["charm","daylight","moonrise","nausea","summon","dismembering","prosperity","binding"],
 }
 keys=sorted(set(x for group in batches.values() for x in group))
-assert len(keys)==108
+assert len(keys)==116
 directory=root/"src/main/generated/data/arsmagicalegacy/spell_parts"
 for key in keys:
     p=directory/(key+".json")
@@ -49,7 +50,12 @@ report={
  "historicalEmptyRecipeExceptions":["am2.spell.component.ScrambleSynapses"],
  "historicalNoRecipeSentinels":["am2.spell.shape.MissingShape","am2.spell.modifier.MissingModifier"],
  "uniqueOriginalSequencesExplicitlyOverlayAudited":len(keys),
- "verifiedOriginalRecipeCoveragePercent":round(100*len(keys)/116,2),
+ "verifiedOriginalRecipeCoveragePercent":round(100*(len(keys)-1)/116,2),
+ "historicalRecipeArraysMapped":len(keys),
+ "historicalRecipeArraysMappedPercent":round(100*len(keys)/116,2),
+ "historicallyExactPhysicalIngredientMappings":len(keys)-1,
+ "unobtainableHistoricalBlockExceptions":["am2.spell.component.Nauseate requires non-item Blocks.END_PORTAL"],
+ "gameplayAndSurvivalAcceptanceStillRequired":True,
  "sourceSpellPartJsonCount":len(data_files),
  "sourceNonemptyRecipeJsonCount":nonempty,
  "registeredOrJsonCountIsNotBehaviorParity":True,
