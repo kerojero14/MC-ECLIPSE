@@ -483,6 +483,15 @@ jobs:
           python3 arsmagica-fixes/v074_cp2_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v074_cp2_leap_temporal.py arsmagica-upstream
 
+      - name: CP2 v0.74b exact original Leap hourglass and ChronoAnchor altar recipe
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v074b_cp2_hourglass_original.py arsmagica-fixes/test_v074b_hourglass.py arsmagica-fixes/v074b_cp2_hourglass_gametests.py
+          python3 arsmagica-fixes/v074b_cp2_hourglass_original.py arsmagica-upstream
+          python3 arsmagica-fixes/v074b_cp2_hourglass_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v074b_hourglass.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
