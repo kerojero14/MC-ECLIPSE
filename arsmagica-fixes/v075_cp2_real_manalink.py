@@ -15,10 +15,12 @@ def edit(path,before,after):
     if s.count(before)!=1:
         print("MANA_LINK_LAYERED_SOURCE_BEGIN",path,flush=True)
         a=s.splitlines()
-        for i,line in enumerate(a):
-            if "float mana = mana(caster)" in line or "getMana(caster)" in line or "decreaseMana(caster" in line:
-                for idx in range(max(0,i-4),min(len(a),i+6)):
-                    print(f"{idx+1:4d} {a[idx]}",flush=True)
+        if path.endswith("Spell.java"):
+            for i,line in enumerate(a):
+                if "float mana = mana(caster)" in line:
+                    for idx in range(max(0,i-3),min(len(a),i+35)):
+                        print(f"{idx+1:4d} {a[idx]}",flush=True)
+                    break
         print("MANA_LINK_LAYERED_SOURCE_END",path,flush=True)
         raise RuntimeError(f"source drift {path}: {s.count(before)} {before[:100]!r}")
     p.write_text(s.replace(before,after,1),encoding="utf-8")
