@@ -15,8 +15,8 @@ permissions:
   contents: write # Allow prerelease publishing independent of Actions artifact storage
 
 concurrency:
-  group: arsmagica-startup-diagnostics-${{ github.ref }}
-  cancel-in-progress: false
+  group: arsmagica-startup-diagnostics-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-arsmagica-restored:
