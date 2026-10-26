@@ -84,6 +84,94 @@ historical={
 }
 binding=src/"common/spell/shape/Binding.java"
 if not binding.is_file():raise RuntimeError("Original Binding shape/behavior not installed")
+# Older v0.36 overlays sometimes ported the shape without registering its
+# Spell-Part id. Add the missing entry only if it does not already exist.
+registry=src/"common/init/AMSpellParts.java"
+registryText=registry.read_text(encoding="utf-8")
+if not re.search(r'SPELL_PARTS\\.register\\("binding"',registryText):
+    importLine="import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Beam;"
+    if "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Binding;" not in registryText:
+        if registryText.count(importLine)!=1:
+            raise RuntimeError("Cannot insert original Binding import safely")
+        registryText=registryText.replace(importLine,
+            "import com.github.minecraftschurlimods.arsmagicalegacy.common.spell.shape.Binding;\n"+importLine,1)
+    match=re.search(r'(?m)^    RegistryObject<AoE>[^\\n]*
+for term in ("BINDING_CATALYST_SWORD","BINDING_CATALYST_PICKAXE",
+             "BINDING_CATALYST_AXE","BINDING_CATALYST_SHOVEL",
+             "BINDING_CATALYST_HOE","BINDING_CATALYST_BOW"):
+    if term not in s:raise RuntimeError("Missing registered original catalyst "+term)
+tagfile=resources/"tags/items/original_binding_catalysts.json"
+if tagfile.exists():raise RuntimeError("Original catalyst tag collision")
+tagfile.parent.mkdir(parents=True,exist_ok=True)
+tagfile.write_text(json.dumps({"replace":False,"values":[
+    a+"binding_catalyst_"+type for type in (
+    "sword","pickaxe","axe","shovel","hoe","bow","shield")]},indent=2)+"\n",encoding="utf-8")
+folder=resources/"spell_parts"
+preflight={}
+for name,recipe in historical.items():
+    f=folder/(name+".json")
+    if not f.exists():
+        # Binding's v0.36 overlay may only create its Java registry. Its
+        # data gets added solely after checking that registered Binding
+        # appears in AMSpellParts, never an orphan JSON.
+        if name!="binding":raise RuntimeError("Missing historical spell resource "+name)
+        parts=(src/"common/init/AMSpellParts.java").read_text(encoding="utf-8")
+        if not re.search(r'SPELL_PARTS\.register\("binding"',parts):
+            raise RuntimeError("Binding shape not registered, do not create orphan recipe")
+        raw={"affinities":{},"manaCost":0.0,"reagents":[],"recipe":[]}
+    else:
+        raw=json.loads(f.read_text(encoding="utf-8"))
+    if not isinstance(raw.get("recipe"),list) or "reagents" not in raw:
+        raise RuntimeError("Malformed existing original recipe "+name)
+    preflight[name]=(f,raw)
+audit=[]
+for name,recipe in historical.items():
+    f,data=preflight[name];prev=data["recipe"]
+    data["recipe"]=recipe
+    f.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    audit.append({"part":name,"stages":len(recipe),"changed":prev!=recipe,
+                  "exactOriginalItemIdentity":name!="nausea"})
+# Essence Cores have no fabricated vanilla recipes; follow later machine
+# progression. The portal reagent intentionally stays unobtainable.
+for itemname,display in (
+ ("base_essence_core","Base Essence Core"),
+ ("pure_essence_core","Pure Essence Core"),
+ ("original_end_portal_block_reagent","Unobtainable End Portal Block (Historical)")):
+    model=assets/"models/item"/(itemname+".json")
+    if model.exists():raise RuntimeError("Original core item model collision "+itemname)
+    model.parent.mkdir(parents=True,exist_ok=True)
+    texture=("minecraft:item/ender_eye" if itemname=="original_end_portal_block_reagent"
+             else a+"item/"+itemname)
+    model.write_text(json.dumps({"parent":"minecraft:item/generated",
+              "textures":{"layer0":texture}},indent=2)+"\n")
+    for lang,label in (("en_us",display),("de_de",display)):
+        f=assets/"lang"/(lang+".json")
+        obj=json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+        k="item.arsmagicalegacy."+itemname
+        if k in obj:raise RuntimeError("Original core translation collision "+k)
+        obj[k]=label
+        f.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+(root/"cp3_v084_historical_final_evidence.json").write_text(json.dumps({
+ "jarSha256":"0f2ee1fd09b7b22f44ea4250120d24534e726986a0b63af5fe689fb03475b006",
+ "historicalClassesCovered":8,
+ "actualItemParity":7,
+ "survivalUnobtainableOriginal":"am2.spell.component.Nauseate: Blocks.END_PORTAL",
+ "portalPreservedAsNoncraftableRegistrySentinel":True,
+ "essenceCoreMachineCraftingStillMissing":True,
+ "gameplayReleaseAcceptance":False,
+ "entries":audit
+},indent=2)+"\n",encoding="utf-8")
+props=root/"gradle.properties"
+s=props.read_text(encoding="utf-8")
+if s.count("mod_version=1.5.0-restored.83")!=1:
+    raise RuntimeError("CP3 v0.84 requires focus/CP4 1.5.0-restored.83")
+props.write_text(s.replace("mod_version=1.5.0-restored.83","mod_version=1.5.0-restored.84"),encoding="utf-8")
+print("PASS v0.84: last 8 getRecipe arrays mapped; 7 physical ingredient parallels, Nauseate original impossible END_PORTAL surrogate explicitly documented")
+,registryText)
+    if not match:raise RuntimeError("Cannot insert original Binding Spell-Part registration safely")
+    line='    RegistryObject<Binding> BINDING = SPELL_PARTS.register("binding", Binding::new);'
+    registryText=registryText[:match.end()]+"\n"+line+registryText[match.end():]
+    registry.write_text(registryText,encoding="utf-8")
 for term in ("BINDING_CATALYST_SWORD","BINDING_CATALYST_PICKAXE",
              "BINDING_CATALYST_AXE","BINDING_CATALYST_SHOVEL",
              "BINDING_CATALYST_HOE","BINDING_CATALYST_BOW"):
