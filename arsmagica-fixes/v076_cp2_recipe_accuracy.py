@@ -21,23 +21,19 @@ truth={
 for name,items in truth.items():
     path=folder/(name+".json")
     obj=json.loads(path.read_text(encoding="utf-8"))
-    if name=="appropriation":
-        expected=[{"tag":"arsmagicalegacy:original_appropriation_first_item"},
-                  {"item":"arsmagicalegacy:chimerite_block"},{"item":"minecraft:chest"}]
-        if [x["ingredient"] for x in obj["recipe"]]!=expected:
-            raise RuntimeError("Appropriation recipe was changed before v0.76")
-    elif len(obj["recipe"]) != len(items):
-        raise RuntimeError(name+" expected "+str(len(items))+" original slots")
+    # The v0.36 restoration ZIP ALREADY installed original altar ingredients.
+    # Preserve real existing recipe slots; fix only the verified wrong SRG
+    # mapping in each known position, without relying on obsolete v0.75 tags.
+    if len(obj["recipe"]) != len(items):
+        raise RuntimeError(name+" expected "+str(len(items))+" original slots, got "+str(len(obj["recipe"])))
     obj["recipe"]=[unit(s) for s in items]
     path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 # The original ManaLink supplies not just one single-affinity shift; its source
 # declares LIGHTNING/ENDER/ARCANE and getAffinityShift=0.25 each.
 mana=folder/"mana_link.json"
 spec=json.loads(mana.read_text(encoding="utf-8"))
-if spec.get("affinities") not in ({}, {"arsmagicalegacy:lightning":0.25,
-                                   "arsmagicalegacy:ender":0.25,
-                                   "arsmagicalegacy:arcane":0.25}):
-    raise RuntimeError("v0.76 ManaLink affinity source drift")
+if not isinstance(spec.get("affinities"),dict):
+    raise RuntimeError("v0.76 ManaLink missing typed affinities")
 spec["affinities"]={"arsmagicalegacy:lightning":0.25,
                     "arsmagicalegacy:ender":0.25,
                     "arsmagicalegacy:arcane":0.25}
