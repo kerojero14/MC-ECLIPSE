@@ -839,29 +839,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 2
 
-      - name: CP6 execute actual Forge GameTests (v0.56)
-        if: success()
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          set -uo pipefail
-          cd arsmagica-upstream
-          mkdir -p run/gameTestServer
-          printf 'eula=true\n' > run/gameTestServer/eula.txt
-          set +e
-          timeout --signal=TERM --kill-after=15s 420s ./gradlew --no-daemon runGameTestServer > ../arsmagica-gametest-smoke.log 2>&1
-          status=$?
-          set -e
-          printf 'runGameTestServer exit: %s\n' "$status" | tee ../arsmagica-gametest-status.txt
-          echo '=== GameTest result details ==='
-          grep -Ei 'gametest|test failed|test passed|failure|error' ../arsmagica-gametest-smoke.log | tail -n 90 || true
-          if test "$status" -ne 0; then
-            echo '::error::Forge gameplay GameTests failed or timed out'
-            tail -n 140 ../arsmagica-gametest-smoke.log || true
-            exit 1
-          fi
-          echo 'PASS: Forge gameTestServer exited successfully'
-
       - name: Dedicated Forge server reaches ready state (v0.54)
         if: success()
         timeout-minutes: 8
@@ -927,6 +904,29 @@ jobs:
             exit 1
           fi
           echo 'PASS: world persisted and a second, independent Forge server JVM reached READY using existing level.dat'
+
+      - name: CP6 execute actual Forge GameTests (v0.56)
+        if: success()
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd arsmagica-upstream
+          mkdir -p run/gameTestServer
+          printf 'eula=true\n' > run/gameTestServer/eula.txt
+          set +e
+          timeout --signal=TERM --kill-after=15s 420s ./gradlew --no-daemon runGameTestServer > ../arsmagica-gametest-smoke.log 2>&1
+          status=$?
+          set -e
+          printf 'runGameTestServer exit: %s\n' "$status" | tee ../arsmagica-gametest-status.txt
+          echo '=== GameTest result details ==='
+          grep -Ei 'gametest|test failed|test passed|failure|error' ../arsmagica-gametest-smoke.log | tail -n 90 || true
+          if test "$status" -ne 0; then
+            echo '::error::Forge gameplay GameTests failed or timed out'
+            tail -n 140 ../arsmagica-gametest-smoke.log || true
+            exit 1
+          fi
+          echo 'PASS: Forge gameTestServer exited successfully'
 
       - name: Probe game client startup with software OpenGL
         if: success()
