@@ -23,6 +23,28 @@ def edit(relative, before, after):
         if text.count(after) == 1:
             print(f"PASS v0.70 already applied in earlier source layer: {relative}")
             return
+        if (relative == "network/InscriptionTableSyncPacket.java"
+                and "V36_SERVER_DRAFT_GATE" in text
+                and "menu.getTablePos().equals(blockPos)" in text
+                and "skillHelper.knows(sender" in text
+                and "table.onSync(" in text):
+            # v0.36 already implemented a stricter same-menu/learned-skill
+            # draft validator. Do NOT replace it with weaker v0.70 code.
+            print("PASS v0.70 preserving stronger v0.36 Inscription Sync guard")
+            return
+        if (relative == "network/InscriptionTableCreateSpellPacket.java"
+                and "!sender.isCreative()" in text
+                and "menu.getTablePos().equals(pos)" in text):
+            old_call = "            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table) {\\n                table.createSpell(sender);\\n            }"
+            # Decode escaped newlines to exact Java source text.
+            old_call = old_call.replace("\\\\n", "\\n")
+            new_call = "            if (sender.level().getBlockEntity(pos) instanceof InscriptionTableBlockEntity table\\n                    && table.getSpellRecipe() != null && table.getSpellRecipe().isValid()) {\\n                table.createSpell(sender);\\n            }"
+            new_call = new_call.replace("\\\\n", "\\n")
+            if text.count(old_call) != 1:
+                raise RuntimeError("v0.70 layered creative packet guard changed")
+            path.write_text(text.replace(old_call, new_call, 1), encoding="utf-8")
+            print("PASS v0.70 preserved v0.36 creative menu security and added valid-recipe gate")
+            return
         raise RuntimeError(f"v0.70 source drift ({relative}): expected one before or after anchor, got before={text.count(before)}, after={text.count(after)}: {before[:100]}")
     path.write_text(text.replace(before, after, 1), encoding="utf-8")
 
