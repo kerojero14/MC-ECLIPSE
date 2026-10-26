@@ -17,6 +17,7 @@ assert "CAPACITY=250000,CHARGE_RATE=1000,REQUEST_INTERVAL=20" in java
 assert "tag.putLongArray(LINKS," in java and "BlockPos.of(packed)" in java
 assert "getEtheriumProviderCapability()" in java and "getEtheriumConsumerCapability()" in java
 assert "level.hasNeighborSignal(pos)" in java and "world!=getLevel()" in java
+assert "getTotalStored()>0 && getStored(type)==0" in java
 path=(pkg/"EclipsePowerNodePathfinder.java").read_text()
 assert "RADIUS=10" in path and "MAX_HOPS=8" in path
 assert "level.hasChunkAt(candidate)" in path and "level.hasNeighborSignal(position)" in path

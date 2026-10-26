@@ -218,6 +218,9 @@ public final class EclipseManaBatteryBlockEntity extends BlockEntity implements 
     /** Returns exactly the units added, never negative and never above 250k. */
     public int deposit(EtheriumType type,int incoming){
         if(type==null||incoming<=0 || level==null || level.isClientSide())return 0;
+        // AM2 TileEntityManaBattery.getValidPowerTypes() restricts an
+        // already charged battery to its current output type.
+        if(getTotalStored()>0 && getStored(type)==0)return 0;
         int actual=Math.min(incoming,CAPACITY-getTotalStored());
         if(actual<=0)return 0;
         balances.put(type,getStored(type)+actual);
@@ -311,6 +314,8 @@ public final class EclipsePowerNodeRegistry {
             if(battery.getTotalStored()>=EclipseManaBatteryBlockEntity.CAPACITY)break;
             EtheriumType type=source.getType();
             if(type==null)continue;
+            // Do not withdraw energy the original single-type battery rejects.
+            if(battery.getTotalStored()>0 && battery.getStored(type)==0)continue;
             int available=EclipseManaBatteryBlockEntity.CHARGE_RATE-quota.getOrDefault(type,0);
             available=Math.min(available,
                     EclipseManaBatteryBlockEntity.CAPACITY-battery.getTotalStored());

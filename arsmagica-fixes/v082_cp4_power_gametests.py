@@ -57,15 +57,18 @@ public final class EclipseCP4PowerNetworkGameTests {
     public static void testBatterySaveLoadRestoresBothTypesAndLinks(GameTestHelper h){
         var battery=battery(h);
         battery.deposit(EtheriumType.NEUTRAL,27000);
-        battery.deposit(EtheriumType.DARK,73000);
+        if(battery.deposit(EtheriumType.DARK,73000)!=0) {
+            h.fail("Original Battery must reject a second Etherium type");return;
+        }
+        battery.deposit(EtheriumType.NEUTRAL,73000);
         h.setBlock(SOURCE,AMBlocks.OBELISK.get());
         battery.bindProvider(h.absolutePos(SOURCE));
         var tag=battery.saveWithFullMetadata();
         var restored=new EclipseManaBatteryBlockEntity(h.absolutePos(BATTERY),
                  h.getLevel().getBlockState(h.absolutePos(BATTERY)));
         restored.load(tag);
-        if(restored.getStored(EtheriumType.NEUTRAL)!=27000 ||
-           restored.getStored(EtheriumType.DARK)!=73000 ||
+        if(restored.getStored(EtheriumType.NEUTRAL)!=100000 ||
+           restored.getStored(EtheriumType.DARK)!=0 ||
            restored.getStored(EtheriumType.LIGHT)!=0 ||
            restored.getTotalStored()!=100000 ||
            !restored.getLinkPositions().contains(h.absolutePos(SOURCE))){
