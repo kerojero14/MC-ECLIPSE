@@ -715,14 +715,6 @@ jobs:
           python3 arsmagica-fixes/v081d_cp3_power_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v081d_cp3_power.py arsmagica-upstream
 
-      - name: CP3 v0.80 measured original recipe coverage, not registry count
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 -m py_compile arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-fixes/test_v080_cp3_coverage.py
-          python3 arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v080_cp3_coverage.py arsmagica-upstream
-
       - name: CP4 v0.82 register real Mana Battery / Essence Conduit and Etherium network
         shell: bash
         run: |
@@ -749,6 +741,24 @@ jobs:
           python3 arsmagica-fixes/v083_cp3_focus_textures.py arsmagica-upstream
           python3 arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v083_cp3_original_foci.py arsmagica-upstream
+
+      - name: CP3 v0.84 finish mapping original spell recipe arrays and core textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v084_cp3_final_original_arrays.py arsmagica-fixes/v084_cp3_core_original_textures.py arsmagica-fixes/v084_cp3_final_gametests.py arsmagica-fixes/test_v084_cp3_original_arrays.py
+          python3 arsmagica-fixes/v084_cp3_final_original_arrays.py arsmagica-upstream
+          python3 arsmagica-fixes/v084_cp3_core_original_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v084_cp3_final_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v084_cp3_original_arrays.py arsmagica-upstream
+
+      - name: CP3 v0.80 measured original recipe coverage, not registry count
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-fixes/test_v080_cp3_coverage.py
+          python3 arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v080_cp3_coverage.py arsmagica-upstream
 
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
