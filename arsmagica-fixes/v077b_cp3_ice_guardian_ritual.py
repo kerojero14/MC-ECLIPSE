@@ -38,6 +38,12 @@ after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
         // The pre-1.20.1 fixture failed to contain a complete original
         // eight-piece iron-inlay ring at the snow golem SUPPORT level.
         BlockPos inlayCenter=helper.absolutePos(new BlockPos(1,1,1));
+        // Forge 1.20.1 InlayBlock is BaseRailBlock: without a sturdy floor,
+        // placing the snow golem updates neighbours and breaks the ring.
+        // An eight-piece inlay ritual needs a full stable 3x3 foundation.
+        for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++)
+            serverlevel.setBlock(inlayCenter.offset(dx,-1,dz),
+                    Blocks.STONE.defaultBlockState(),2);
         for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
             if(dx==0 && dz==0)continue;
             net.minecraft.world.level.block.state.properties.RailShape shape;
@@ -60,6 +66,16 @@ after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
         serverlevel.getChunkAt(inlayCenter).fillBiomesFromNoise(
             (x,y,z,sampler)->frozen,
             serverlevel.getChunkSource().randomState().sampler());
+        var ironRing=com.github.minecraftschurlimods.arsmagicalegacy.compat.patchouli.PatchouliCompat
+            .getMultiblockMatcher(com.github.minecraftschurlimods.arsmagicalegacy.compat.patchouli.PatchouliCompat.ICE_GUARDIAN_SPAWN_RITUAL);
+        if(!ironRing.test(serverlevel,inlayCenter)){
+            helper.fail("Ice Guardian test fixture has no matched supported iron ring before snow golem"
+                +" center="+serverlevel.getBlockState(inlayCenter)
+                +" north="+serverlevel.getBlockState(inlayCenter.north())
+                +" northWest="+serverlevel.getBlockState(inlayCenter.north().west())
+                +" foundation="+serverlevel.getBlockState(inlayCenter.below()));
+            return;
+        }
 """
 if portion.count(before)!=1:raise RuntimeError("Ice Guardian test position drift")
 s=s[:start]+portion.replace(before,after,1)+s[end:]
