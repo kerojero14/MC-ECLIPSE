@@ -58,6 +58,24 @@ after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
                 .defaultBlockState().setValue(
                     com.github.minecraftschurlimods.arsmagicalegacy.common.block.InlayBlock.SHAPE,shape),2);
         }
+        // The stored GameTest fixture puts SANDSTONE at the centre, while
+        // the historical Patchouli 0 marker must be clear. Inlays are rails:
+        // onPlace() can reroute the first 8 pieces when neighbours appear.
+        // Reapply precise original shapes after all pieces are placed.
+        serverlevel.setBlock(inlayCenter,Blocks.AIR.defaultBlockState(),2);
+        for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+            if(dx==0 && dz==0)continue;
+            net.minecraft.world.level.block.state.properties.RailShape shape;
+            if(dx==0)shape=net.minecraft.world.level.block.state.properties.RailShape.NORTH_SOUTH;
+            else if(dz==0)shape=net.minecraft.world.level.block.state.properties.RailShape.EAST_WEST;
+            else if(dx==-1 && dz==-1)shape=net.minecraft.world.level.block.state.properties.RailShape.SOUTH_EAST;
+            else if(dx==1 && dz==-1)shape=net.minecraft.world.level.block.state.properties.RailShape.NORTH_EAST;
+            else if(dx==-1)shape=net.minecraft.world.level.block.state.properties.RailShape.SOUTH_WEST;
+            else shape=net.minecraft.world.level.block.state.properties.RailShape.NORTH_WEST;
+            var inlay=inlayCenter.offset(dx,0,dz);
+            serverlevel.setBlock(inlay,serverlevel.getBlockState(inlay)
+                .setValue(com.github.minecraftschurlimods.arsmagicalegacy.common.block.InlayBlock.SHAPE,shape),18);
+        }
         // Fill biome in the whole fixture chunk, not just source structure
         // bounds; GameTest structure anchors can fall outside quart limits.
         var frozen=serverlevel.registryAccess()
