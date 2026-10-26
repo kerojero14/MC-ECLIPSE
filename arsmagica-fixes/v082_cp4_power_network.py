@@ -390,7 +390,7 @@ for name,craft in {
                         "V":{"item":"arsmagicalegacy:vinteum_dust"},
                         "A":{"item":"arsmagicalegacy:arcane_ash"}},
                  "result":{"item":"arsmagicalegacy:mana_battery"}},
- "essence_conduit":{"type":"minecraft:crafting_shaped","pattern":[" C"," S","SSS"],
+ "essence_conduit":{"type":"minecraft:crafting_shaped","pattern":[" C "," S ","SSS"],
                  "key":{"S":{"item":"minecraft:stone"},"C":{"item":"arsmagicalegacy:chimerite"}},
                  "result":{"item":"arsmagicalegacy:essence_conduit"}}
 }.items():
