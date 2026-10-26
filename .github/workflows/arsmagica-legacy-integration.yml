@@ -523,6 +523,30 @@ jobs:
           python3 arsmagica-fixes/v075_cp2_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v075_original_parts.py arsmagica-upstream
 
+      - name: CP2 v0.75d original Toggle shape, persistent runtime and mana upkeep
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075d_cp2_toggle.py arsmagica-fixes/test_v075d_toggle.py
+          python3 arsmagica-fixes/v075d_cp2_toggle.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v075d_toggle.py arsmagica-upstream
+
+      - name: CP2 v0.75e historical ingredient gates and armor item tags
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075e_cp2_legacy_recipe_gates.py arsmagica-fixes/test_v075e_recipe_gates.py
+          python3 arsmagica-fixes/v075e_cp2_legacy_recipe_gates.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v075e_recipe_gates.py arsmagica-upstream
+
+      - name: CP2 v0.75f Oculus skills and localization for restored spells
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v075f_cp2_occulus_unlocks.py arsmagica-fixes/test_v075f_occulus_unlocks.py
+          python3 arsmagica-fixes/v075f_cp2_occulus_unlocks.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v075f_occulus_unlocks.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
