@@ -25,9 +25,10 @@ batches={
  "v080":["slowness","astral_distortion","rift","watery_grave","flight","wizards_autumn","divine_intervention","ender_intervention","grow"],
  "v080c":["bounce","duration","gravity","radius","mining_power","range","piercing","velocity","rune_procs"],
  "v081":["storm","drowning_damage","silence","true_sight","moonrise","daylight","invisibility","night_vision","magic_damage","fury","damage","healing","blindness","mana_drain","life_drain","dispel","solar","lunar","color","chain","prosperity","mana_blast"],
+ "v081b":["blizzard","charm","falling_star","fire_rain","shrink","summon","effect_power","dismembering","silk_touch","target_non_solid","binding","contingency_death","contingency_fall","contingency_fire","contingency_health","contingency_damage"],
 }
 keys=sorted(set(x for group in batches.values() for x in group))
-assert len(keys)==84
+assert len(keys)==100
 directory=root/"src/main/generated/data/arsmagicalegacy/spell_parts"
 for key in keys:
     p=directory/(key+".json")
