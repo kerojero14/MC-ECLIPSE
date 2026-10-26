@@ -673,6 +673,15 @@ jobs:
           python3 arsmagica-fixes/v080c_cp3_modifier_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v080c_cp3_modifier_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.81 22 original gem/potion/focus recipes and runtime acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081_cp3_twenty_two_original_recipes.py arsmagica-fixes/v081_cp3_recipe_gametests.py arsmagica-fixes/test_v081_cp3_recipes.py
+          python3 arsmagica-fixes/v081_cp3_twenty_two_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081_cp3_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081_cp3_recipes.py arsmagica-upstream
+
       - name: CP3 v0.80 measured original recipe coverage, not registry count
         shell: bash
         run: |
@@ -822,7 +831,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.80-build-logs
+          name: ars-magica-restored-v0.81-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -835,7 +844,8 @@ jobs:
             arsmagica-upstream/cp3_v079_original_recipes.json
             arsmagica-upstream/cp3_v080_more_original_recipes.json
             arsmagica-upstream/cp3_v080_original_modifier_recipes.json
-            arsmagica-upstream/cp3_v080_fidelity_evidence.json
+            arsmagica-upstream/cp3_v081_fidelity_evidence.json
+            arsmagica-upstream/cp3_v081_additional_original_recipes.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
@@ -845,7 +855,7 @@ jobs:
         continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.80_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.81_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7

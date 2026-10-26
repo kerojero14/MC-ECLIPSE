@@ -672,6 +672,15 @@ jobs:
           python3 arsmagica-fixes/v080c_cp3_modifier_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v080c_cp3_modifier_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.81 22 original gem/potion/focus recipes and runtime acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081_cp3_twenty_two_original_recipes.py arsmagica-fixes/v081_cp3_recipe_gametests.py arsmagica-fixes/test_v081_cp3_recipes.py
+          python3 arsmagica-fixes/v081_cp3_twenty_two_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081_cp3_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081_cp3_recipes.py arsmagica-upstream
+
       - name: CP3 v0.80 measured original recipe coverage, not registry count
         shell: bash
         run: |
@@ -821,7 +830,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.80-build-logs
+          name: ars-magica-restored-v0.81-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -834,33 +843,11 @@ jobs:
             arsmagica-upstream/cp3_v079_original_recipes.json
             arsmagica-upstream/cp3_v080_more_original_recipes.json
             arsmagica-upstream/cp3_v080_original_modifier_recipes.json
-            arsmagica-upstream/cp3_v080_fidelity_evidence.json
+            arsmagica-upstream/cp3_v081_fidelity_evidence.json
+            arsmagica-upstream/cp3_v081_additional_original_recipes.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
-
-      - name: CP6 execute actual Forge GameTests (v0.56)
-        if: success()
-        timeout-minutes: 10
-        shell: bash
-        run: |
-          set -uo pipefail
-          cd arsmagica-upstream
-          mkdir -p run/gameTestServer
-          printf 'eula=true\n' > run/gameTestServer/eula.txt
-          set +e
-          timeout --signal=TERM --kill-after=15s 420s ./gradlew --no-daemon runGameTestServer > ../arsmagica-gametest-smoke.log 2>&1
-          status=$?
-          set -e
-          printf 'runGameTestServer exit: %s\n' "$status" | tee ../arsmagica-gametest-status.txt
-          echo '=== GameTest result details ==='
-          grep -Ei 'gametest|test failed|test passed|failure|error' ../arsmagica-gametest-smoke.log | tail -n 90 || true
-          if test "$status" -ne 0; then
-            echo '::error::Forge gameplay GameTests failed or timed out'
-            tail -n 140 ../arsmagica-gametest-smoke.log || true
-            exit 1
-          fi
-          echo 'PASS: Forge gameTestServer exited successfully'
 
       - name: Dedicated Forge server reaches ready state (v0.54)
         if: success()
@@ -928,6 +915,29 @@ jobs:
           fi
           echo 'PASS: world persisted and a second, independent Forge server JVM reached READY using existing level.dat'
 
+      - name: CP6 execute actual Forge GameTests (v0.56)
+        if: success()
+        timeout-minutes: 10
+        shell: bash
+        run: |
+          set -uo pipefail
+          cd arsmagica-upstream
+          mkdir -p run/gameTestServer
+          printf 'eula=true\n' > run/gameTestServer/eula.txt
+          set +e
+          timeout --signal=TERM --kill-after=15s 420s ./gradlew --no-daemon runGameTestServer > ../arsmagica-gametest-smoke.log 2>&1
+          status=$?
+          set -e
+          printf 'runGameTestServer exit: %s\n' "$status" | tee ../arsmagica-gametest-status.txt
+          echo '=== GameTest result details ==='
+          grep -Ei 'gametest|test failed|test passed|failure|error' ../arsmagica-gametest-smoke.log | tail -n 90 || true
+          if test "$status" -ne 0; then
+            echo '::error::Forge gameplay GameTests failed or timed out'
+            tail -n 140 ../arsmagica-gametest-smoke.log || true
+            exit 1
+          fi
+          echo 'PASS: Forge gameTestServer exited successfully'
+
       - name: Probe game client startup with software OpenGL
         if: success()
         timeout-minutes: 10
@@ -954,7 +964,7 @@ jobs:
         continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.80_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.81_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
@@ -967,14 +977,14 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          tag="arsmagica-v080-candidate-${GITHUB_SHA::8}"
+          tag="arsmagica-v081-candidate-${GITHUB_SHA::8}"
           test "$(find dist -maxdepth 1 -name '*.jar' | wc -l)" -eq 1
           (cd dist && sha256sum -c SHA256SUMS.txt)
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" dist/*.jar dist/SHA256SUMS.txt --clobber
           else
             gh release create "$tag" dist/*.jar dist/SHA256SUMS.txt \
-              --title "Ars Magica Legacy v0.80 Forge 1.20.1 test candidate" \
+              --title "Ars Magica Legacy v0.81 Forge 1.20.1 test candidate" \
               --target "$GITHUB_SHA" \
               --notes "Built on Forge 47.4.10 / Java 17. Pre-release test candidate, not full 119-part parity. CI must pass gameTestServer and dedicated server readiness before this job runs." \
               --prerelease
@@ -986,7 +996,7 @@ jobs:
         continue-on-error: true # Artifact quota does not invalidate a passed GameTest or server startup
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v080-client-startup-diagnostics
+          name: arsmagica-v081-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
