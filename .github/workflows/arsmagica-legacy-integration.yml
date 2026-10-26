@@ -797,6 +797,15 @@ jobs:
           python3 arsmagica-fixes/v088_cp4_relay_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v088_cp4_relay_and_status.py arsmagica-upstream
 
+      - name: CP4 v0.89 route Crafting Altar Etherium through actual Conduit graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v089_cp4_altar_power_graph.py arsmagica-fixes/v089_cp4_altar_power_gametests.py arsmagica-fixes/test_v089_cp4_altar_power_graph.py
+          python3 arsmagica-fixes/v089_cp4_altar_power_graph.py arsmagica-upstream
+          python3 arsmagica-fixes/v089_cp4_altar_power_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v089_cp4_altar_power_graph.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
