@@ -591,6 +591,14 @@ jobs:
           python3 arsmagica-fixes/v077_cp3_recipe_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v077_cp3_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.77b restore true Ice Guardian iron-inlay + cold-biome ritual test fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v077b_cp3_ice_guardian_ritual.py arsmagica-fixes/test_v077b_ice_ritual.py
+          python3 arsmagica-fixes/v077b_cp3_ice_guardian_ritual.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v077b_ice_ritual.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
