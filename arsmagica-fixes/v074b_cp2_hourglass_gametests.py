@@ -28,20 +28,6 @@ public final class EclipseLeapRitualGameTests {
             h.getLevel().setBlock(center.offset(xy[0],0,xy[1]),
                     AMBlocks.WIZARDS_CHALK.get().defaultBlockState(),3);
     }
-    private static boolean activation(GameTestHelper h,int[][] pattern) {
-        BlockPos center=h.absolutePos(new BlockPos(5,3,5));
-        var target=h.makeMockPlayer();
-        target.setPos(center.getX()+0.5,center.getY(),center.getZ()+0.5);
-        place(h,center,pattern);
-        ItemEntity reagent=new ItemEntity(h.getLevel(),center.getX()+0.5,
-                center.getY()+0.5,center.getZ()+0.5,
-                new ItemStack(Items.FERMENTED_SPIDER_EYE,2));
-        h.getLevel().addFreshEntity(reagent);
-        boolean worked=EclipseOriginalLeapHourglass.tryConsume(h.getLevel(),target);
-        return worked && reagent.getItem().getCount()==1
-                && !EclipseOriginalLeapHourglass.tryConsume(h.getLevel(),target)
-                ==false /* second activation should consume remaining one */;
-    }
     @GameTest(template="empty",batch="eclipse_original_leap")
     public static void chalkHourglassEastWest(GameTestHelper h) {
         BlockPos center=h.absolutePos(new BlockPos(5,3,5));
