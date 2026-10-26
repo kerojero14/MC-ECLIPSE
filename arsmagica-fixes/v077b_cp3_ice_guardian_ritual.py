@@ -33,8 +33,7 @@ s=test.read_text(encoding="utf-8")
 start=s.index("    public static void testIceGuardianSpawnRitual(GameTestHelper helper)")
 end=s.index('    @GameTest(',start+10)
 portion=s[start:end]
-before="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
-        Player player = FakePlayerFactory.getMinecraft(serverlevel);"""
+before="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);"""
 after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
         // The pre-1.20.1 fixture failed to contain a complete original
         // eight-piece iron-inlay ring at the snow golem SUPPORT level.
@@ -61,7 +60,7 @@ after="""        setupBiome(helper, serverlevel, Biomes.ICE_SPIKES);
         serverlevel.getChunkAt(inlayCenter).fillBiomesFromNoise(
             (x,y,z,sampler)->frozen,
             serverlevel.getChunkSource().randomState().sampler());
-        Player player = FakePlayerFactory.getMinecraft(serverlevel);"""
+"""
 if portion.count(before)!=1:raise RuntimeError("Ice Guardian test position drift")
 s=s[:start]+portion.replace(before,after,1)+s[end:]
 test.write_text(s,encoding="utf-8")
