@@ -911,7 +911,7 @@ jobs:
             echo '::error::World save missing after second JVM'
             exit 1
           }
-          if ! grep -Eq 'Done \\([0-9.,]+s\\)! For help' run/server/logs/latest.log; then
+          if ! grep -Eq 'Done \([0-9.,]+s\)! For help' run/server/logs/latest.log; then
             echo '::error::Second JVM failed to load SAME Forge world'
             tail -n 100 ../arsmagica-server-restart-smoke.log
             exit 1
