@@ -73,9 +73,9 @@ public final class EclipseOriginalMark extends AbstractComponent {
         if(level.isClientSide()) return;
         CompoundTag holder=markHolder(caster);
         CompoundTag mark=new CompoundTag();
-        mark.putInt(X,net.minecraft.util.Mth.floor(position.x()));
-        mark.putInt(Y,net.minecraft.util.Mth.floor(position.y()));
-        mark.putInt(Z,net.minecraft.util.Mth.floor(position.z()));
+        mark.putDouble(X,position.x());
+        mark.putDouble(Y,position.y());
+        mark.putDouble(Z,position.z());
         mark.putString(DIM,level.dimension().location().toString());
         holder.put(MARK,mark);
         updateHolder(caster,holder);
@@ -149,6 +149,29 @@ once(recall,
         if (stack.isEmpty() || !stack.hasTag()) return SpellCastResult.EFFECT_FAILED;
         return performRecall(victim, level, stack.getTag())
                 ? SpellCastResult.SUCCESS : SpellCastResult.EFFECT_FAILED;""")
+
+# Original Mark stores precise double coordinates. Retain compatibility
+# with the old 1.20.1 per-spell Recall integer block positions.
+once(recall,
+"""                || !data.contains(X, Tag.TAG_INT)
+                || !data.contains(Y, Tag.TAG_INT)
+                || !data.contains(Z, Tag.TAG_INT))""",
+"""                || !data.contains(X,99)
+                || !data.contains(Y,99)
+                || !data.contains(Z,99))""")
+once(recall,
+"""        double x = destination.getX() + 0.5d;
+        double y = destination.getY();
+        double z = destination.getZ() + 0.5d;
+        if (entity instanceof ServerPlayer player)""",
+"""        double x = data.contains(X,Tag.TAG_DOUBLE) ? data.getDouble(X) : destination.getX()+0.5d;
+        double y = data.contains(Y,Tag.TAG_DOUBLE) ? data.getDouble(Y) : destination.getY();
+        double z = data.contains(Z,Tag.TAG_DOUBLE) ? data.getDouble(Z) : destination.getZ()+0.5d;
+        if(!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
+                || !level.noCollision(entity,entity.getBoundingBox().move(
+                        x-entity.getX(),y-entity.getY(),z-entity.getZ())))
+            return false;
+        if (entity instanceof ServerPlayer player)""")
 
 part=asset/"data/arsmagicalegacy/spell_parts/mark.json"
 if part.exists():raise RuntimeError("Mark JSON already exists")
