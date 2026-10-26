@@ -33,6 +33,7 @@ aliases={
     "target_non_solid_blocks":"target_non_solid",
     "velocity_added":"velocity",
     "feather_touch":"silk_touch",
+    "ao_e":"aoe",
 }
 result={"original_sha256":manifest["sha256"],"category_summary":{},"classes":[]}
 for group in ("components","shapes","modifiers"):
