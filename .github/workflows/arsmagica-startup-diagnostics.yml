@@ -581,6 +581,15 @@ jobs:
           python3 arsmagica-fixes/v076_cp2_recipe_accuracy.py arsmagica-upstream
           python3 arsmagica-fixes/test_v076_cp2_recipes.py arsmagica-upstream
 
+      - name: CP3 v0.77 nine historical 1.10.2 altar recipes, originals not placeholder NBT
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v077_cp3_nine_original_altar_recipes.py arsmagica-fixes/test_v077_cp3_recipes.py arsmagica-fixes/v077_cp3_recipe_gametests.py
+          python3 arsmagica-fixes/v077_cp3_nine_original_altar_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v077_cp3_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v077_cp3_recipes.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
@@ -722,7 +731,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.76-build-logs
+          name: ars-magica-restored-v0.77-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -730,6 +739,7 @@ jobs:
             arsmagica-upstream/cp1_recipe_inventory.json
             arsmagica-upstream/cp2_cp3_original_spell_part_coverage.json
             arsmagica-upstream/cp2_original_119_semantic_matrix.json
+            arsmagica-upstream/cp3_v077_nine_original_recipes.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
@@ -813,7 +823,7 @@ jobs:
         continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.76_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.77_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
@@ -823,7 +833,7 @@ jobs:
         continue-on-error: true # Artifact quota does not invalidate a passed GameTest or server startup
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v076-client-startup-diagnostics
+          name: arsmagica-v077-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
