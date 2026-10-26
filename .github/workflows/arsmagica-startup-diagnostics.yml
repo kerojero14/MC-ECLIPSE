@@ -540,6 +540,31 @@ jobs:
           python3 arsmagica-fixes/v074b_cp2_hourglass_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v074b_hourglass.py arsmagica-upstream
 
+      - name: Diagnose existing v0.36 ManaLinkSupport before CP2 transfer patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          base=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy')
+          for relative in ['common/spell/Spell.java','common/magic/ManaLinkSupport.java',
+                           'common/init/AMSpellParts.java']:
+              p=base/relative
+              print('MANA_EXISTING_SOURCE_BEGIN',relative)
+              if p.exists():
+                  a=p.read_text(encoding='utf-8').splitlines()
+                  if relative.endswith('Spell.java'):
+                      for i in range(125,min(177,len(a))):print(f'{i+1} {a[i]}')
+                  elif relative.endswith('AMSpellParts.java'):
+                      for i,line in enumerate(a):
+                          if any(k in line.lower() for k in ('mana_link','appropriation','freeze','accelerate','mana_shield','toggle','radius','speed')):
+                              print(f'{i+1} {line}')
+                  else:
+                      for i,line in enumerate(a):print(f'{i+1} {line}')
+              else: print('SOURCE_MISSING')
+              print('MANA_EXISTING_SOURCE_END',relative)
+          PY
+
       - name: CP2 v0.75 original ManaLink with server checked donor transfers
         shell: bash
         run: |
