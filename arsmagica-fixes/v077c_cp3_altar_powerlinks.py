@@ -41,7 +41,7 @@ s=replace_method(s,"public List<IEtheriumProvider> getBoundProviders()",
             .map(level::getBlockEntity)
             .filter(java.util.Objects::nonNull)
             .map(helper::getEtheriumProvider)
-            .flatMap(java.util.Optional::stream)
+            .flatMap(opt -> opt.resolve().stream())
             .collect(java.util.stream.Collectors.toList());""",
 ["boundPositions.removeIf","getBlockEntity","getEtheriumProvider"])
 s=replace_method(s,"public void bindProvider(BlockPos pos)",
