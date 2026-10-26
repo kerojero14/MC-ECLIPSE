@@ -51,24 +51,25 @@ def step(v):
              "nbt":json.dumps({"Potion":I(v.split(":",1)[1])},separators=(",",":"))}
     else:raw={"item":v}
     return {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":raw}
-documents={}
-for key,(old,steps) in SPECS.items():
-    p=folder/(key+".json")
-    if not p.exists():raise RuntimeError("Historical shape registry missing "+old+" -> "+key)
-    obj=json.loads(p.read_text(encoding="utf-8"))
-    if not isinstance(obj.get("recipe"),list) or "reagents" not in obj:raise RuntimeError("Broken part data "+key)
-    documents[key]=(p,obj)
-entries=[]
-for key,(old,ingredients) in SPECS.items():
-    p,obj=documents[key]
-    new=[step(v) for v in ingredients]
-    prior=obj["recipe"]
-    obj["recipe"]=new
-    p.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    entries.append({"historicalShape":old,"modernId":key,"originalIngredientsAndPower":ingredients,
-                    "steps":len(new),"changed":prior!=new})
-(root/"cp3_v081d_power_recipe_evidence.json").write_text(json.dumps({
-    "jarSha256":SHA,"historicalSource":"am2.spell.shape getRecipe() javap",
-    "meaningOfPower":"E:... plus following integer merges to EtheriumSpellIngredient",
-    "entries":entries},indent=2)+"\n",encoding="utf-8")
-print("PASS CP3 v0.81d original 7 Etherium-powered shape recipes with exact historical costs")
+if __name__=="__main__":
+    documents={}
+    for key,(old,steps) in SPECS.items():
+        p=folder/(key+".json")
+        if not p.exists():raise RuntimeError("Historical shape registry missing "+old+" -> "+key)
+        obj=json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(obj.get("recipe"),list) or "reagents" not in obj:raise RuntimeError("Broken part data "+key)
+        documents[key]=(p,obj)
+    entries=[]
+    for key,(old,ingredients) in SPECS.items():
+        p,obj=documents[key]
+        new=[step(v) for v in ingredients]
+        prior=obj["recipe"]
+        obj["recipe"]=new
+        p.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        entries.append({"historicalShape":old,"modernId":key,"originalIngredientsAndPower":ingredients,
+                        "steps":len(new),"changed":prior!=new})
+    (root/"cp3_v081d_power_recipe_evidence.json").write_text(json.dumps({
+        "jarSha256":SHA,"historicalSource":"am2.spell.shape getRecipe() javap",
+        "meaningOfPower":"E:... plus following integer merges to EtheriumSpellIngredient",
+        "entries":entries},indent=2)+"\n",encoding="utf-8")
+    print("PASS CP3 v0.81d original 7 Etherium-powered shape recipes with exact historical costs")
