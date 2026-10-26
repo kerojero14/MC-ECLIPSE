@@ -391,6 +391,14 @@ jobs:
           python3 arsmagica-fixes/v067_water_guardian_regression.py arsmagica-upstream
           python3 arsmagica-fixes/test_v067_cp1_altar.py arsmagica-upstream
 
+      - name: CP0/CP1 original-JAR audit baseline and first spell crafting guide (v0.68)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/audit_original_am2_jar.py arsmagica-fixes/v068_spell_crafting_quickstart.py arsmagica-fixes/test_v068_spell_crafting_quickstart.py
+          python3 arsmagica-fixes/v068_spell_crafting_quickstart.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v068_spell_crafting_quickstart.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -620,7 +628,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: arsmagica-v067-client-startup-diagnostics
+          name: arsmagica-v068-client-startup-diagnostics
           path: |
             arsmagica-client-smoke.log
             arsmagica-gametest-smoke.log
