@@ -56,28 +56,29 @@ def make_step(value):
     return {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":{"item":value}}
 
 # Fail BEFORE partial writes if a registered part or JSON schema is missing.
-loaded={}
-for key,(old,steps) in SPECS.items():
-    path=folder/(key+".json")
-    if not path.is_file():
-        raise RuntimeError("Missing exact original target registry: "+old+" -> "+key)
-    obj=json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(obj.get("recipe"),list) or "affinities" not in obj or "reagents" not in obj:
-        raise RuntimeError("Historical spell data schema missing: "+key)
-    loaded[key]=(path,obj)
-audit=[]
-for key,(old,ingredients) in SPECS.items():
-    path,obj=loaded[key]
-    previous=obj["recipe"]
-    recipe=[make_step(v) for v in ingredients]
-    obj["recipe"]=recipe
-    path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-    audit.append({"historicalClass":old,"modernId":key,"historicalOrder":ingredients,
-                  "steps":len(ingredients),"changed":previous!=recipe})
-(root/"cp3_v081b_original_recipe_evidence.json").write_text(
-    json.dumps({"jarSha256":SHA,"historicalSource":"getRecipe() javap -c -p",
-                "oreMetadata":{"0":"vinteum_dust","2":"chimerite","3":"moonstone",
-                               "4":"sunstone","5":"topaz","6":"arcane_ash"},
-                "entries":audit},indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
-print("PASS CP3 v0.81b: 22 original recipe arrays, changed:",
-      sum(v["changed"] for v in audit), "ordered steps:",sum(v["steps"] for v in audit))
+if __name__=="__main__":
+    loaded={}
+    for key,(old,steps) in SPECS.items():
+        path=folder/(key+".json")
+        if not path.is_file():
+            raise RuntimeError("Missing exact original target registry: "+old+" -> "+key)
+        obj=json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(obj.get("recipe"),list) or "affinities" not in obj or "reagents" not in obj:
+            raise RuntimeError("Historical spell data schema missing: "+key)
+        loaded[key]=(path,obj)
+    audit=[]
+    for key,(old,ingredients) in SPECS.items():
+        path,obj=loaded[key]
+        previous=obj["recipe"]
+        recipe=[make_step(v) for v in ingredients]
+        obj["recipe"]=recipe
+        path.write_text(json.dumps(obj,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+        audit.append({"historicalClass":old,"modernId":key,"historicalOrder":ingredients,
+                      "steps":len(ingredients),"changed":previous!=recipe})
+    (root/"cp3_v081b_original_recipe_evidence.json").write_text(
+        json.dumps({"jarSha256":SHA,"historicalSource":"getRecipe() javap -c -p",
+                    "oreMetadata":{"0":"vinteum_dust","2":"chimerite","3":"moonstone",
+                                   "4":"sunstone","5":"topaz","6":"arcane_ash"},
+                    "entries":audit},indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+    print("PASS CP3 v0.81b: 22 original recipe arrays, changed:",
+          sum(v["changed"] for v in audit), "ordered steps:",sum(v["steps"] for v in audit))
