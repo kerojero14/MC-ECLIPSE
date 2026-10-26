@@ -35,8 +35,13 @@ for name,items in original.items():
     path.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     res.append({"part":name,"originalSteps":len(items),"ingredients":items,
                 "oldSteps":len(before),"changed":before!=steps})
-nauseate=json.loads((dir/"nausea.json").read_text(encoding="utf-8"))
-if nauseate.get("recipe")!=[]:raise RuntimeError("Nauseate original inaccessible end_portal recipe unexpectedly forged")
+nausea_path=dir/"nausea.json"
+nauseate=json.loads(nausea_path.read_text(encoding="utf-8"))
+# Historical AM2 1.10.2 Nauseate getRecipe() requires an end_portal block.
+# There is no Survival-obtainable end_portal Item on Forge 1.20.1; do
+# NOT silently accept a non-original item from an earlier overlay.
+nauseate["recipe"]=[]
+nausea_path.write_text(json.dumps(nauseate,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 out=root/"cp3_v080_more_original_recipes.json"
 out.write_text(json.dumps({"historicalJarSha256":
   "0f2ee1fd09b7b22f44ea4250120d24534e726986a0b63af5fe689fb03475b006",
