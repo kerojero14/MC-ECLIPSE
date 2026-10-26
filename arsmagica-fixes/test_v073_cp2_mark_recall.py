@@ -17,6 +17,10 @@ assert 'setMark(caster,target.getLocation(),level)' in mark
 assert 'holder.put(MARK,mark);' in mark
 assert 'Player.PERSISTED_NBT_TAG' in mark
 assert 'mark.putString(DIM,level.dimension().location().toString())' in mark
+assert 'mark.putDouble(X,position.x())' in mark
+assert 'mark.putDouble(Y,position.y())' in mark
+assert 'mark.putDouble(Z,position.z())' in mark
+assert 'data.contains(X,Tag.TAG_DOUBLE)' in recall
 assert 'CompoundTag mark = EclipseOriginalMark.getMark(caster);' in recall
 assert 'return performRecall(victim, level, mark)' in recall
 assert 'if (stack.isEmpty() || !stack.hasTag()) return SpellCastResult.EFFECT_FAILED;' in recall
