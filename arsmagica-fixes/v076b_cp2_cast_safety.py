@@ -13,26 +13,20 @@ def edit(relative,before,after):
     if s.count(before)!=1:raise RuntimeError(f"CP2 v0.76 source drift at {relative} ({s.count(before)} matches)")
     p.write_text(s.replace(before,after,1),encoding="utf-8")
 spell="common/spell/Spell.java"
-edit(spell,
-"""        float mana = mana(caster);
-        float burnout = burnout(caster);
-        Collection<ItemFilter> reagents = reagents(caster);""",
-"""        float mana = mana(caster);
-        float burnout = burnout(caster);
-        // Never allow invalid/negative/NAN spell costs to bypass the gate.
-        if (!Float.isFinite(mana) || !Float.isFinite(burnout)
-                || mana < 0f || burnout < 0f)
-            return SpellCastResult.EFFECT_FAILED;
-        Collection<ItemFilter> reagents = reagents(caster);""")
-edit(spell,
-"""            if (manaHelper.getMana(caster) + com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.availableExtraMana(caster) < mana)
-                return SpellCastResult.NOT_ENOUGH_MANA;""",
-"""            // The remote donor pool is server-only; client HUD tracks local
-            // mana and must NOT deny a spell which the server can afford.
-            if (!level.isClientSide() &&
-                    manaHelper.getMana(caster) +
-                    com.github.minecraftschurlimods.arsmagicalegacy.common.magic.EclipseManaLink.availableExtraMana(caster) < mana)
-                return SpellCastResult.NOT_ENOUGH_MANA;""")
+# v0.36's strict cost guard already exists and v0.75 keeps both spell
+# link pools behind one server-authoritative affordability check.
+# Do not replace/relax it or duplicate permission and mana deductions.
+spell_text=(root/spell).read_text(encoding="utf-8")
+for expected in (
+    "EclipseSpellCastingGuard.validCost(mana)",
+    "EclipseSpellCastingGuard.validCost(burnout)",
+    "ManaLinkSupport.availableForCast(caster)",
+    "EclipseManaLink.availableExtraMana(caster)",
+    "if (!level.isClientSide()",
+):
+    if expected not in spell_text:
+        raise RuntimeError(f"CP2 v0.76 stacking guard missing: {expected}")
+
 toggle="common/spell/shape/EclipseOriginalToggle.java"
 edit(toggle,
 """import net.minecraft.world.entity.LivingEntity;""",
