@@ -416,6 +416,15 @@ jobs:
           python3 arsmagica-fixes/v070_inscription_table_crafting.py arsmagica-upstream
           python3 arsmagica-fixes/test_v070_inscription_table_crafting.py arsmagica-upstream
 
+      - name: CP1 v0.71 Oculus Compendium restoration, spell access, regression and Forge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v071_occulus_compendium_recovery.py arsmagica-fixes/test_v071_occulus_compendium_recovery.py arsmagica-fixes/v071_occulus_compendium_gametests.py
+          python3 arsmagica-fixes/v071_occulus_compendium_recovery.py arsmagica-upstream
+          python3 arsmagica-fixes/v071_occulus_compendium_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v071_occulus_compendium_recovery.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
