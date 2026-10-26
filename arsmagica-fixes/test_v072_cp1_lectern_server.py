@@ -17,5 +17,5 @@ assert "if (pageCount <= 0) return;" in event
 assert "SpellRecipeItem.getPageCount(stack);" not in event
 assert "mod_version=1.5.0-restored.72" in (Path(sys.argv[1])/"gradle.properties").read_text()
 test=(Path(sys.argv[1])/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseFirstSpellPipelineGameTests.java").read_text()
-assert test.count('@GameTest(template="empty"')==6
+assert test.count('@GameTest(template="empty"')==7
 print("PASS CP1 v0.72 static server safe lectern + four Forge runtime scenario registrations")
