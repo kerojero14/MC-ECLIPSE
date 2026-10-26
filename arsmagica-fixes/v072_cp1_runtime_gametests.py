@@ -145,7 +145,8 @@ public final class EclipseFirstSpellPipelineGameTests {
         int found=0;
         for(int i=0;i<player.getInventory().getContainerSize();i++)
             if(player.getInventory().getItem(i).is(AMItems.SPELL_RECIPE.get())) found++;
-        if(!extracted.is(AMItems.SPELL_RECIPE.get()) || found!=1){
+        if(!extracted.is(AMItems.SPELL_RECIPE.get()) || found!=1
+            || table.getSpellRecipe()!=null){
             helper.fail("Existing written recipe duplicated or vanished");return;
         }
         menu.removed(player);
