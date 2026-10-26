@@ -475,6 +475,23 @@ jobs:
           python3 arsmagica-fixes/audit_original_spell_parts_cp2_cp3.py arsmagica-upstream
           python3 arsmagica-fixes/test_original_spell_parts_cp2_cp3.py arsmagica-upstream
 
+      - name: CP2 v0.74 original Leap and ChronoAnchor effects with temporal safety
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v074_cp2_leap_temporal.py arsmagica-fixes/v074_cp2_gametests.py arsmagica-fixes/test_v074_cp2_leap_temporal.py
+          python3 arsmagica-fixes/v074_cp2_leap_temporal.py arsmagica-upstream
+          python3 arsmagica-fixes/v074_cp2_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v074_cp2_leap_temporal.py arsmagica-upstream
+
+      - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v074_cp2_semantic_matrix.py arsmagica-fixes/test_v074_cp2_semantic_matrix.py
+          python3 arsmagica-fixes/v074_cp2_semantic_matrix.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v074_cp2_semantic_matrix.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -608,13 +625,14 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.73-build-logs
+          name: ars-magica-restored-v0.74-build-logs
           path: |
             forge-build.log
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
             arsmagica-upstream/cp1_recipe_inventory.json
             arsmagica-upstream/cp2_cp3_original_spell_part_coverage.json
+            arsmagica-upstream/cp2_original_119_semantic_matrix.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
@@ -623,7 +641,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.73_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.74_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
