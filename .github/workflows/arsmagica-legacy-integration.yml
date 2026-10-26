@@ -527,8 +527,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile arsmagica-fixes/v075d_cp2_toggle.py arsmagica-fixes/test_v075d_toggle.py
+          python3 -m py_compile arsmagica-fixes/v075d_cp2_toggle.py arsmagica-fixes/test_v075d_toggle.py arsmagica-fixes/v075d_toggle_gametests.py
           python3 arsmagica-fixes/v075d_cp2_toggle.py arsmagica-upstream
+          python3 arsmagica-fixes/v075d_toggle_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v075d_toggle.py arsmagica-upstream
 
       - name: CP2 v0.75e historical ingredient gates and armor item tags
