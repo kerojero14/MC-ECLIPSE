@@ -433,6 +433,15 @@ jobs:
           python3 arsmagica-fixes/audit_original_spell_parts_cp2_cp3.py arsmagica-upstream
           python3 arsmagica-fixes/test_original_spell_parts_cp2_cp3.py arsmagica-upstream
 
+      - name: CP1 v0.72 dedicated-server Lectern fix, source regression and four end-to-end seam GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v072_cp1_lectern_server.py arsmagica-fixes/test_v072_cp1_lectern_server.py arsmagica-fixes/v072_cp1_runtime_gametests.py
+          python3 arsmagica-fixes/v072_cp1_lectern_server.py arsmagica-upstream
+          python3 arsmagica-fixes/v072_cp1_runtime_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v072_cp1_lectern_server.py arsmagica-upstream
+
       - name: CP2 inspect original Binding and bound tool implementation (v0.48 audit)
         shell: bash
         run: |
@@ -566,7 +575,7 @@ jobs:
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.68-build-logs
+          name: ars-magica-restored-v0.72-build-logs
           path: |
             forge-build.log
             source_sha256.txt
@@ -580,7 +589,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.68
+          name: ArsMagica_Restored_Forge_1.20.1_v0.72_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7
