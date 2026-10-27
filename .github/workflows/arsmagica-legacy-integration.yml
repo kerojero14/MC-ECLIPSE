@@ -1044,6 +1044,9 @@ jobs:
           python3 arsmagica-fixes/v113_cp6_habitat_one_slot.py arsmagica-upstream
           python3 arsmagica-fixes/v113b_cp6_habitat_inventory_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v113_cp6_habitat_slot_source.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v114_cp6_focus_slot_interaction.py arsmagica-fixes/test_v114_cp6_focus_slot_interaction.py
+          python3 arsmagica-fixes/v114_cp6_focus_slot_interaction.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v114_cp6_focus_slot_interaction.py arsmagica-upstream
           # CP6 v1.13–v1.18: actual jar/focus inventory, entities, GUI, historical timing and tests
           python3 -m py_compile arsmagica-fixes/v113_cp6_habitat_slot_jar.py arsmagica-fixes/v114_cp6_lure_flicker_capture.py arsmagica-fixes/v115_cp6_habitat_menu_original_assets.py
           python3 -m py_compile arsmagica-fixes/v116_cp6_jar_recipe_gametests.py arsmagica-fixes/v117_cp6_filled_jar_visual_creative.py arsmagica-fixes/v118_cp6_historical_timing_upgrades.py
