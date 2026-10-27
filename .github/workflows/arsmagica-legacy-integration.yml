@@ -1056,6 +1056,11 @@ jobs:
           python3 arsmagica-fixes/v119_cp6_fishing_redstone_cadence.py arsmagica-upstream
           python3 arsmagica-fixes/v120_cp6_flicker_integration_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v120_cp6_real_flickers_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v121_cp6_original_flicker_visuals.py arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py
+          python3 arsmagica-fixes/v121_cp6_original_flicker_visuals.py arsmagica-upstream
+          python3 arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-upstream
+          python3 arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py arsmagica-upstream
           # CP6 v1.13–v1.18: actual jar/focus inventory, entities, GUI, historical timing and tests
           python3 -m py_compile arsmagica-fixes/v113_cp6_habitat_slot_jar.py arsmagica-fixes/v114_cp6_lure_flicker_capture.py arsmagica-fixes/v115_cp6_habitat_menu_original_assets.py
           python3 -m py_compile arsmagica-fixes/v116_cp6_jar_recipe_gametests.py arsmagica-fixes/v117_cp6_filled_jar_visual_creative.py arsmagica-fixes/v118_cp6_historical_timing_upgrades.py
