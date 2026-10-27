@@ -529,6 +529,28 @@ put(gen/"recipes/magicians_workbench.json",
         "L":{"tag":"minecraft:planks"},
         "H":{"item":"minecraft:chest"}},
  "result":{"item":"arsmagicalegacy:magicians_workbench"}},indent=2)+"\n")
+# Original upgrade recipe (1.10.2 AMRecipes bytecode):
+# workbench + chest + 2 crafting tables + gold ingot, shapeless.
+# Original AM2 had ONE Workbench Upgrade and UPG_CRAFT=1.
+# The additional UPG_ADJ_INV=2 item is a 1.20.1 port extension so
+# users can explicitly activate that otherwise-internal flag in Survival.
+put(gen/"recipes/workbench_craft_upgrade.json",
+ json.dumps({"type":"minecraft:crafting_shapeless",
+ "ingredients":[
+   {"item":"arsmagicalegacy:magicians_workbench"},
+   {"item":"minecraft:chest"},
+   {"item":"minecraft:crafting_table"},
+   {"item":"minecraft:crafting_table"},
+   {"item":"minecraft:gold_ingot"}],
+ "result":{"item":"arsmagicalegacy:workbench_craft_upgrade"}},indent=2)+"\n")
+put(gen/"recipes/workbench_storage_upgrade.json",
+ json.dumps({"type":"minecraft:crafting_shapeless",
+ "ingredients":[
+   {"item":"arsmagicalegacy:magicians_workbench"},
+   {"item":"minecraft:hopper"},
+   {"item":"minecraft:chest"},
+   {"item":"minecraft:iron_ingot"}],
+ "result":{"item":"arsmagicalegacy:workbench_storage_upgrade"}},indent=2)+"\n")
 put(gen/"loot_tables/blocks/magicians_workbench.json",
  json.dumps({"type":"minecraft:block","pools":[{"rolls":1,
  "entries":[{"type":"minecraft:item","name":"arsmagicalegacy:magicians_workbench"}],
