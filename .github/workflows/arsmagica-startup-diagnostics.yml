@@ -832,6 +832,33 @@ jobs:
           python3 arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v092_cp4_comparator.py arsmagica-upstream
 
+      - name: CP4 v0.90 shortest relay paths and fair saved generator priorities
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v090_cp4_path_priority.py arsmagica-fixes/v090_cp4_path_priority_gametests.py arsmagica-fixes/test_v090_cp4_path_priority.py
+          python3 arsmagica-fixes/v090_cp4_path_priority.py arsmagica-upstream
+          python3 arsmagica-fixes/v090_cp4_path_priority_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v090_cp4_path_priority.py arsmagica-upstream
+
+      - name: CP4 v0.91 redstone-visible Conduit state with actual original 1.10.2 pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v091_cp4_conduit_redstone_visual.py arsmagica-fixes/v091_cp4_conduit_visual_gametests.py arsmagica-fixes/test_v091_cp4_conduit_visual.py
+          python3 arsmagica-fixes/v091_cp4_conduit_redstone_visual.py arsmagica-upstream
+          python3 arsmagica-fixes/v091_cp4_conduit_visual_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v091_cp4_conduit_visual.py arsmagica-upstream
+
+      - name: CP4 v0.92 original Mana Battery exact 0-15 comparator and pickup NBT
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v092_cp4_battery_comparator.py arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-fixes/test_v092_cp4_comparator.py
+          python3 arsmagica-fixes/v092_cp4_battery_comparator.py arsmagica-upstream
+          python3 arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v092_cp4_comparator.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
