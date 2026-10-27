@@ -130,11 +130,11 @@ public final class EclipseCP6HabitatJarLureGameTests {
     @GameTest(template="empty",batch="eclipse_cp6_habitat")
     public static void registrySpawnsRealAffinityFlicker(GameTestHelper h){
         var entity=AMEntities.ECLIPSE_FLICKER.get().create(h.getLevel());
-        if(!(entity instanceof EclipseFlickerEntity flicker)){
+        if(entity==null){
             h.fail("Missing real registered Flicker Entity");return;
         }
-        flicker.setFlickerAffinity("lightning");
-        if(!"lightning".equals(flicker.getFlickerAffinity())){
+        entity.setFlickerAffinity("lightning");
+        if(!"lightning".equals(entity.getFlickerAffinity())){
             h.fail("Flicker entity must retain real synced affinity");return;
         }
         h.succeed();
