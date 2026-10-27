@@ -218,6 +218,17 @@ replacement=r"""    /** Original model was an ambient flier, not a pathfinding l
     @Override public boolean canBeLeashed(Player player){return false;}
 """
 s=s[:a]+replacement+s[b:]
+# Original EntityFlicker: using a filled Jar does not capture a second
+# Flicker; instead it performs a magical flick/escape.
+old='''        if(!EclipseFlickerJarItem.isEmptyJar(held))return InteractionResult.PASS;'''
+new='''        if(EclipseFlickerJarItem.isJar(held)
+           && !EclipseFlickerJarItem.isEmptyJar(held)){
+            if(!level().isClientSide)fadeOut();
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if(!EclipseFlickerJarItem.isEmptyJar(held))return InteractionResult.PASS;'''
+if s.count(old)!=1:raise RuntimeError("v128 original entity Jar interaction changed")
+s=s.replace(old,new,1)
 path.write_text(s,encoding="utf-8")
 aff=path.parent/"EclipseFlickerAffinity.java"
 v=aff.read_text(encoding="utf-8")
