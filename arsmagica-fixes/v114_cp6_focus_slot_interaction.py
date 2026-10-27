@@ -34,6 +34,7 @@ b="""        var slot=habitat.getOriginalOperatorSlot();
         if (player.isShiftKeyDown() && held.isEmpty()) {
             if (slot.getStackInSlot(0).isEmpty()) return InteractionResult.PASS;
             if (!level.isClientSide()) {
+                habitat.removeActiveLight();
                 var removed=slot.extractItem(0,1,false);
                 if (!removed.isEmpty()) player.getInventory().placeItemBackInInventory(removed);
             }
