@@ -292,16 +292,17 @@ add("client/ClientInit.java",
     '        MenuScreens.register(AMMenuTypes.ARCANE_DECONSTRUCTOR.get(), EclipseArcaneDeconstructorScreen::new);')
 
 # Original AMRecipes. Bytecode 1.10.2: IGR / WDW / WWW.
-# I = standard focus, G = blockGlassColorless, R = redstone,
-# W = witchwood log, D = diamond.
+# I=original ItemFocus (standard_focus), G=colorless glass,
+# R=original Core item meta2 (PURE ESSENCE CORE), W=Witchwood Planks,
+# D=original Deficit Crystal. Verified 1.10.2 AMRecipes bytecode 1443–1561.
 p=generated/"recipes/arcane_deconstructor.json"
 put(p,json.dumps({"type":"minecraft:crafting_shaped",
  "pattern":["IGR","WDW","WWW"],"key":{
    "I":{"item":"arsmagicalegacy:standard_focus"},
    "G":{"item":"minecraft:glass"},
-   "R":{"item":"minecraft:redstone"},
-   "W":{"item":"arsmagicalegacy:witchwood_log"},
-   "D":{"item":"minecraft:diamond"}},
+   "R":{"item":"arsmagicalegacy:pure_essence_core"},
+   "W":{"item":"arsmagicalegacy:witchwood_planks"},
+   "D":{"item":"arsmagicalegacy:deficit_crystal"}},
  "result":{"item":"arsmagicalegacy:arcane_deconstructor"}},indent=2)+"\n")
 put(generated/"loot_tables/blocks/arcane_deconstructor.json",
  json.dumps({"type":"minecraft:block","pools":[{
