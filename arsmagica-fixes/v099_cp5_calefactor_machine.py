@@ -203,7 +203,7 @@ s=replace_once(s,"moveItemStackTo(moving,0,5,false)",
     "moveItemStackTo(moving,0,1,false)","Calefactor shift click")
 s=replace_once(s,
     "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMMenuTypes;",
-    "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMMenuTypes;\\n"
+    "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMMenuTypes;\n"
     "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMItems;",
     "Calefactor focus menu imports")
 menu.write_text(s,encoding="utf-8")
