@@ -1,16 +1,9 @@
 name: Ars Magica Restored - Forge 1.20.1
 
+# CP4 is source-complete; keep JAR/Forge testing deferred to final acceptance.
+# Enable PR/push triggers after restoring GitHub Actions quota and approving the final build.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/arsmagica-*.yml'
-      - 'arsmagica-fixes/**'
-  push:
-    paths:
-      - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
-      - '.github/workflows/arsmagica-legacy-integration.yml'
-      - 'arsmagica-fixes/**'
 
 permissions:
   contents: read
