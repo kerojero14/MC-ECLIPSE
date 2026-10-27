@@ -1036,6 +1036,10 @@ jobs:
           python3 arsmagica-fixes/test_v110_cp6_flicker_source_gate.py arsmagica-upstream
           python3 -m py_compile arsmagica-fixes/v111_cp6_butchery_reserve.py
           python3 arsmagica-fixes/v111_cp6_butchery_reserve.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v112_cp6_habitat_base_cost_integrity.py arsmagica-fixes/v112b_cp6_base_operator_gametests.py arsmagica-fixes/test_v112_cp6_base_operator_source_gate.py
+          python3 arsmagica-fixes/v112_cp6_habitat_base_cost_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/v112b_cp6_base_operator_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v112_cp6_base_operator_source_gate.py arsmagica-upstream
 
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
