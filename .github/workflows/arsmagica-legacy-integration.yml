@@ -929,6 +929,36 @@ jobs:
           python3 arsmagica-fixes/v099d_cp5_calefactor_creative.py arsmagica-upstream
           python3 arsmagica-fixes/test_v099_cp5_calefactor.py arsmagica-upstream
 
+      - name: CP5 v1.00 Arcane Reconstructor true 19-slot Etherium repair queue and GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v100_cp5_arcane_reconstructor.py
+          python3 arsmagica-fixes/v100_cp5_arcane_reconstructor.py arsmagica-upstream
+
+      - name: CP5 v1.01 original XP-gated Armor Imbuer and 14 historical imbuements
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v101_cp5_armor_imbuer.py
+          python3 arsmagica-fixes/v101_cp5_armor_imbuer.py arsmagica-upstream
+
+      - name: CP5 v1.02 ten real Armor Imbuer and Reconstructor Forge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v102_cp5_two_machines_gametests.py
+          python3 arsmagica-fixes/v102_cp5_two_machines_gametests.py arsmagica-upstream
+
+      - name: CP5 v1.02 original machine texture hashes Creative placement and source audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v102b_cp5_original_machine_art.py arsmagica-fixes/v102c_cp5_two_machines_creative.py arsmagica-fixes/test_v102_cp5_two_machines.py
+          python3 arsmagica-fixes/v102b_cp5_original_machine_art.py arsmagica-upstream
+          python3 arsmagica-fixes/v102c_cp5_two_machines_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v102_cp5_two_machines.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
