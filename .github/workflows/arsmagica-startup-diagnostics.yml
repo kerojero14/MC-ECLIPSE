@@ -1,15 +1,9 @@
 name: Ars Magica Restored - Client Startup Diagnostics
 
+# CP4 is source-complete; keep JAR/Forge testing deferred to final acceptance.
+# Enable PR/push triggers after restoring GitHub Actions quota and approving the final build.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/arsmagica-*.yml'
-      - 'arsmagica-fixes/**'
-  push:
-    paths:
-      - '.github/workflows/arsmagica-startup-diagnostics.yml'
-      - 'arsmagica-fixes/**'
 
 permissions:
   contents: write # Allow prerelease publishing independent of Actions artifact storage
