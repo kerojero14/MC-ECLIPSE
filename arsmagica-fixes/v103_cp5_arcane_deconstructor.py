@@ -48,7 +48,10 @@ entity=transform(entity,"public static final int ETHERIUM_COST_TOTAL=5000; // 12
 entity=transform(entity,'    private static final String PROGRESS="cp5_refiner_progress";',
                  '    private static final String PROGRESS="cp5_deconstructor_progress";\n'
                  '    private static final String FRACTION="cp5_deconstructor_fraction";\n'
-                 '    private int powerRemainderMilli=0;', "NBT")
+                 '    private int powerRemainderMilli=0;
+    private ItemStack lastRecipeInput=ItemStack.EMPTY;
+    private List<ItemStack> cachedReturn=List.of();
+    private net.minecraft.world.item.crafting.RecipeManager lastRecipeManager=null;', "NBT")
 entity=transform(entity,"if(slot<INPUTS && !ItemStack.isSameItemSameTags(previous,value))progress=0;",
                  "if(slot==0 && !ItemStack.isSameItemSameTags(previous,value))progress=0;","input reset")
 entity=transform(entity,"import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMBlockEntities;",
@@ -73,7 +76,7 @@ entity=entity[:start]+r"""    /** Stable, non-arbitrary ingredient extraction fr
      * tracked, never interpreted as arbitrary free material.
      */
     public static List<ItemStack> getDeconstructionIngredients(Level level,ItemStack input){
-        if(input.isEmpty()||input.hasTag())return List.of(); // prevent NBT dupe
+        if(input.isEmpty()||input.hasTag()||input.isDamaged())return List.of(); // prevent damaged-item or NBT refund dupes
         List<net.minecraft.world.item.crafting.CraftingRecipe> recipes=
             new ArrayList<>(level.getRecipeManager().getAllRecipesFor(
                 net.minecraft.world.item.crafting.RecipeType.CRAFTING));
@@ -89,7 +92,7 @@ entity=entity[:start]+r"""    /** Stable, non-arbitrary ingredient extraction fr
             boolean valid=true;
             for(var ingredient:list){
                 if(ingredient.isEmpty())continue;
-                var choices=ingredient.getItems();
+                var choices=ingredient.getItems().clone(); // do not mutate global Ingredient cache
                 if(choices.length==0){valid=false;break;}
                 // Recipes have tag/ore alternatives; choose deterministically
                 // but never accept an invalid empty/container ingredient.
@@ -142,7 +145,14 @@ entity=entity[:start]+r"""    /** Stable, non-arbitrary ingredient extraction fr
                                   EclipseArcaneDeconstructorBlockEntity machine){
         if(level.isClientSide())return;
         ItemStack input=machine.items.get(0);
-        var recipe=getDeconstructionIngredients(level,input);
+        var manager=level.getRecipeManager();
+        if(machine.lastRecipeManager!=manager
+           ||!ItemStack.matches(machine.lastRecipeInput,input)){
+            machine.lastRecipeManager=manager;
+            machine.lastRecipeInput=input.copy();
+            machine.cachedReturn=getDeconstructionIngredients(level,input);
+        }
+        var recipe=machine.cachedReturn;
         if(recipe.isEmpty()||!machine.outputsFit(recipe)){
             if(machine.progress!=0){machine.progress=0;machine.setChanged();}
             machine.updateLit(false);return;
