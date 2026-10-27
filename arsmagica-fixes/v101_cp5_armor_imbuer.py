@@ -335,21 +335,32 @@ add("client/ClientInit.java",
     '        MenuScreens.register(AMMenuTypes.ARCANE_RECONSTRUCTOR.get(), EclipseArcaneReconstructorScreen::new);',
     '        MenuScreens.register(AMMenuTypes.ARMOR_IMBUER.get(), EclipseArmorImbuerScreen::new);')
 
-# Real original AMRecipes recipe ACA / OPO / OOO, A=Altar,
-# C=stained glass wildcard, O=Obsidian, P=end portal frame (legacy).
-# Keep exact recipe sequence but avoid fabricating an obtainable surrogate:
-# the vanilla end portal frame is creative/admin-only in Survival.
+# 1.10.2 AMRecipes exact shape: ACA / OPO / OOO.
+# MCP mappings verified: field_150404_cg=CARPET, field_150381_bn=ENCHANTING_TABLE.
+# C is the original carpet metadata wildcard (all 16 colors).
+# A is the actual Crafting Altar, O obsidian. This is Survival-craftable.
 put("common/init/EclipseArmorImbuerCraftingEvidence.java",r"""package com.github.minecraftschurlimods.arsmagicalegacy.common.init;
-/** Historical shaped recipe ACA / OPO / OOO preserved in the CP5 audit.
- * O=Obsidian, A=Crafting Altar, C=stained glass any color,
- * P=End Portal Frame: unobtainable in ordinary Minecraft Survival.
- * A fabricated craft recipe would misrepresent original survival parity.
+/** Original 1.10.2 ShapedOreRecipe ACA / OPO / OOO:
+ * O=obsidian, A=Crafting Altar, C=carpet wildcard, P=enchanting table.
+ * MCP 1.10.2 field_150404_cg=carpet, field_150381_bn=enchanting_table.
  */
 public final class EclipseArmorImbuerCraftingEvidence {
     public static final String[] HISTORICAL_PATTERN={"ACA","OPO","OOO"};
     private EclipseArmorImbuerCraftingEvidence(){}
 }
 """)
+# Actual Forge data recipe; Minecraft 1.20.1 wool_carpets corresponds
+# to the wildcard 1.10.2 Blocks.CARPET metadata 32767.
+recipe=gen/"recipes/armor_imbuer.json"
+if recipe.exists():raise RuntimeError("Armor Imbuer original crafting collision")
+recipe.parent.mkdir(parents=True,exist_ok=True)
+recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
+    "pattern":["ACA","OPO","OOO"],
+    "key":{"A":{"item":"arsmagicalegacy:altar_core"},
+           "C":{"tag":"minecraft:wool_carpets"},
+           "O":{"item":"minecraft:obsidian"},
+           "P":{"item":"minecraft:enchanting_table"}},
+    "result":{"item":"arsmagicalegacy:armor_imbuer"}},indent=2)+"\n")
 # A visible, stable Forge block model and drops; original infuser machine
 # textures are staged for fidelity extraction in a follow-up source patch.
 for name in ("armor_imbuer","armor_imbuer_active"):
