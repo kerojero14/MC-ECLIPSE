@@ -66,6 +66,16 @@ s=replace_once(s,
     "case 0->progress;case 1->getModifiedCookTime();default->0;",
     "Calefactor screen progress")
 s=replace_once(s,
+    """    @Override public boolean canPlaceItem(int slot,ItemStack stack){
+        return slot!=OUTPUT;
+    }""",
+    """    @Override public boolean canPlaceItem(int slot,ItemStack stack){
+        if(slot==OUTPUT)return false;
+        if(slot>=2)return stack.is(AMItems.CHARGE_FOCUS.get())
+                         ||stack.is(AMItems.MANA_FOCUS.get());
+        return true;
+    }""","Calefactor focus slot restriction")
+s=replace_once(s,
     "if(slot<INPUTS && !ItemStack.isSameItemSameTags(previous,value))progress=0;",
     "if(slot!=OUTPUT && !ItemStack.isSameItemSameTags(previous,value))progress=0;",
     "Calefactor focus update")
@@ -182,9 +192,20 @@ s=s[:first]+"""        // Exact 9 historical slots: one furnace input, one outpu
             @Override public boolean mayPlace(ItemStack stack){return false;}
         });
         for(int slot=2;slot<9;slot++)
-            addSlot(new Slot(machine,slot,18+(slot-2)*21,61));
+            addSlot(new Slot(machine,slot,18+(slot-2)*21,61){
+                @Override public boolean mayPlace(ItemStack stack){
+                    return stack.is(AMItems.CHARGE_FOCUS.get())
+                        || stack.is(AMItems.MANA_FOCUS.get());
+                }
+            });
 """+s[last:]
-s=replace_once(s,"moveItemStackTo(moving,0,5,false)","moveItemStackTo(moving,0,1,false)","Calefactor shift click")
+s=replace_once(s,"moveItemStackTo(moving,0,5,false)",
+    "moveItemStackTo(moving,0,1,false)","Calefactor shift click")
+s=replace_once(s,
+    "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMMenuTypes;",
+    "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMMenuTypes;\\n"
+    "import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMItems;",
+    "Calefactor focus menu imports")
 menu.write_text(s,encoding="utf-8")
 
 screen_src=java/"client/gui/EclipseEssenceRefinerScreen.java"
