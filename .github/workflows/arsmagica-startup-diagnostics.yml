@@ -995,6 +995,24 @@ jobs:
           python3 arsmagica-fixes/v105c_cp5_last_two_creative.py arsmagica-upstream
           python3 arsmagica-fixes/test_v105_cp5_last_two_machines.py arsmagica-upstream
 
+      - name: CP5 v1.06 real loaded-neighbor Workbench inventory import
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v106_cp5_workbench_adjacent_inventory.py arsmagica-fixes/v106b_cp5_workbench_adjacent_gametests.py arsmagica-fixes/test_v106_cp5_workbench_adjacency.py
+          python3 arsmagica-fixes/v106_cp5_workbench_adjacent_inventory.py arsmagica-upstream
+          python3 arsmagica-fixes/v106b_cp5_workbench_adjacent_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v106_cp5_workbench_adjacency.py arsmagica-upstream
+
+      - name: CP5 v1.07 actually lock remembered Workbench recipes on menu and preserve NBT
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v107_cp5_workbench_recipe_lock.py arsmagica-fixes/v107b_cp5_workbench_memory_gametests.py arsmagica-fixes/test_v107_cp5_workbench_fidelity.py
+          python3 arsmagica-fixes/v107_cp5_workbench_recipe_lock.py arsmagica-upstream
+          python3 arsmagica-fixes/v107b_cp5_workbench_memory_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v107_cp5_workbench_fidelity.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
