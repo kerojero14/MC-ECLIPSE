@@ -69,7 +69,8 @@ for old,new in [
     ("energy(level, origin, 12)", "energy(level, origin, originalOperationCost(10))"),
     ("energy(level,origin,8)", "energy(level,origin,originalOperationCost(11))"),
 ]:
-    if s.count(old)!=1:raise RuntimeError("v1.08 source-call drift "+old+" count="+str(s.count(old)))
+    expected=2 if (old=="energy(level, origin, 12)" and "originalOperationCost(5)" in new) or (old=="energy(level, origin, 4)" and "originalOperationCost(8)" in new) else 1
+    if s.count(old)!=expected:raise RuntimeError("v1.08 source-call drift "+old+" count="+str(s.count(old))+" expected="+str(expected))
     s=s.replace(old,new,1)
 
 start="    private static boolean progeny(ServerLevel level, BlockPos origin) {"
