@@ -93,8 +93,16 @@ for item in ("WORKBENCH_CRAFT_UPGRADE","WORKBENCH_STORAGE_UPGRADE"):
 
 dec_recipe=json.loads((generated/"recipes/arcane_deconstructor.json").read_text())
 assert dec_recipe["pattern"]==["IGR","WDW","WWW"]
+assert dec_recipe["key"]["I"]["item"]=="arsmagicalegacy:standard_focus"
+assert dec_recipe["key"]["R"]["item"]=="arsmagicalegacy:pure_essence_core"
+assert dec_recipe["key"]["W"]["item"]=="arsmagicalegacy:witchwood_planks"
+assert dec_recipe["key"]["D"]["item"]=="arsmagicalegacy:deficit_crystal"
+assert dec_recipe["key"]["G"]["item"]=="minecraft:glass"
 wb_recipe=json.loads((generated/"recipes/magicians_workbench.json").read_text())
 assert wb_recipe["pattern"]==["COC","SWS","LHL"]
+assert wb_recipe["key"]["O"]["item"]=="minecraft:white_carpet"
+assert wb_recipe["key"]["S"]["tag"]=="minecraft:wooden_slabs"
+assert wb_recipe["key"]["W"]["tag"]=="minecraft:logs"
 craft_upgrade=json.loads((generated/"recipes/workbench_craft_upgrade.json").read_text())
 assert craft_upgrade["type"]=="minecraft:crafting_shapeless"
 assert len(craft_upgrade["ingredients"])==5
@@ -126,7 +134,8 @@ report={
  "machinePortsWritten":6,"originalMachineCount":6,
  "cp5ForgeTestsAuthored":32,
  "newForgeTestsInThisBatch":10,
- "historicalRecipeDisassembly":"vanilla/Forge crafting only; spell refund still open",
+ "historicalRecipeDisassembly":"only authentic one-result vanilla/Forge crafting recipes; spell NBT refund still open",
+ "recipeIngredientsValidatedAgainstOriginalJAR":True,
  "historicalWorkbench":"two crafting grids/storage/memory; adjacent inventory sourcing and 3D drawers still open",
  "compiledWithForge":False,"forgeGameTestsExecuted":False,
  "survivalMultiplayerAccepted":False,"jarBuilt":False,
