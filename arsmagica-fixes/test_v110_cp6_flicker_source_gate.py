@@ -40,7 +40,7 @@ assert "a.getAge()==0" in java
 assert "originalOperationCost(12)" in java
 assert "spawnChildFromBreeding" not in java
 assert "a.canMate(b)" not in java # pre-1.20 canMate requires already in love
-assert java.count("originalOperationCost(11)")>=2 # method + real power debit
+assert java.count("originalOperationCost(11)")>=1 # real Paid PackedEarth call; rule switch uses case 11
 packed=java[java.index("    private static boolean packedEarth("):
             java.index("    /** Original FlickerOperatorProgeny.DoOperation")]
 for needle in (
