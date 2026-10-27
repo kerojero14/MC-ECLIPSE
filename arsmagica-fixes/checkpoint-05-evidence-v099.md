@@ -20,7 +20,7 @@ Original-JAR `ArsMagica2-1.10.2-1.5.1-19.jar`, SHA256 `0f2ee1fd09b7b22f44ea42501
 ## Was neu im CP5-Calefactor-Patch vorhanden ist
 
 - **Blockregistrierung** `arsmagicalegacy:calefactor`, BlockEntity-Type, BlockItem, 9-Slot-Menü und tatsächlich mit Forge ClientInit registrierter Screen, Server-Ticker.
-- **Historische Slots:** `0` Input, `1` Output, `2..8` sieben Fokusplätze. Ausgabe kann nicht manuell überschrieben werden; Slot- und Playerinventar sind mit Shift-Klick verbunden.
+- **Historische Slots:** `0` Input, `1` Output, `2..8` sieben Fokusplätze. Die Fokusplätze akzeptieren im GUI **und über ItemHandler-Automation ausschließlich echte Charge-/Mana-Foci**, keine beliebigen Materialien. Ausgabe kann nicht manuell überschrieben werden; Slot- und Playerinventar sind mit Shift-Klick verbunden.
 - **Vanilla-FurnaceRecipes:** Der Server ermittelt Schmelzergebnisse über den tatsächlichen Minecraft-1.20.1-`RecipeManager` und `RecipeType.SMELTING`, statt eigene frei erfundene Schmelztabellen zu verwenden.
 - **Historische Kochzeit:** 220 Spielticks ohne Fokus. Jede eingesetzte echte Charge Focus halbiert diese Basiszeit, Minimum 1 Tick.
 - **Historischer Strom:** 0,85 Etherium je Tick; Charge Focus multipliziert Kosten je Tick um 2,25, Mana Focus multipliziert je Tick um 0,5. Der Port rechnet in **Milli-Etherium**, nicht grob gerundeten Ganzzahlen, und speichert den Rest über mehrere Rezepte, Fokuswechsel, Chunk-Unload und Neustart. Das Grundschmelzen kostet **187 Etherium je 220-Tick-Rezept**.
@@ -50,3 +50,7 @@ Der historische Calefactor hat über das Standard-Schmelzen hinaus Extras, die n
 Beide **manuell startbaren** GitHub-Workflows führen diese Scripts **nach** v0.98 und vor den statischen Gesamtprüfungen aus. GitHub-Actions-Push/PR-Trigger bleiben wie gewünscht pausiert. Die JAR wird erst zum Projektabschluss kompiliert.
 
 **Nächster CP5-Batch:** Armor Imbuer mit historisch korrekter Imbue-Infusion, echten Rüstungsattributen, Stage-/Etherium-Daten und GUI; parallel originale Calefactor-Sonderbonus- und GUI-Politur.
+
+## Originalitätsnachweis (zusätzlich verifiziert)
+
+Die beiden Quell-Dateien `arsmagica-fixes/assets/original_block_calefactor_64x32.b64` und `original_focus_machinery_charge.b64` stimmen inklusive abschließendem Zeilenumbruch **bytegenau** mit den direkt aus der Nutzer-JAR erzeugten Base64-Texten überein; geprüft mittels Git-Blob-SHA1. Das dekodierende Texture-Skript prüft zudem die PNG-SHA256s, bevor irgendeine neue Forge-Textur geschrieben wird. Die neuen Java-/Forge-Funktionen sind weiterhin **nicht kompiliert oder im Spiel ausgeführt**.
