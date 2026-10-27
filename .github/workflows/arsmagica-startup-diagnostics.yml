@@ -1069,6 +1069,14 @@ jobs:
           python3 arsmagica-fixes/v126_cp6_lure_original_power_storage.py arsmagica-upstream
           python3 arsmagica-fixes/v127_cp6_lure_energy_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v127_cp6_lure_energy_source.py arsmagica-upstream
+          # CP6 AI, actual original 3D model, special affinity operators and full jar animations
+          python3 -m py_compile arsmagica-fixes/v128_cp6_original_flicker_ai.py arsmagica-fixes/v129_cp6_original_flicker_3d_animation.py arsmagica-fixes/v130_cp6_affinity_masks_and_effects.py arsmagica-fixes/v131_cp6_full_original_jar_animation.py arsmagica-fixes/v132_cp6_ai_affinity_gametests.py arsmagica-fixes/test_v133_cp6_implementation_gate.py
+          python3 arsmagica-fixes/v128_cp6_original_flicker_ai.py arsmagica-upstream
+          python3 arsmagica-fixes/v129_cp6_original_flicker_3d_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v130_cp6_affinity_masks_and_effects.py arsmagica-upstream
+          python3 arsmagica-fixes/v131_cp6_full_original_jar_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v132_cp6_ai_affinity_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v133_cp6_implementation_gate.py arsmagica-upstream
           # The alternative v113-v119 Flicker patch series is intentionally
           # not applied here: it registers identical items/entities/menus
           # and has conflicting version guards. Use the unified v113-v123
