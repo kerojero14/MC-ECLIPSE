@@ -1061,6 +1061,10 @@ jobs:
           python3 arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-upstream
           python3 arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v124_cp6_habitat_nbt_and_light_safety.py arsmagica-fixes/v125_cp6_persistence_gametests.py arsmagica-fixes/test_v125_cp6_final_source_gate.py
+          python3 arsmagica-fixes/v124_cp6_habitat_nbt_and_light_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v125_cp6_persistence_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v125_cp6_final_source_gate.py arsmagica-upstream
           # The alternative v113-v119 Flicker patch series is intentionally
           # not applied here: it registers identical items/entities/menus
           # and has conflicting version guards. Use the unified v113-v123
