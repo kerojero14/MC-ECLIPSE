@@ -1013,6 +1013,28 @@ jobs:
           python3 arsmagica-fixes/v107b_cp5_workbench_memory_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v107_cp5_workbench_fidelity.py arsmagica-upstream
 
+      - name: CP6 v1.08 original 13 Flicker Etherium operation costs and historic breeding
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v108_cp6_original_flicker_costs_progeny.py
+          python3 arsmagica-fixes/v108_cp6_original_flicker_costs_progeny.py arsmagica-upstream
+
+      - name: CP6 v1.09 transactional Packed Earth no-dupe and loaded-chunk integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v109_cp6_packed_earth_transaction.py
+          python3 arsmagica-fixes/v109_cp6_packed_earth_transaction.py arsmagica-upstream
+
+      - name: CP6 v1.10 five Forge original Flicker GameTests and source-only acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v110_cp6_flicker_original_gametests.py arsmagica-fixes/test_v110_cp6_flicker_source_gate.py
+          python3 arsmagica-fixes/v110_cp6_flicker_original_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v110_cp6_flicker_source_gate.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
