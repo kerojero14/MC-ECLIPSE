@@ -119,7 +119,15 @@ import net.minecraftforge.fml.common.Mod;
 public final class EclipseFlickerRenderRegistration {
     private EclipseFlickerRenderRegistration(){}
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event){
-        event.registerEntityRenderer(AMEntities.ECLIPSE_FLICKER.get(),BatRenderer::new);
+        // BatRenderer accepts Bat; Flicker is its subclass. The
+        // explicit generic adapter avoids Java's invariant type mismatch.
+        event.registerEntityRenderer(AMEntities.ECLIPSE_FLICKER.get(),
+            ctx -> {
+                @SuppressWarnings({"rawtypes","unchecked"})
+                net.minecraft.client.renderer.entity.EntityRenderer<com.github.minecraftschurlimods.arsmagicalegacy.common.entity.EclipseFlickerEntity> adapted =
+                    (net.minecraft.client.renderer.entity.EntityRenderer)new BatRenderer(ctx);
+                return adapted;
+            });
     }
 }
 """,encoding="utf-8")
