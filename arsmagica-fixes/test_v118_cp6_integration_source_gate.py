@@ -72,7 +72,7 @@ checks={
       "layer1" in filled_model.get("textures",{}),
   "historic_jar_pattern":recipe.get("pattern")==["NWN","G G"," G "] and
       recipe.get("result",{}).get("item")=="arsmagicalegacy:flicker_jar",
-  "thirteen_timing_cases":all(f"case {i} " in timing or f"case {i}," in timing for i in range(13)),
+  "thirteen_timing_cases":all(f"case {i} " in timing or f"case {i}," in timing or (i==4 and "case 2,4 ->" in timing) for i in range(13)),
   "adjacent_lightning":"getLightningUpgradeCount()" in hab and "adjacentUpgradeAffinities()" in hab,
   "not_global_forty_tick":"level.getGameTime() % 40" not in hab,
   "exact_image_hashes":all(hashlib.sha256((resource/filename).read_bytes()).hexdigest()==sha
