@@ -518,12 +518,12 @@ add("client/ClientInit.java",
  '        MenuScreens.register(AMMenuTypes.MAGICIANS_WORKBENCH.get(), EclipseMagiciansWorkbenchScreen::new);')
 
 # Original AMRecipes COC/SWS/LHL, legacy ore dictionary:
-# C=craftingTableWood, O=carpet, S=wooden slab, W=logWood,
+# C=craftingTableWood, O=white carpet (historical meta0), S=wooden slab, W=logWood,
 # L=plankWood, H=chestWood.
 put(gen/"recipes/magicians_workbench.json",
  json.dumps({"type":"minecraft:crafting_shaped","pattern":["COC","SWS","LHL"],
  "key":{"C":{"item":"minecraft:crafting_table"},
-        "O":{"tag":"minecraft:wool_carpets"},
+        "O":{"item":"minecraft:white_carpet"},
         "S":{"tag":"minecraft:wooden_slabs"},
         "W":{"tag":"minecraft:logs"},
         "L":{"tag":"minecraft:planks"},
