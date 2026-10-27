@@ -1061,23 +1061,10 @@ jobs:
           python3 arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-upstream
           python3 arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py arsmagica-upstream
-          # CP6 v1.13–v1.18: actual jar/focus inventory, entities, GUI, historical timing and tests
-          python3 -m py_compile arsmagica-fixes/v113_cp6_habitat_slot_jar.py arsmagica-fixes/v114_cp6_lure_flicker_capture.py arsmagica-fixes/v115_cp6_habitat_menu_original_assets.py
-          python3 -m py_compile arsmagica-fixes/v116_cp6_jar_recipe_gametests.py arsmagica-fixes/v117_cp6_filled_jar_visual_creative.py arsmagica-fixes/v118_cp6_historical_timing_upgrades.py
-          python3 -m py_compile arsmagica-fixes/v118b_cp6_timing_gametests.py arsmagica-fixes/test_v118_cp6_integration_source_gate.py
-          python3 arsmagica-fixes/v113_cp6_habitat_slot_jar.py arsmagica-upstream
-          python3 arsmagica-fixes/v114_cp6_lure_flicker_capture.py arsmagica-upstream
-          python3 arsmagica-fixes/v115_cp6_habitat_menu_original_assets.py arsmagica-upstream
-          python3 arsmagica-fixes/v116_cp6_jar_recipe_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/v117_cp6_filled_jar_visual_creative.py arsmagica-upstream
-          python3 arsmagica-fixes/v118_cp6_historical_timing_upgrades.py arsmagica-upstream
-          python3 arsmagica-fixes/v118b_cp6_timing_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v118_cp6_integration_source_gate.py arsmagica-upstream
-          # CP6 v1.19 – migration and corrupted-NBT protections
-          python3 -m py_compile arsmagica-fixes/v119_cp6_habitat_nbt_migration.py arsmagica-fixes/v119b_cp6_habitat_migration_gametests.py arsmagica-fixes/test_v119_cp6_migration_source_gate.py
-          python3 arsmagica-fixes/v119_cp6_habitat_nbt_migration.py arsmagica-upstream
-          python3 arsmagica-fixes/v119b_cp6_habitat_migration_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v119_cp6_migration_source_gate.py arsmagica-upstream
+          # The alternative v113-v119 Flicker patch series is intentionally
+          # not applied here: it registers identical items/entities/menus
+          # and has conflicting version guards. Use the unified v113-v123
+          # implementation above; archived alternate scripts remain as references.
 
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
