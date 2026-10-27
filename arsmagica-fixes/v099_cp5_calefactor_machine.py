@@ -253,6 +253,16 @@ recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
         "V":{"item":"arsmagicalegacy:vinteum_dust"}},
  "result":{"item":"arsmagicalegacy:calefactor"}},indent=2)+"\n")
 
+# Exact original ItemFocusCharge.getRecipeItems(): "CFC", F=Standard Focus,
+# C=vanilla GLASS (1.10.2 Blocks.field_150359_w).
+focus_recipe=generated/"recipes/charge_focus.json"
+if focus_recipe.exists():raise RuntimeError("Original Charge Focus recipe collision")
+focus_recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
+    "pattern":["CFC"],
+    "key":{"C":{"item":"minecraft:glass"},
+           "F":{"item":"arsmagicalegacy:standard_focus"}},
+    "result":{"item":"arsmagicalegacy:charge_focus"}},indent=2)+"\n")
+
 # Reuse the refiner's existing oriented/activated block-model architecture;
 # the original Calefactor artwork is installed by the v0.99b texture layer.
 ref_state=json.loads((assets/"blockstates/essence_refiner.json").read_text())
