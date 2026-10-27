@@ -12,4 +12,10 @@ s=s.replace(old,old+"\n"
     "            event.accept(AMItems.ARCANE_RECONSTRUCTOR);\n"
     "            event.accept(AMItems.ARMOR_IMBUER);",1)
 java.write_text(s,encoding="utf-8")
+props=root/"gradle.properties"
+version=props.read_text(encoding="utf-8")
+if version.count("mod_version=1.5.0-restored.101")!=1:
+    raise RuntimeError("CP5 v1.02 must follow Armor Imbuer v1.01")
+props.write_text(version.replace("mod_version=1.5.0-restored.101",
+                                 "mod_version=1.5.0-restored.102"),encoding="utf-8")
 print("PASS CP5 both real Forge machines visible in original mod Creative device tab")
