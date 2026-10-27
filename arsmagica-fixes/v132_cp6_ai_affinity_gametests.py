@@ -90,7 +90,7 @@ public final class EclipseCP6FinalAIAndAffinityGameTests {
         if(entity==null){h.fail("Failed to construct registered Flicker");return;}
         entity.moveTo(h.absolutePos(POS).getX()+.5,
                 h.absolutePos(POS).getY()+1.5,
-                h.absolutePos(POS).getZ()+.5);
+                h.absolutePos(POS).getZ()+.5,0,0);
         entity.setFlickerAffinity("lightning");
         CompoundTag saved=new CompoundTag();
         entity.saveWithoutId(saved);
