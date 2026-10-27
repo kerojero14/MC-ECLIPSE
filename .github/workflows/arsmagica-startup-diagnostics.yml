@@ -870,6 +870,42 @@ jobs:
           python3 arsmagica-fixes/v097_cp4_original_full_conduit_atlases.py arsmagica-upstream
           python3 arsmagica-fixes/test_v097_cp4_final_source_gate.py arsmagica-upstream
 
+      - name: CP5 v0.98 original Essence Refiner 25 machine recipes and Core tiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098_cp5_original_refiner_recipes.py
+          python3 arsmagica-fixes/v098_cp5_original_refiner_recipes.py arsmagica-upstream
+
+      - name: CP5 v0.98 real Essence Refiner block entity inventory and 400-tick GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098b_cp5_refiner_machine.py
+          python3 arsmagica-fixes/v098b_cp5_refiner_machine.py arsmagica-upstream
+
+      - name: CP5 v0.98 original Refiner textures High Core Pure Core and Deficit Crystal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098c_cp5_refiner_textures.py
+          python3 arsmagica-fixes/v098c_cp5_refiner_textures.py arsmagica-upstream
+
+      - name: CP5 v0.98 seven Forge GameTests for real Core manufacturing and Etherium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098d_cp5_refiner_gametests.py
+          python3 arsmagica-fixes/v098d_cp5_refiner_gametests.py arsmagica-upstream
+
+      - name: CP5 v0.98 Creative items and source fidelity check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098e_cp5_refiner_creative.py arsmagica-fixes/test_v098_cp5_refiner.py
+          python3 arsmagica-fixes/v098e_cp5_refiner_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v098_cp5_refiner.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
