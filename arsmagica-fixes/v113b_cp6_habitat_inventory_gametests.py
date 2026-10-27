@@ -11,7 +11,8 @@ out.write_text("""package com.github.minecraftschurlimods.arsmagicalegacy.test;
 
 import com.github.minecraftschurlimods.arsmagicalegacy.common.block.flicker.FlickerHabitatBlockEntity;
 import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMBlocks;
-import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMItems;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -57,7 +58,7 @@ public final class EclipseCP6HabitatSlotGameTests {
     @GameTest(template="empty",batch="eclipse_cp6_habitat_inventory")
     public static void singleSlotCanExtractInstalledFocus(GameTestHelper h) {
         var handler=place(h).getOriginalOperatorSlot();
-        ItemStack focus=new ItemStack(AMItems.FLICKER_FOCUS.get());
+        ItemStack focus=new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("arsmagicalegacy","flicker_focus")));
         ItemStack overflow=handler.insertItem(0,focus,false);
         ItemStack extracted=handler.extractItem(0,1,false);
         if(!overflow.isEmpty() || extracted.isEmpty()
@@ -70,7 +71,7 @@ public final class EclipseCP6HabitatSlotGameTests {
     @GameTest(template="empty",batch="eclipse_cp6_habitat_inventory")
     public static void focusPersistsThroughBlockEntityNbt(GameTestHelper h) {
         var first=place(h);
-        var item=new ItemStack(AMItems.FLICKER_FOCUS.get());
+        var item=new ItemStack(ForgeRegistries.ITEMS.getValue(new ResourceLocation("arsmagicalegacy","flicker_focus")));
         item.getOrCreateTag().putInt("eclipse_flicker_operator",5);
         if(!first.getOriginalOperatorSlot().insertItem(0,item,false).isEmpty()){
             h.fail("Could not insert valid focus");return;
