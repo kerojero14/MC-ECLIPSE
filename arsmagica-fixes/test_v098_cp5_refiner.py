@@ -62,15 +62,16 @@ assert "new SimpleContainer(9)" in menu
 assert "index<9" in menu
 assert "AbstractContainerScreen<EclipseEssenceRefinerMenu>" in screen
 assert "menu.getProgressPixels()" in screen
-checks={
-    "common/init/AMBlocks.java":"RegistryObject<EclipseEssenceRefinerBlock> ESSENCE_REFINER",
-    "common/init/AMItems.java":'registerBlockItem64(AMBlocks.ESSENCE_REFINER)',
-    "common/init/AMItems.java":'registerItem64("high_essence_core")',
-    "common/init/AMBlockEntities.java":"BlockEntityType<EclipseEssenceRefinerBlockEntity>",
-    "common/init/AMMenuTypes.java":"MenuType<EclipseEssenceRefinerMenu>",
-    "client/ClientInit.java":"MenuScreens.register(AMMenuTypes.ESSENCE_REFINER.get(), EclipseEssenceRefinerScreen::new)"
-}
-for path,term in checks.items():
+checks=[
+    ("common/init/AMBlocks.java","RegistryObject<EclipseEssenceRefinerBlock> ESSENCE_REFINER"),
+    ("common/init/AMItems.java","registerBlockItem64(AMBlocks.ESSENCE_REFINER)"),
+    ("common/init/AMItems.java",'registerItem64("high_essence_core")'),
+    ("common/init/AMItems.java",'registerItem64("deficit_crystal")'),
+    ("common/init/AMBlockEntities.java","BlockEntityType<EclipseEssenceRefinerBlockEntity>"),
+    ("common/init/AMMenuTypes.java","MenuType<EclipseEssenceRefinerMenu>"),
+    ("client/ClientInit.java","MenuScreens.register(AMMenuTypes.ESSENCE_REFINER.get(), EclipseEssenceRefinerScreen::new)")
+]
+for path,term in checks:
     assert term in (src/path).read_text(encoding="utf-8"),(path,term)
 for name,sha in {
 "block/essence_refiner_side.png":"5c0d6ffcb31bae360ab1ff2df52fd751f1c8d986961208984670654b04483091",
@@ -90,5 +91,12 @@ assert (assets/"models/item/essence_refiner.json").exists()
 suite=root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseCP5EssenceRefinerGameTests.java"
 assert suite.exists()
 assert suite.read_text().count('@GameTest(template="empty"')==7
+creative=(src/"common/init/EclipseOriginalCreativeVisibility.java").read_text()
+for marker in ("event.accept(AMItems.ESSENCE_REFINER)",
+               "event.accept(AMItems.BASE_ESSENCE_CORE)",
+               "event.accept(AMItems.HIGH_ESSENCE_CORE)",
+               "event.accept(AMItems.PURE_ESSENCE_CORE)",
+               "event.accept(AMItems.DEFICIT_CRYSTAL)"):
+    assert marker in creative,marker
 assert "mod_version=1.5.0-restored.98" in (root/"gradle.properties").read_text()
 print("PASS CP5 v0.98 Essence Refiner REAL Block/BE/Menu/Screen, exact 25 original recipes, 7 original art hashes, 7 authored Forge GameTests. Uncompiled.")
