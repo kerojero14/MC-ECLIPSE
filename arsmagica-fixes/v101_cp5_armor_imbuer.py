@@ -365,8 +365,6 @@ recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
 # textures are staged for fidelity extraction in a follow-up source patch.
 for name in ("armor_imbuer","armor_imbuer_active"):
     target=assets/"models/block"/(name+".json")
-    put("client/gui/IGNORE_DO_NOT_CREATE.java" if False else
-        "common/block/imbuer/IGNORE_DO_NOT_CREATE.java","") if False else None
     if target.exists():raise RuntimeError("Armor model collision")
     target.write_text(json.dumps({"parent":"minecraft:block/cube_all",
         "textures":{"all":"arsmagicalegacy:block/armor_imbuer_top"}},indent=2)+"\n")
