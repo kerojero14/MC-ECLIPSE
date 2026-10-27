@@ -505,9 +505,12 @@ recipe=generated/"recipes/essence_refiner.json"
 if recipe.exists():raise RuntimeError("Existing Essence Refiner Forge crafting recipe")
 recipe.parent.mkdir(parents=True,exist_ok=True)
 recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
-    "pattern":["SVS","VAV","SVS"],
-    "key":{"S":{"item":"minecraft:stone"},
-           "V":{"item":"arsmagicalegacy:vinteum_dust"},
+    # Exact 1.10.2 AMRecipes bytecode: PDP / OAO / PPP.
+    # P=plankWood, D=gemDiamond, O=obsidian, A=arcaneAsh.
+    "pattern":["PDP","OAO","PPP"],
+    "key":{"P":{"tag":"minecraft:planks"},
+           "D":{"item":"minecraft:diamond"},
+           "O":{"item":"minecraft:obsidian"},
            "A":{"item":"arsmagicalegacy:arcane_ash"}},
     "result":{"item":"arsmagicalegacy:essence_refiner"}},indent=2)+"\n")
 # Historical BlockEssenceRefiner model = oriented front, sides and top.
