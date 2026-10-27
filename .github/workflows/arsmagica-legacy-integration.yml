@@ -959,6 +959,42 @@ jobs:
           python3 arsmagica-fixes/v102c_cp5_two_machines_creative.py arsmagica-upstream
           python3 arsmagica-fixes/test_v102_cp5_two_machines.py arsmagica-upstream
 
+      - name: CP5 v1.03 original Arcane Deconstructor 16-slot real DARK Etherium reverse-crafting
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v103_cp5_arcane_deconstructor.py
+          python3 arsmagica-fixes/v103_cp5_arcane_deconstructor.py arsmagica-upstream
+
+      - name: CP5 v1.04 real Magicians Workbench 48-slot dual crafting and storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v104_cp5_magicians_workbench.py
+          python3 arsmagica-fixes/v104_cp5_magicians_workbench.py arsmagica-upstream
+
+      - name: CP5 v1.05 ten real Deconstructor and Workbench Forge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105_cp5_last_two_gametests.py
+          python3 arsmagica-fixes/v105_cp5_last_two_gametests.py arsmagica-upstream
+
+      - name: CP5 v1.05 verified original Deconstructor Workbench and upgrade textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105b_cp5_original_last_machine_textures.py
+          python3 arsmagica-fixes/v105b_cp5_original_last_machine_textures.py arsmagica-upstream
+
+      - name: CP5 v1.05 Creative visibility and six-machine source-only acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105c_cp5_last_two_creative.py arsmagica-fixes/test_v105_cp5_last_two_machines.py
+          python3 arsmagica-fixes/v105c_cp5_last_two_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v105_cp5_last_two_machines.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
