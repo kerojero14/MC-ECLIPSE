@@ -832,6 +832,41 @@ jobs:
           python3 arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v092_cp4_comparator.py arsmagica-upstream
 
+      - name: CP4 v0.93 correct original Conduit relay/request and six-facing Redstone rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v093_cp4_original_conduit_semantics.py arsmagica-fixes/v093_cp4_original_conduit_gametests.py arsmagica-fixes/test_v093_cp4_original_conduit.py
+          python3 arsmagica-fixes/v093_cp4_original_conduit_semantics.py arsmagica-upstream
+          python3 arsmagica-fixes/v093_cp4_original_conduit_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v093_cp4_original_conduit.py arsmagica-upstream
+
+      - name: CP4 v0.94 original five-part 3D Conduit with animated crystal Forge BER
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v094_cp4_conduit_3d_renderer.py arsmagica-fixes/test_v094_cp4_conduit_3d.py
+          python3 arsmagica-fixes/v094_cp4_conduit_3d_renderer.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v094_cp4_conduit_3d.py arsmagica-upstream
+
+      - name: CP4 v0.95 original PowerNode squared-distance weighted routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v095_cp4_weighted_astar.py arsmagica-fixes/v095_cp4_weighted_path_gametests.py arsmagica-fixes/test_v095_cp4_weighted_astar.py
+          python3 arsmagica-fixes/v095_cp4_weighted_astar.py arsmagica-upstream
+          python3 arsmagica-fixes/v095_cp4_weighted_path_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v095_cp4_weighted_astar.py arsmagica-upstream
+
+      - name: CP4 v0.96 restore provider capability after chunk reload and battery chaining
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v096_cp4_generator_revival_and_chaining.py arsmagica-fixes/v096_cp4_revival_chaining_gametests.py arsmagica-fixes/test_v096_cp4_generators.py
+          python3 arsmagica-fixes/v096_cp4_generator_revival_and_chaining.py arsmagica-upstream
+          python3 arsmagica-fixes/v096_cp4_revival_chaining_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v096_cp4_generators.py arsmagica-upstream
+
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
         run: |
