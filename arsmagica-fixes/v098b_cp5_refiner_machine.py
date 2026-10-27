@@ -79,6 +79,8 @@ public final class EclipseEssenceRefinerBlock extends BaseEntityBlock {
     }
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,
                                            Player player,InteractionHand hand,BlockHitResult hit){
+        // Crystal Wrench (and other used-on-block items) must receive useOn.
+        if(!player.getItemInHand(hand).isEmpty())return InteractionResult.PASS;
         if(!level.isClientSide()
           && level.getBlockEntity(pos) instanceof EclipseEssenceRefinerBlockEntity entity
           && player instanceof ServerPlayer){
@@ -180,8 +182,9 @@ public final class EclipseEssenceRefinerBlockEntity
     @Override public void setItem(int slot,ItemStack value){
         if(slot<0||slot>=TOTAL_SLOTS)return;
         ItemStack previous=items.get(slot);
-        items.set(slot,value.copy());
-        if(value.getCount()>getMaxStackSize())value.setCount(getMaxStackSize());
+        ItemStack stored=value.copy();
+        if(stored.getCount()>getMaxStackSize())stored.setCount(getMaxStackSize());
+        items.set(slot,stored);
         if(slot<INPUTS && !ItemStack.isSameItemSameTags(previous,value))progress=0;
         setChanged();
     }
