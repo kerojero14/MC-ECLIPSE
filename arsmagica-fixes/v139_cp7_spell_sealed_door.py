@@ -238,9 +238,17 @@ public final class EclipseSpellSealedDoorBlock extends DoorBlock implements Enti
                 EclipseSpellSealedDoorBlockEntity.serverTick((ServerLevel)world,pos,sealed);
         };
     }
+    /** Original BlockSpellSealedDoor ignores redstone-neighbor changes.
+     * The door opens only after the complete spell-component sequence.
+     */
+    @Override public void neighborChanged(BlockState state,Level level,
+            BlockPos pos,net.minecraft.world.level.block.Block neighbor,
+            BlockPos from,boolean moving){
+        // Intentionally no vanilla DoorBlock powered-open logic.
+    }
     @Override public InteractionResult use(BlockState state,Level level,BlockPos pos,
         Player player,InteractionHand hand,BlockHitResult hit){
-        if(!player.isShiftKeyDown())return InteractionResult.PASS;
+        if(!player.isShiftKeyDown())return InteractionResult.CONSUME;
         BlockPos bottom=state.getValue(HALF)==DoubleBlockHalf.UPPER?pos.below():pos;
         if(level.isClientSide)return InteractionResult.SUCCESS;
         if(!level.hasChunkAt(bottom) ||
