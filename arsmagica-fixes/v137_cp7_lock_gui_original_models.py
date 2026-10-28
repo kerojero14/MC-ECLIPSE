@@ -226,9 +226,16 @@ for target in ("keystone_door","keystone_trapdoor"):
     path=recipe_root/"loot_tables/blocks"/(target+".json")
     path.parent.mkdir(parents=True,exist_ok=True)
     if path.exists():raise RuntimeError("duplicate CP7 loot "+str(path))
+    # Double-height DoorBlock must drop the item from LOWER only.
+    # Otherwise vanilla upper/lower destruction may double the drop.
+    conditions=[{"condition":"minecraft:survives_explosion"}]
+    if target=="keystone_door":
+        conditions.append({"condition":"minecraft:block_state_property",
+          "block":"arsmagicalegacy:keystone_door",
+          "properties":{"half":"lower"}})
     path.write_text(json.dumps({"type":"minecraft:block","pools":[{
         "rolls":1,"entries":[{"type":"minecraft:item","name":"arsmagicalegacy:"+target}],
-        "conditions":[{"condition":"minecraft:survives_explosion"}]}]},indent=2)+"\n",encoding="utf-8")
+        "conditions":conditions}]},indent=2)+"\n",encoding="utf-8")
 lang=root/"src/main/generated/assets/arsmagicalegacy/lang/en_us.json"
 ls=json.loads(lang.read_text(encoding="utf-8"))
 ls["block.arsmagicalegacy.keystone_door"]="Keystone Door"
