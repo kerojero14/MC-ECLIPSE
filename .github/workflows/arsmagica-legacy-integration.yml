@@ -1077,6 +1077,11 @@ jobs:
           python3 arsmagica-fixes/v131_cp6_full_original_jar_animation.py arsmagica-upstream
           python3 arsmagica-fixes/v132_cp6_ai_affinity_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v133_cp6_implementation_gate.py arsmagica-upstream
+          # CP7 Keystone Chest v1.33-1.35: 27 physical + 3 ghost rune slots, secure NBT, menu and protection
+          python3 -m py_compile arsmagica-fixes/v133_cp7_secure_keystone_chest.py arsmagica-fixes/v134_cp7_chest_gui_and_permissions.py arsmagica-fixes/v135_cp7_chest_gametests.py
+          python3 arsmagica-fixes/v133_cp7_secure_keystone_chest.py arsmagica-upstream
+          python3 arsmagica-fixes/v134_cp7_chest_gui_and_permissions.py arsmagica-upstream
+          python3 arsmagica-fixes/v135_cp7_chest_gametests.py arsmagica-upstream
           # The alternative v113-v119 Flicker patch series is intentionally
           # not applied here: it registers identical items/entities/menus
           # and has conflicting version guards. Use the unified v113-v123
