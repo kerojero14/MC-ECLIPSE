@@ -1098,7 +1098,11 @@ jobs:
           python3 arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-upstream
           python3 arsmagica-fixes/v144_cp7_portal_lifecycle_safety.py arsmagica-upstream
           python3 arsmagica-fixes/v145_cp7_security_regression_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v145_cp7_spell_gateway_source_gate.py arsmagica-upstream
+          # CP7 v1.46 (source only): fail-closed door, portal build-height guards.
+          # Prior v1.45 gate had obsolete assertions; run the corrected v1.46 gate.
+          python3 -m py_compile arsmagica-fixes/v146_cp7_lock_and_portal_safety.py arsmagica-fixes/test_v146_cp7_spell_gateway_source_gate.py
+          python3 arsmagica-fixes/v146_cp7_lock_and_portal_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v146_cp7_spell_gateway_source_gate.py arsmagica-upstream
           # CP7 v1.39-1.44: original spell-sealed sequence/GUI, safe keyed cross-dimension extension, craftable security blocks
           # v141_cp7_cross_dimension_keystone.py is an archived ALTERNATIVE and must NOT run alongside selected v141.
           python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/test_v144_cp7_spell_portal_source_gate.py
