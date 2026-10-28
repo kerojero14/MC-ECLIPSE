@@ -214,6 +214,13 @@ b="""        BlockPos destination=findDestination(level,pos,gate.code);
           || !target.getBlockState(feet.above()).getCollisionShape(target,feet.above()).isEmpty())
             return;
         LivingEntity passenger=occupants.get(0);
+        // Cross-dimensional transitions are limited to real ServerPlayers:
+        // vanilla Entity.changeDimension may create unintended Nether
+        // portals or move an untested mob before landing validation.
+        if(!(passenger instanceof net.minecraft.server.level.ServerPlayer player))
+            return;
+        if(!gate.canPlayerAccess(player) || !other.canPlayerAccess(player))
+            return;
         // Validate the bounding box in the TARGET dimension, not against
         // the caller's current world; abort rather than teleport into walls.
         if(!target.noCollision(passenger,
@@ -221,17 +228,12 @@ b="""        BlockPos destination=findDestination(level,pos,gate.code);
         if(EtheriumNetwork.take(level,pos,TELEPORT_ETHERIUM)!=TELEPORT_ETHERIUM)
             return;
         gate.cooldown=80;other.cooldown=80;
-        // ServerPlayer.teleportTo(ServerLevel,...) handles connection,
-        // respawn packet and level transition; generic LivingEntity
-        // uses Entity.changeDimension then relocates its new instance.
-        if(passenger instanceof net.minecraft.server.level.ServerPlayer player){
-            player.teleportTo(target,exit.x,exit.y,exit.z,
-                java.util.Set.of(),player.getYRot(),player.getXRot());
-        }else{
-            net.minecraft.world.entity.Entity transferred=passenger.changeDimension(target);
-            if(transferred!=null)
-                transferred.teleportTo(exit.x,exit.y,exit.z);
-        }
+        // ServerPlayer.teleportTo(ServerLevel, Set<RelativeMovement>, ...)
+        // synchronizes dimension, connection and client position. A failed
+        // transfer must not mark both endpoints as successfully consumed.
+        boolean arrived=player.teleportTo(target,exit.x,exit.y,exit.z,
+            java.util.Set.of(),player.getYRot(),player.getXRot());
+        if(!arrived)return;
         gate.deactivate();other.deactivate();"""
 if s.count(a)!=1:raise RuntimeError("v141 serverTick portal body drift")
 s=s.replace(a,b,1)
