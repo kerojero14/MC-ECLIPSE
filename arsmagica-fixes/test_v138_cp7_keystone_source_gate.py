@@ -78,6 +78,10 @@ checks={
       "keystone_door_upper":"d52aff7e949c293745c2933a0bcaa07a1862325c7b5567de87d9d95ddda3ef29",
       "keystone_trapdoor":"53cc950858e5f3db509d536085ec73a59bdfe94c1694aaea9885d6539c171606"
      }.items()),
+ "door_drop_only_lower_half":any(
+      c.get("condition")=="minecraft:block_state_property" and
+      c.get("properties",{}).get("half")=="lower"
+      for c in json.loads((root/"src/main/resources/data/arsmagicalegacy/loot_tables/blocks/keystone_door.json").read_text(encoding="utf-8"))["pools"][0]["conditions"]),
  "door_64_states_trapdoor_32_states":len(doorState["variants"])==64 and len(trapState["variants"])==32,
  "forge_gametests_12_staged":sum(
      (test/n).read_text(encoding="utf-8").count("@GameTest(") for n in tests)==12,
@@ -94,4 +98,4 @@ out.write_text(json.dumps({"checks":checks,
    "spell_sealed_door_implemented":False,
    "cp7_complete":False},indent=2)+"\n",encoding="utf-8")
 if bad:raise RuntimeError("CP7 v1.38 SOURCE GATE FAILED: "+str(bad))
-print("PASS CP7 v1.38: 24 static security/registry/resource checks, 12 unrun GameTests; CP7 NOT COMPLETE")
+print("PASS CP7 v1.38: 25 static security/registry/resource checks, 12 unrun GameTests; CP7 NOT COMPLETE")
