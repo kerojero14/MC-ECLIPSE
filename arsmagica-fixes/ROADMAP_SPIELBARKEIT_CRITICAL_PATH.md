@@ -1,0 +1,47 @@
+# MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
+**Stand:** 28. Oktober 2026, CP7 v1.47 als Quellcode. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
+
+## Harte Statusregeln
+- **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
+- **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
+- **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.47-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+
+## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
+| Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
+| --- | --- | --- | --- | --- | --- |
+| 1 | **PLAY-CP0: Bootstrap & Compile** | Upstream `version/1.20.1` + v0.36-Overlay und **alle Patches bis v1.47** in richtiger Reihenfolge installieren; Java-17-Forge-Build; Registry, Assets, Menus, Datapacks; Client und dedizierter Server starten. | CP0/CP15 | Kein Python-Drift, kein Java-Compilefehler, kein `Registry Object not present`, kein Client-/Server-Startcrash. | **OFFEN** |
+| 2 | **PLAY-CP1: Magischer Einstieg** | Arcane Compendium → Oculus öffnen/Forschung freischalten → Inscription Table speichern/finalisieren → Rezept über Buch und Feder → Crafting Altar → echten Spell als Item erhalten und wirken. | CP1/CP2/CP3 | Mindestens ein vollständiger normaler Survival-Durchlauf mit neuem Charakter, nach Relog weiterhin spielbar. Historische Oculus-/Inscription-Rechtsklick-Bugs ausdrücklich prüfen. | **SOURCE vorhanden, ABNAHME OFFEN** |
+| 3 | **PLAY-CP2: Spells als Gameplay** | Spell-Registry, Formen/Komponenten/Modifier, Mana/Burnout/XP, serverseitige Cast-Events, Treffer/Blockziele, Spell-Stack-NBT. Basis-Matrix: Touch+Heal, Projectile+Magic Damage, Dig, defensiver Spell, ein Modifier; negative/rechtegeprüfte Casts. | CP2 | Alle fünf echten Spellpfade ergeben den beabsichtigten Effekt (kein Dummy); kein falscher Ressourcenverbrauch, Duplizieren oder Crash. **Alle 79/19/21** erst für die vollständige Originaltreue, nicht zwingend für einen ersten Spieltest. | **SOURCE teilweise, ABNAHME OFFEN** |
+| 4 | **PLAY-CP3: Survival-Progression & Rezepte** | Alle Zutaten für den ersten Magiekreislauf erreichbar: Vinteum/Ores, Runen, Witchwood oder korrekte Alternativwege, buch-/maschinen-/altar-relevante Crafting-Rezepte; Loot und Worldgen beim neuen Weltstart. | CP3/CP13 | Ein neuer Spieler kann ohne Creative und ohne Cheats die Pflichtmaschinen und mindestens drei eigenständig entworfene Zauber herstellen. JEI/Recipe-Book zeigt gültige Pfade; keine unmöglichen Zutaten auf dem Pflichtweg. | **OFFEN** |
+| 5 | **PLAY-CP4: Crafting Altar + Etherium** | Richtiger Altaraufbau, strukturelle Tiers, geordnete Items/Rituale, Obelisk/Energiequelle, Verbrauch/Fehlschlag, Speicherung; falls benötigt über Mana Battery/Conduit zu Altar und Maschinen. | CP3/CP4/CP5 | Mehrere Rezepte vollständig, kein negativer Etheriumgewinn/Overdraw, Altar kann nach einem echten Weltneustart weiterarbeiten; Basis-Energieversorgung in Survival erreichbar. | **SOURCE vorhanden, ABNAHME OFFEN** |
+| 6 | **PLAY-CP5: Menüs/Inventare & Zugang** | Oculus, Inscription Table, Altar und alle zwingend benutzten Maschinen ohne Crash, mit echter GUI-Synchronisierung, Serverberechtigung, Slot-/NBT-Dauerhaftigkeit und sinnvoller Rezeptanzeige. | CP1/CP3/CP5/CP7 | Inventar öffnen (auch `E`), Shift-Klick, NBT-Item, Login/Logout, kaputte NBT-Daten und fehlende Schlüssel dürfen weder crashen noch duplizieren. Nicht verfügbare Zusatzsysteme dürfen keinen Pflichtfortschritt blockieren. | **SOURCE teilweise, ABNAHME OFFEN** |
+| 7 | **PLAY-CP6: Speichern & Multiplayer** | Spielerforschung, Skills, Spells, Mana/Etherium, BlockEntities, Altarfortschritt und registrierte Portale speichern; Chunk-Unload und Serverneustart; serverautoritatives 2-Spieler-Spiel. | CP1–7/CP15 | Welt speichern → Server neu starten → mit zwei Spielern weiterspielen; keine verlorenen Spells, Energie-Duplikation, unberechtigte Zugriffe oder Dimension-Sackgassen. | **OFFEN** |
+| 8 | **PLAY-CP7: Erste JAR-Abnahme** | Konsistente Forge-1.20.1-JAR, erforderliche Dependencies dokumentiert, Client-/Server-Smoke, normales Survival, kritische Regressionen abgeschlossen. | CP15 | Keine behauptete Spielbarkeit ohne erfolgreichen Build + echten Spieldurchlauf. **JAR-Erstellung erst nach dem von dir gewünschten Implementierungsabschluss**, nicht automatisch jetzt. | **OFFEN** |
+
+## P1 – Für eine VOLLWERTIGE Ars-Magica-Erfahrung, nicht zwingend für den ersten spielbaren Kern
+| Checkpoint | Inhalt | Warum nicht P0? |
+| --- | --- | --- |
+| **FULL-CP7: Keystone & Spell-Security** | Keystone Chest, Door, Trapdoor, Spell-Sealed Door, Rezepte und GUIs; Same-Dimension-Portale; optional Cross-Dimension; Schutz gegen Redstone, fehlende BE/NBT, Restart und 2-Spieler-Bypass. | Keine Voraussetzung, um den ersten Zauber zu lernen; **wenn die Blöcke ausgeliefert werden, müssen sie trotzdem sicher und funktionsfähig sein**. v1.47 quelltextseitig bearbeitet. |
+| **FULL-CP8: Werkzeuge & Foci** | Original Lesser/Standard/Greater Focus-Tiers, Spell-Sealed-Rezept ohne Ersatzstoffe, Staff/Bound Equipment, Phylactery und Rüstung. | Spezialausrüstung und Rezept-Fidelity; eine funktionierende Basis-Magie ist vorher möglich. |
+| **FULL-CP5: Maschinenparität** | Alle sechs historischen Maschinen mit vollständigen Sonder-NBT, Rezept-/Upgrade-/Etherium-Funktionen und historischer UI. | Maschinen mit Pflichtmaterialien gehören schon in PLAY-CP4; exotische Maschinenfunktionen können danach kommen. |
+| **FULL-CP6: Alle Flicker** | 13 Operatoren, KI, Lure/Habitat, Animationen, Transport/Filter/Affinitäten, Redstone, Multiplayer. | Zusatzautomatisierung, nicht Voraussetzung für Spell Crafting. |
+| **FULL-CP2/3: 1:1 Zauberparität** | Alle historisch vorhandenen Komponenten/Formen/Modifier, tatsächliche Semantik, sämtliche Originalrezeptfolgen mit Sondermaterialien und Negativtests. | Zentral für das Endziel „möglichst originalgetreu“, aber keine Voraussetzung für einen begrenzten ersten Survival-Spieltest. |
+| **FULL-CP9/10/11/12/13/14** | Guardian-/Bosskämpfe, Mobs/Beschwörungen, 32 Affinitätswirkungen, Broom/Air Sled, alle Biome/Worldgen-Inhalte, Originalmodelle/Animationen/Sounds. | Inhaltstiefe/Originaltreue nach stabiler Basisspielbarkeit. |
+| **FULL-CP15: Endrelease** | Später Regression aller Checkpoints, Migration vorhandener Welten, Modpack-Verträglichkeit, JEI, Dedicated Server, fertige Reobf-JAR. | Gehört zum finalen Restaurationsabschluss, nicht zum ersten erfolgreichen Spellentwurf. |
+
+## Besonders gefährliche aktuell bekannte Lücken
+1. **Aktueller v1.47-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
+2. **Erster normaler Survival-Zauber nicht bestätigt**: Oculus/Arcane-Compendium, Inscription Table und Altar müssen als EINE Progressionskette abgenommen werden.
+3. **CP3/CP4-/Maschinen-Abnahme fehlt**: korrekt gespeicherter Etheriumverbrauch, positive Generatoren, erreichbare Zutaten, Chunk/Save-Neustart.
+4. **CP7-Portal- und Türsicherheit nur quelltextseitig**: Redstone-Platzierung/-Updates sowie fehlende BlockEntity-Berechtigungsdaten in v1.47 abgesichert; echte Spielprüfung offen. Cross-Dimension ist ausdrücklich eine **Port-Erweiterung**, keine ursprüngliche Funktion.
+5. **Spell-Sealed-Rezept enthält temporäre Focus-Ersatzstoffe**: vor finaler Originaltreue durch die historischen drei Focus-Tiers ersetzen.
+
+## Priorisierte nächste Arbeit
+1. CP7 v1.47 in die Patchreihenfolge integrieren und CP7-Quellabgleich fortsetzen, bis Türen/Portale/Lifecycle und Sicherheitslogik ohne offene offensichtliche Lücken vorliegen.
+2. Anschliessend **PLAY-CP0–PLAY-CP5** systematisch auf Source-Lücken und Survival-Pflichtpfade prüfen, fehlende Implementierungen statt neuer Attrappen ergänzen.
+3. **PLAY-CP6–7** bei wieder möglichen Builds / tatsächlichem Spieltest abnehmen. Keine künstlich hohen Prozentwerte aus Patchanzahl.
+4. Danach FULL-CP8–14 für die beabsichtigte vollständige Original-Restauration. Die historische CP0–CP15-Roadmap bleibt verbindlich für das Endziel.
+
+**Spielbar heißt:** Ein Spieler kann in einer frischen Survival-Welt vom Compendium aus über Oculus, Inscription Table, Energieversorgung und Altar dauerhaft echte Zauber herstellen und anwenden, ohne Absturz oder Datenverlust, und auf einem Server mit einem weiteren Spieler weiterspielen.
