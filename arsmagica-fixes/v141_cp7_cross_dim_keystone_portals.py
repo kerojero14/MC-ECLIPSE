@@ -179,6 +179,11 @@ b="""        BlockPos destination=findDestination(level,pos,gate.code);
             if(!(level.getBlockEntity(destination) instanceof EclipseKeystoneReceptacleBlockEntity other)
                     || !other.active)return;
             LivingEntity entity=occupants.get(0);
+            // A gate can be route-unlocked but physically rune-locked.
+            // Both endpoints must authorize a player in ANY dimension.
+            if(entity instanceof net.minecraft.world.entity.player.Player player &&
+                (!gate.canPlayerAccess(player) || !other.canPlayerAccess(player)))
+                return;
             Vec3 exit=new Vec3(destination.getX()+.5d,destination.getY()-3d,
                     destination.getZ()+.5d);
             if(!level.noCollision(entity,entity.getBoundingBox().move(exit.subtract(entity.position()))))
