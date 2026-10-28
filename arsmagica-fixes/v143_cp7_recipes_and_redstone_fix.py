@@ -34,16 +34,12 @@ patch("common/init/AMItems.java",
 
 # Original 1.10.2 SpellSealedDoor.onNeighborBlockChange explicitly does
 # nothing; it must not turn on when a redstone pulse touches the door.
-patch("common/block/keystone/EclipseSpellSealedDoorBlock.java",
-'    @Override public void onRemove(BlockState old,Level level,BlockPos pos,',
-'''    /** Historical Spell-Sealed Door is component-activated, NEVER redstone-
-     * activated. Vanilla DoorBlock.neighborChanged would bypass the spell.
-     */
-    @Override public void neighborChanged(BlockState state,Level world,
-        BlockPos pos,net.minecraft.world.level.block.Block neighbor,
-        BlockPos neighborPos,boolean moving){}
-
-    @Override public void onRemove(BlockState old,Level level,BlockPos pos,''')
+# v1.39 already disables redstone-based door opening. Fail closed
+# if a future source rewrite removes that guard, but never generate a
+# duplicate Java neighborChanged method.
+door_source=(src/"common/block/keystone/EclipseSpellSealedDoorBlock.java").read_text(encoding="utf-8")
+if door_source.count("void neighborChanged(")!=1:
+    raise RuntimeError("CP7 Spell-Sealed Door must have exactly one redstone bypass guard")
 
 recipe=root/"src/main/resources/data/arsmagicalegacy/recipes"
 recipe.mkdir(parents=True,exist_ok=True)
@@ -59,10 +55,15 @@ def create(name,pattern,keys):
 
 # Historical source pattern + current equivalent 1.20.1 item IDs.
 create("keystone_chest",["WRW","WVW","WRW"],{
- "W":"minecraft:oak_planks", # representative plankWood, cross-planks via tag later
+ "W":"#minecraft:planks", # replaced with Minecraft tag below
  "R":"arsmagicalegacy:white_rune",
  "V":"arsmagicalegacy:vinteum_dust"
 })
+# Original ore-dictionary 'plankWood' maps to vanilla planks tag.
+chest_path=recipe/"keystone_chest.json"
+chest_data=json.loads(chest_path.read_text(encoding="utf-8"))
+chest_data["key"]["W"]={"tag":"minecraft:planks"}
+chest_path.write_text(json.dumps(chest_data,indent=2)+"\n",encoding="utf-8")
 create("keystone_door",["PWP","RRR","PWP"],{
  "P":"arsmagicalegacy:witchwood_planks",
  "W":"arsmagicalegacy:magic_wall",
