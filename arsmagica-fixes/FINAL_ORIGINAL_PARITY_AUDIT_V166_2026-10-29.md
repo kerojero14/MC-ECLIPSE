@@ -56,6 +56,10 @@
 - Originalquell-Texturen aus öffentlichem 1.7.x-ArsMagica2 sind reale Originalgrafiken, aber nicht zwingend bytegleich zur Benutzer-JAR 1.10.2.
 - 116/116 Rezeptzuordnung bedeutet **nicht**, dass sämtliche Materialien und Spezialfälle in Survival erreichbar sind.
 
+**B3a – Weitere historische Spezialgegenstände nicht als vollständig portiert belegt:**
+- Im originalen JAR-Audit ausdrücklich gelistet: `ItemEssenceBag`, `ItemLightningCharm`, `ItemLifeWard`, `ItemArcaneGuardianSpellbook` sowie `ItemCrystalPhylactery`-Sonderzustände. Die jetzige CP8-v1.66-Berichterstattung zeigt Foci, Staffs, Bound-Werkzeuge und Seer Stone, aber noch **keinen funktionalen 1:1-Abnahmenachweis** für diese zusätzlichen Originalgegenstände.
+- Nicht automatisch als vollständig fehlend bewerten: manche Phylactery-/Essence- oder Spellbook-Funktionen können unter anderen modernen Klassen/Item-IDs aus früheren Patches vorhanden sein. In der letzten Roadmap expliziten Original-ID → Port-ID → Funktionstests-Abgleich verlangen.
+
 **B4 – Ergebnisverwechslung:**
 - Statische Source-Gates wurden eingebaut, **nicht erfolgreich ausgeführt**. Sie prüfen Code-Signaturen, nicht reale Zaubereffekte/Rendering/Netzwerk.
 - 27 CP7 + 11 CP8 = **38 GameTests definiert, in v1.66 0 hier bestätigt ausgeführt**; alte 70/70 v0.67 gelten **nicht für v1.66**.
