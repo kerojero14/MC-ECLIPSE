@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""CP7 v1.50 source gate: Spell-Sealed Door, cross-dimensional server checks.
+
+Do not report Forge compilation, GameTests or multiplayer as passed.
+Source gate validates code existence/guard wiring and original assets; it
+also records explicit provenance for cross-dimensional extension and
+temporary focused-tier crafting substitution.
+"""
+from pathlib import Path
+import json,hashlib,sys
+if len(sys.argv)!=2:raise SystemExit("Usage: test_v150_cp7_source_gate.py arsmagica-upstream")
+root=Path(sys.argv[1]);src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
+assets=root/"src/main/resources/assets/arsmagicalegacy"
+recipes=root/"src/main/resources/data/arsmagicalegacy/recipes"
+tests=root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test"
+def read(path):return (src/path).read_text(encoding="utf-8")
+def recipe(name):return json.loads((recipes/(name+".json")).read_text(encoding="utf-8"))
+def art_sha(relative):return hashlib.sha256((assets/relative).read_bytes()).hexdigest()
+be=read("common/block/keystone/EclipseSpellSealedDoorBlockEntity.java")
+block=read("common/block/keystone/EclipseSpellSealedDoorBlock.java")
+keydoor=read("common/block/keystone/EclipseKeystoneDoorBlock.java")
+keytrap=read("common/block/keystone/EclipseKeystoneTrapdoorBlock.java")
+listener=read("common/block/keystone/EclipseSpellSealedDoorSpellListener.java")
+menu=read("common/block/keystone/EclipseSpellSealedDoorMenu.java")
+index=read("common/block/keystone/EclipseKeystoneGatewayIndex.java")
+portal=read("common/block/keystone/EclipseKeystoneReceptacleBlockEntity.java")
+receptacle=read("common/block/keystone/EclipseKeystoneReceptacleBlock.java")
+breaks=read("common/block/keystone/EclipseKeystoneBreakProtection.java")
+register=read("common/init/AMBlocks.java")
+items=read("common/init/AMItems.java")
+blocksBE=read("common/init/AMBlockEntities.java")
+menus=read("common/init/AMMenuTypes.java")
+client=read("client/ClientInit.java")
+test_files=["EclipseCP7KeystoneChestGameTests.java",
+"EclipseCP7KeystoneDoorTrapdoorGameTests.java",
+"EclipseCP7SpellSealedDoorGameTests.java",
+"EclipseCP7CrossDimensionIndexGameTests.java",
+"EclipseCP7PortalSpellSecurityGameTests.java",
+"EclipseCP7CasterIsolationGameTests.java"]
+chest=recipe("keystone_chest")
+door=recipe("keystone_door")
+sealed=recipe("spell_sealed_door")
+trap=recipe("keystone_trapdoor")
+checks={
+ "spell_entity_four_slots_3_ghost_1_spell":'new ItemStackHandler(4)' in be and
+     'stack.is(AMItems.SPELL.get())' in be and "slot<3" in be,
+ "spell_item_real_in_gui":'SlotItemHandler(slot,3,80,48)' in menu
+     and 'stack.is(AMItems.SPELL.get())' in menu,
+ "ghost_runes_not_consumed":'held.copy()' not in menu and
+     'cursor.copy()' in menu and 'cursor.shrink(' not in menu,
+ "ordered_original_spell_component_api":'instanceof ISpellComponent component' in be and
+     'spell.spellStack().parts()' in be and 'component.getId()' in be,
+ "actual_forge_cast_component_event":'SpellEvent.Cast.Component' in listener
+     and 'event.getTarget() instanceof BlockHitResult' in listener
+     and 'be.acceptComponent(event.getComponent().getId(),world.getGameTime(),' in listener
+     and 'event.getEntity().getUUID()' in listener,
+ "ten_tick_sequence_window":'WINDOW_TICKS=10' in be and
+     'now-lastApplied>WINDOW_TICKS' in be,
+ "forty_tick_open_and_close":'OPEN_TICKS=40' in be and
+     'closeAt=now+OPEN_TICKS' in be and
+     'now>=be.closeAt' in be and "be.setOpenState(false)" in be,
+ "wrong_spell_resets_chain":"!spellKey.get(at).equals(id)" in be and
+     "applied.clear()" in be,
+ "spell_nbt_stable_four_slots":'getList("Items",Tag.TAG_COMPOUND)' in be and
+     'slot>=4' in be and 'stack.getCount()==1' in be and
+     "contents.deserializeNBT" not in be,
+ "spell_door_not_redstone_opened":'void neighborChanged(BlockState state,Level level,' in block
+     and 'Intentionally no vanilla DoorBlock powered-open logic.' in block
+     and 'super.neighborChanged(' not in block,
+ "spell_door_break_key_denial":'AMBlocks.SPELL_SEALED_DOOR.get()' in breaks
+     and "sealed.canAccess(player)" in breaks,
+ "spell_door_drops_real_item_once":'old.getValue(HALF)==DoubleBlockHalf.LOWER' in block and
+     'extractItem(3,1,false)' in block,
+ "spell_door_registered":'SPELL_SEALED_DOOR = BLOCKS.register' in register
+     and 'SPELL_SEALED_DOOR = BLOCK_ENTITY_TYPES.register' in blocksBE
+     and 'SPELL_SEALED_DOOR = AMRegistries.MENU_TYPES.register' in menus
+     and 'EclipseSpellSealedDoorScreen::new' in client,
+ "original_spell_sealed_gui":art_sha("textures/gui/spell_sealed_door.png")
+     =="512869ab9fb2f7f39445cbb2b9741e581e9f916cc6df7edbe61e1fb0153e5e4e",
+ "gateway_saveddata_persists":'extends SavedData' in index and
+     'computeIfAbsent(' in index and 'put("gates",list)' in index and
+     'static EclipseKeystoneGatewayIndex load' in index,
+ "crossdimension_requires_nonzero_key":'if(gate.code<=0)return;' in portal and
+     'if(code<=0)return null;' in index,
+ "crossdimension_server_only":'ServerLevel target=level.getServer().getLevel(location.dimension())' in portal,
+ "crossdimension_only_loaded_chunks":'getChunkSource().hasChunk(' in index and
+     'target.getChunkSource().hasChunk(' in portal,
+ "crossdimension_real_destination_validation":'gate.getPortalCode()==code' in index and
+     'validFrame(target,pos)' in index and
+     'other.code!=gate.code' in portal,
+ "crossdimension_exit_collision_and_worldborder":"target.getWorldBorder().isWithinBounds(feet)" in portal and
+     'target.noCollision(passenger,' in portal,
+ "crossdimension_player_teleport":"player.teleportTo(target,exit.x,exit.y,exit.z," in portal,
+ "crossdimension_player_only":'if(!(passenger instanceof net.minecraft.server.level.ServerPlayer player))' in portal and
+     'passenger.changeDimension(target)' not in portal,
+ "crossdimension_no_stale_registry":'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,worldPosition)' not in portal
+     and 'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,worldPosition)' not in receptacle
+     and 'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,worldPosition)' not in index
+     and 'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,worldPosition)' not in block,
+ "gateway_deactivates_unregister":'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,worldPosition)' in portal
+     and "gate.deactivate();" in receptacle,
+ "chest_recipe_original_pattern":chest["pattern"]==["WRW","WVW","WRW"] and
+     chest["key"]["W"].get("tag")=="minecraft:planks" and
+     chest["key"]["R"]["item"]=="arsmagicalegacy:white_rune",
+ "door_recipe_original_pattern":door["pattern"]==["PWP","RRR","PWP"] and
+     door["key"]["P"]["item"]=="arsmagicalegacy:witchwood_planks",
+ "spell_recipe_original_shape_temporary_focus_substitution":sealed["pattern"]==[" G ","SKS"," L "] and
+     sealed["key"]["K"]["item"]=="arsmagicalegacy:keystone_door" and
+     sealed["key"]["G"]["item"]=="arsmagicalegacy:vinteum_block",
+ "trapdoor_port_recipe":trap["result"]["item"]=="arsmagicalegacy:keystone_trapdoor",
+ "double_height_door_items":"new DoubleHighBlockItem(AMBlocks.KEYSTONE_DOOR.get(), ITEM_64)" in items
+     and "new DoubleHighBlockItem(AMBlocks.SPELL_SEALED_DOOR.get(), ITEM_64)" in items,
+ "keystone_door_placement_denies_redstone":'getStateForPlacement(' in keydoor and
+     'state.setValue(POWERED,false).setValue(OPEN,false)' in keydoor,
+ "keystone_trapdoor_placement_denies_redstone":'getStateForPlacement(' in keytrap and
+     'state.setValue(POWERED,false).setValue(OPEN,false)' in keytrap,
+ "spell_door_placement_denies_redstone":'getStateForPlacement(' in block and
+     'state.setValue(POWERED,false).setValue(OPEN,false)' in block,
+ "keystone_door_ignores_redstone_updates":'void neighborChanged(' in keydoor and
+     'super.neighborChanged(' not in keydoor,
+ "keystone_trapdoor_ignores_redstone_updates":'void neighborChanged(' in keytrap and
+     'super.neighborChanged(' not in keytrap,
+ "protected_chest_missing_be_fails_closed":'&& !(player.level().hasChunkAt(event.getPos())' in breaks
+     and 'chest.canAccess(player)))' in breaks,
+ "protected_keystone_missing_be_fails_closed":'&& be.canAccess(player)))' in breaks,
+ "protected_spell_missing_be_fails_closed":'&& sealed.canAccess(player)))' in breaks,
+ "gateway_source_cooldown_blocks_reentry":'if(!gate.active || gate.cooldown>0 || level.getGameTime()%10!=0)return;' in portal,
+ "gateway_destination_cooldown_and_key_check":'|| !other.active || other.cooldown>0' in portal
+     and '|| other.code!=gate.code)return;' in portal,
+ "crossdim_cooldown_only_after_arrival":'if(!arrived)return;\\n        gate.cooldown=80;other.cooldown=80;'.replace('\\n','\\n') in portal,
+ "caster_sequences_bound_to_one_uuid":'private java.util.UUID pendingCaster;' in be
+      and 'boolean acceptComponent(ResourceLocation id,long now,java.util.UUID caster)' in be
+      and '!caster.equals(pendingCaster)' in be
+      and 'pendingCaster=null' in be,
+ "same_dimension_portal_requires_loaded_valid_exit":'destination.equals(pos)' in portal
+      and '!level.getChunkSource().hasChunk(destination.getX()>>4,destination.getZ()>>4)' in portal
+      and '!validFrame(level,destination)' in portal
+      and 'level.isInWorldBounds(landing)' in portal
+      and 'level.getWorldBorder().isWithinBounds(landing)' in portal,
+ "destroyed_portal_missing_be_still_unregistered":'EclipseKeystoneGatewayIndex.of(server.getServer()).remove(server,pos)' in receptacle,
+ "27_java_game_tests_defined":sum((tests/name).read_text(encoding="utf-8").count("@GameTest(")
+     for name in test_files)==27,
+ "door_fail_closed_without_timer":'if(be.closeAt<0 && level.getBlockState(pos).hasProperty(DoorBlock.OPEN)' in be,
+ "portal_destination_build_height_guard":'target.isInWorldBounds(feet)' in portal and
+      'target.isInWorldBounds(feet.above())' in portal,
+ "version_150":"mod_version=1.5.0-restored.150" in
+     (root/"gradle.properties").read_text(encoding="utf-8")
+}
+# Crossdimension index removal is tested in a separate check, not
+# obfuscated with a negative proof about the class containing it.
+checks["crossdimension_no_stale_registry"]=(
+    'known.remove(key(world.dimension(),pos))' in index and
+    'if(!state.is(newState.getBlock())' in receptacle)
+bad=[name for name,result in checks.items() if not result]
+report={
+ "checks":checks,
+ "static_checks_passed":len(checks)-len(bad),
+ "checks_failed":bad,
+ "cp7_java_gametests_defined":27,
+ "cp7_java_gametests_executed":0,
+ "forge_java17_compile_confirmed":False,
+ "cross_dimension_extension_not_original":True,
+ "focus_tier_recipe_substitutions_pending_cp8":True,
+ "dedicated_server_survival_multiplayer_verified":False,
+ "cp7_source_port_checkpoint":"v1.50",
+ "cp7_final_release_accepted":False
+}
+(root/"cp7_v150_source_evidence.json").write_text(json.dumps(report,indent=2)+"\n",encoding="utf-8")
+if bad:raise RuntimeError("CP7 v1.50 source gate failed: "+repr(bad))
+print("PASS CP7 v1.50 static source gate: "+str(len(checks))+" checks, 27 Forge GameTests defined, 0 executed, no release JAR")
