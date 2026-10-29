@@ -80,7 +80,7 @@ p.write_text(s,encoding="utf-8")
 
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 for name,texture in (
-    ("player_focus","minecraft:item/player_head"),
+    ("player_focus","minecraft:item/name_tag"),
     ("creature_focus","minecraft:item/wheat"),
     ("item_focus","minecraft:item/item_frame")
 ):
