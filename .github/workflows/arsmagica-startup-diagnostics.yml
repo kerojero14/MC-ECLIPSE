@@ -1120,7 +1120,10 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v152_cp8_functional_machine_focus.py arsmagica-fixes/v153_cp8_spell_staff_server_cast.py arsmagica-fixes/test_v153_cp8_focus_staff_source_gate.py
           python3 arsmagica-fixes/v152_cp8_functional_machine_focus.py arsmagica-upstream
           python3 arsmagica-fixes/v153_cp8_spell_staff_server_cast.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v153_cp8_focus_staff_source_gate.py arsmagica-upstream
+          # CP8 v1.54: no generated duplicate creative tab.
+          python3 -m py_compile arsmagica-fixes/v154_cp8_creative_visibility.py arsmagica-fixes/test_v154_cp8_focus_staff_source_gate.py
+          python3 arsmagica-fixes/v154_cp8_creative_visibility.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v154_cp8_focus_staff_source_gate.py arsmagica-upstream
           # CP7 v1.39-1.44: original spell-sealed sequence/GUI, safe keyed cross-dimension extension, craftable security blocks
           # v141_cp7_cross_dimension_keystone.py is an archived ALTERNATIVE and must NOT run alongside selected v141.
           python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/test_v144_cp7_spell_portal_source_gate.py
