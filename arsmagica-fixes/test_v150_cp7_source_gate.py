@@ -128,7 +128,7 @@ checks={
  "gateway_destination_cooldown_and_key_check":'|| !other.active || other.cooldown>0' in portal
      and '|| other.code!=gate.code)return;' in portal,
  "crossdim_cooldown_only_after_arrival":'if(!arrived)return;' in portal and
-     'gate.cooldown=80;other.cooldown=80;' in portal
+     'gate.cooldown=80;other.cooldown=80;' in portal,
  "caster_sequences_bound_to_one_uuid":'private java.util.UUID pendingCaster;' in be
       and 'boolean acceptComponent(ResourceLocation id,long now,java.util.UUID caster)' in be
       and '!caster.equals(pendingCaster)' in be
