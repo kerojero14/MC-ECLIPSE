@@ -1,3 +1,5 @@
+> **Ergänzung v1.54:** Der bestehende `EclipseOriginalCreativeVisibility`-Listener wird im Quellcode um Charge Focus, die drei neuen Spell-Staff-Varianten sowie die sieben bereits implementierten Bound-Gegenstände erweitert. Die Registrierung selbst wird dabei NICHT wiederholt. Kein Forge-/GitHub-Test ausgeführt. [Aktueller Quellcode v1.54](v154_cp8_creative_visibility.py).
+
 # CP8 source checkpoint v1.53 – Focus restoration and functional Spell Staff
 Date: 2026-10-29. Branch: audit/arsmagica-v080-cp3-survival-acceptance.
 **STATUS: SOURCE PARTIAL. No Forge build, no GameTests, no Survival/Multiplayer verification, no JAR.**
