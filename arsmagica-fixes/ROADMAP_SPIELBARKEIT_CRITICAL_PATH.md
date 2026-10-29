@@ -1,12 +1,12 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 v1.72 teilweise implementiert. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
 - **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
 - **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
 - **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
-- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.66-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.72-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
 
 ## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
 | Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
@@ -52,8 +52,16 @@
 - v1.52 ergänzte einen echten Charge Focus für bereits geschriebene CP5-Maschineneffekte. v1.53 ergänzt einen Spell Staff für tatsächliche serverseitige nicht-kanalisierte Zauber; v1.54 macht Charge Focus, Staffs und die bestehenden Bound-Items im Creative-Inventar sichtbar. **Kein Forge-Build / Spieltest bestätigt.**
 - Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
 
+## CP9-Start v1.67–v1.72 – historische Guardian-Kämpfe
+- Bereits vorhanden: alle 10 Guardian-Entities, Bossbars, verschiedene 1.20.1-Ziele, echte Animation- und Spell-Goals. NICHT doppelt registrieren.
+- Ergänzt: Nature Shield Bash (Knockback), Lightning Bolt Strike, Fire Dive+Nova (300-Tick-Cooldown, Schild 2/tick, Feuerheilung), Ender Protect und ursprüngliches Ender Rush ohne das alte Mehrfachtreffer-/Heilungsproblem.
+- Alle 10 Boss-Loot-Tabellen erhalten quelltextseitig Original-0–3-Essenzwürfe und echte red/green/blue Infinity Orbs bei Player-Kills. Die 10 seltenen Original-Ausrüstungsdrops müssen später noch als **funktionierende echte Items** hinzugefügt werden.
+- 30 historische AI-Dateien in `CP9_ORIGINAL_BOSS_AI_MATRIX_v169.json` den bestehenden/neuen Goal-Pfaden zugeordnet; 4 weitere Boss-GameTests definiert, NULL ausgeführt. CP9 bleibt PARTIAL.
+- **Wichtiger tatsächlicher Blocker behoben:** Der doppelte CP7-v1.39–v1.43-Patchlauf NACH CP8 v1.66 wurde aus BEIDEN manuellen Workflows entfernt. Alle CP9-v1.67–v1.72-Skripte nur EINMAL nach CP8 eingereiht; Build dennoch nicht ausgeführt.
+- Stand: `checkpoint-09-progress-v172.md` – aktueller Quellcode v1.72.
+
 ## Besonders gefährliche aktuell bekannte Lücken
-1. **Aktueller v1.66-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
+1. **Aktueller v1.72-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
 2. **Erster normaler Survival-Zauber nicht bestätigt**: Oculus/Arcane-Compendium, Inscription Table und Altar müssen als EINE Progressionskette abgenommen werden.
 3. **CP3/CP4-/Maschinen-Abnahme fehlt**: korrekt gespeicherter Etheriumverbrauch, positive Generatoren, erreichbare Zutaten, Chunk/Save-Neustart.
 4. **CP7-Portal- und Türsicherheit nur quelltextseitig**: Redstone, fehlende BlockEntities, Caster-Isolation und sichere Portalziele bis CP7 v1.50 abgesichert; 27 GameTests sowie Forge- und Survival-Prüfung bleiben offen. Cross-Dimension ist ausdrücklich eine **Port-Erweiterung**, keine ursprüngliche Funktion.
