@@ -1262,6 +1262,21 @@ jobs:
           python3 arsmagica-fixes/v214_cp11_historical_mana_armor_repair.py arsmagica-upstream
           python3 arsmagica-fixes/v215_cp11_passive_repair_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v215_cp11_final_source_gate.py arsmagica-upstream
+          # CP12 v2.16–v2.22: original rideable Air Sled, actual
+          # 30% Soulbound Air Guardian reward, original NON-rideable
+          # 10-slot Magic Broom with persistent chest/pickup AI,
+          # Etherium-powered 50-block Slipstream, original recipes.
+          # 11 additional CP12 GameTests DEFINED, not yet executed.
+          # Workflow remains workflow_dispatch only.
+          python3 -m py_compile arsmagica-fixes/v216_cp12_air_sled_flight_entity.py arsmagica-fixes/v217_cp12_real_autonomous_broom.py arsmagica-fixes/v218_cp12_original_broom_recipe_and_sled_safety.py arsmagica-fixes/v219_cp12_slipstream_etherium_elevator.py arsmagica-fixes/v220_cp12_slipstream_original_recipe_and_fuel.py arsmagica-fixes/v221_cp12_transport_utility_gametests.py arsmagica-fixes/v222_cp12_sled_broom_negative_tests.py arsmagica-fixes/test_v222_cp12_source_gate.py
+          python3 arsmagica-fixes/v216_cp12_air_sled_flight_entity.py arsmagica-upstream
+          python3 arsmagica-fixes/v217_cp12_real_autonomous_broom.py arsmagica-upstream
+          python3 arsmagica-fixes/v218_cp12_original_broom_recipe_and_sled_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v219_cp12_slipstream_etherium_elevator.py arsmagica-upstream
+          python3 arsmagica-fixes/v220_cp12_slipstream_original_recipe_and_fuel.py arsmagica-upstream
+          python3 arsmagica-fixes/v221_cp12_transport_utility_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v222_cp12_sled_broom_negative_tests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v222_cp12_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
