@@ -1172,6 +1172,25 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v172_cp9_ender_rush_original_balance.py arsmagica-fixes/test_v172_cp9_boss_ai_source_gate.py
           python3 arsmagica-fixes/v172_cp9_ender_rush_original_balance.py arsmagica-upstream
           python3 arsmagica-fixes/test_v172_cp9_boss_ai_source_gate.py arsmagica-upstream
+          # CP9 source-finalization v1.73–v1.83: bossbar/health state,
+          # Arcane rune retaliation, Water clone Uber, nine real boss
+          # equipment rewards, original sprites, owner-safe projectiles,
+          # 8 further GameTests DEFINED (none run), minion reload state.
+          # Air Sled rare loot depends on the genuine CP12 flying entity.
+          # Manual workflow only; no Actions run on this write.
+          python3 -m py_compile arsmagica-fixes/v173_cp9_bossbar_life_guardian.py arsmagica-fixes/v174_cp9_arcane_rune_retaliation.py arsmagica-fixes/v175_cp9_water_guardian_uber_spin.py arsmagica-fixes/v176_cp9_original_guardian_relic_items.py arsmagica-fixes/v177_cp9_original_guardian_armor_spellbook.py arsmagica-fixes/v178_cp9_original_rare_boss_loot.py arsmagica-fixes/v179_cp9_original_guardian_relic_pngs.py arsmagica-fixes/v180_cp9_returning_relic_projectile_safety.py arsmagica-fixes/v181_cp9_guardian_combat_loot_gametests.py arsmagica-fixes/v182_cp9_life_guardian_minion_save_reload.py arsmagica-fixes/v183_cp9_boss_persistence_gametests.py arsmagica-fixes/test_v183_cp9_source_closure_gate.py
+          python3 arsmagica-fixes/v173_cp9_bossbar_life_guardian.py arsmagica-upstream
+          python3 arsmagica-fixes/v174_cp9_arcane_rune_retaliation.py arsmagica-upstream
+          python3 arsmagica-fixes/v175_cp9_water_guardian_uber_spin.py arsmagica-upstream
+          python3 arsmagica-fixes/v176_cp9_original_guardian_relic_items.py arsmagica-upstream
+          python3 arsmagica-fixes/v177_cp9_original_guardian_armor_spellbook.py arsmagica-upstream
+          python3 arsmagica-fixes/v178_cp9_original_rare_boss_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v179_cp9_original_guardian_relic_pngs.py arsmagica-upstream
+          python3 arsmagica-fixes/v180_cp9_returning_relic_projectile_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v181_cp9_guardian_combat_loot_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v182_cp9_life_guardian_minion_save_reload.py arsmagica-upstream
+          python3 arsmagica-fixes/v183_cp9_boss_persistence_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v183_cp9_source_closure_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
