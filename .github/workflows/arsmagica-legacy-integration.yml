@@ -1110,7 +1110,12 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v148_cp7_caster_and_gateway_lifecycle.py arsmagica-fixes/v149_cp7_caster_isolation_gametests.py arsmagica-fixes/test_v149_cp7_source_gate.py
           python3 arsmagica-fixes/v148_cp7_caster_and_gateway_lifecycle.py arsmagica-upstream
           python3 arsmagica-fixes/v149_cp7_caster_isolation_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v149_cp7_source_gate.py arsmagica-upstream
+          # CP7 final source checkpoint + CP8 Focus item/recipe start
+          # (manual workflow only; not triggered by these commits).
+          python3 -m py_compile arsmagica-fixes/v150_cp7_gateway_cooldown_source_close.py arsmagica-fixes/v151_cp8_focus_tiers_original_recipes.py arsmagica-fixes/test_v151_cp8_focus_source_gate.py
+          python3 arsmagica-fixes/v150_cp7_gateway_cooldown_source_close.py arsmagica-upstream
+          python3 arsmagica-fixes/v151_cp8_focus_tiers_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v151_cp8_focus_source_gate.py arsmagica-upstream
           # CP7 v1.39-1.44: original spell-sealed sequence/GUI, safe keyed cross-dimension extension, craftable security blocks
           # v141_cp7_cross_dimension_keystone.py is an archived ALTERNATIVE and must NOT run alongside selected v141.
           python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/test_v144_cp7_spell_portal_source_gate.py
