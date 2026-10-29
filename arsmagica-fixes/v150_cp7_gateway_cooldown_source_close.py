@@ -18,11 +18,6 @@ def patch(rel,old,new):
 be="common/block/keystone/EclipseKeystoneReceptacleBlockEntity.java"
 # The previous tick decremented cooldown but did not actually prevent an
 # immediately reactivated gateway from transporting again.
-patch(be,
-"""        if(gate.cooldown>0)gate.cooldown--;
-        // Rebuild index when a chunk loads after a server restart.""",
-"""        if(gate.cooldown>0)gate.cooldown--;
-        // Rebuild index when a chunk loads after a server restart.""")
 # Patch at the dispatch guard instead of altering registry regeneration.
 patch(be,
 """        if(!gate.active || level.getGameTime()%10!=0)return;""",
