@@ -98,8 +98,8 @@ checks={
      and "server.addFreshEntity(rift)" in spell
      and "server.noCollision(rift,rift.getBoundingBox())" in spell,
  "existing_summons_not_doubled":
-     entities.count('ENTITY_TYPES.register("battle_chicken"')==1
-     and entities.count('ENTITY_TYPES.register("hell_cow"')==1,
+     __import__("re").findall(r'ENTITY_TYPES\.register\(\s*"battle_chicken"',entities).__len__()==1
+     and __import__("re").findall(r'ENTITY_TYPES\.register\(\s*"hell_cow"',entities).__len__()==1,
  "cp10_gametests_defined_six":
      (root/"src/test/java/com/github/minecraftschurlimods/arsmagicalegacy/test/EclipseCP10CreatureGameTests.java"
       ).read_text(encoding="utf-8").count("@GameTest(")==6,
