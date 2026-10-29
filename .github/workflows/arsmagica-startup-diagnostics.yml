@@ -1214,6 +1214,23 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-fixes/test_v192_cp10_source_gate.py
           python3 arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-upstream
           python3 arsmagica-fixes/test_v192_cp10_source_gate.py arsmagica-upstream
+          # CP10 finishing source pass v1.93–v2.01:
+          # existing Watery Grave, Mana native capacity/save, world Rift
+          # menu validity, two orientation spawner corruption ritual,
+          # full faction-specific Mage AI, Mage Villager merchant, 23 PNG
+          # skins, natural spawns, loot, 12 more Forge GameTests DEFINED.
+          # Still NOT a successful build/game test; manual invocation only.
+          python3 -m py_compile arsmagica-fixes/v193_cp10_watery_grave_original_effect.py arsmagica-fixes/v194_cp10_mana_elemental_resource_persistence.py arsmagica-fixes/v195_cp10_rift_portal_gui_lifetime_security.py arsmagica-fixes/v196_cp10_original_rift_corruption_ritual.py arsmagica-fixes/v197_cp10_ritual_mana_regression_gametests.py arsmagica-fixes/v198_cp10_original_mage_factions_villager.py arsmagica-fixes/v199_cp10_mage_render_spawns_loot.py arsmagica-fixes/v200_cp10_full_original_mage_skin_atlas.py arsmagica-fixes/v201_cp10_mage_faction_gametests.py arsmagica-fixes/test_v201_cp10_source_milestone_gate.py
+          python3 arsmagica-fixes/v193_cp10_watery_grave_original_effect.py arsmagica-upstream
+          python3 arsmagica-fixes/v194_cp10_mana_elemental_resource_persistence.py arsmagica-upstream
+          python3 arsmagica-fixes/v195_cp10_rift_portal_gui_lifetime_security.py arsmagica-upstream
+          python3 arsmagica-fixes/v196_cp10_original_rift_corruption_ritual.py arsmagica-upstream
+          python3 arsmagica-fixes/v197_cp10_ritual_mana_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v198_cp10_original_mage_factions_villager.py arsmagica-upstream
+          python3 arsmagica-fixes/v199_cp10_mage_render_spawns_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v200_cp10_full_original_mage_skin_atlas.py arsmagica-upstream
+          python3 arsmagica-fixes/v201_cp10_mage_faction_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v201_cp10_source_milestone_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
