@@ -64,7 +64,7 @@ s=p.read_text(encoding="utf-8")
 anchor="""    public static RiftMenu rift(int windowId, Inventory inv, Player player, int size) {
         return new RiftMenu(windowId, inv, new RiftContainer(ArsMagicaAPI.get().getRiftHelper().getRift(player).orElseThrow(() -> new RuntimeException("Could not retrieve rift capability for LivingEntity %s{%s}".formatted(player.getGameProfile().getName(), player.getGameProfile().getId())))), size);
     }"""
-replacement=anchor[:-2]+"""
+replacement=anchor+"""
 
     /** Server-only portal-bound menu; the normal entity-target Rift
      * spell remains accessible without a world portal as upstream. */
