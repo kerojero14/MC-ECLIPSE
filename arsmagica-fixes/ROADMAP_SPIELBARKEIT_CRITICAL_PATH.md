@@ -1,12 +1,12 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 Source-Meilenstein v1.83, CP10 SOURCE-MILESTONE v2.01. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 Source-Meilenstein v1.83, CP10 SOURCE-MILESTONE v2.01, CP11 PARTIAL v2.08. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
 - **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
 - **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
 - **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
-- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v2.01-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v2.08-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
 
 ## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
 | Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
@@ -51,6 +51,14 @@
 - Bestehende Foci aus CP3 v0.83 waren bereits vorhanden. Der zuerst doppelte CP8 v1.51-Registry-Eintrag wurde im Patch vor Ausführung korrigiert; Originaltexturen und Rezepte bleiben erhalten.
 - v1.52 ergänzte einen echten Charge Focus für bereits geschriebene CP5-Maschineneffekte. v1.53 ergänzt einen Spell Staff für tatsächliche serverseitige nicht-kanalisierte Zauber; v1.54 macht Charge Focus, Staffs und die bestehenden Bound-Items im Creative-Inventar sichtbar. **Kein Forge-Build / Spieltest bestätigt.**
 - Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
+
+## CP11 Ausbau v2.02–v2.08 – 29. Oktober 2026
+- **32 vorhandene Affinitäts-IDs:** keine doppelte Registrierung; bestehende 32 Event-/Tickpfade geprüft. Fehlerhafte globale Attributlöschung bei jeder einzelnen Affinitätsänderung durch Reconciliation aller aktiven Fähigkeiten ersetzt; korrekter Login/Respawn/Dimension-Lifecycle; Step Assist, Health Reduction, Magic Damage und PvP Thorns stabilisiert.
+- **14 bestehende Tier-IV-Armor-Imbuements:** Alle Effektnamen im ursprünglichen CP5-Imbuer erhalten reale serverseitige Tick-/Event-Aktionen statt nur XP/NBT-Metadaten, mit gespeicherten Proc-Cooldowns, Slotgrenzen und Item-Durability. Original Cooldowns u. a. Life Saving 8000, Healing 6400, Water Breathing 4000, Dispelling 600. Original Lightstep-MageTorch und Lava-Konversion bleiben bewusst griefsichere Varianten, noch kein strenges Original-1:1.
+- **Survival Armor XP:** Armor-Items sammeln nun eigene XP durch erlittene Kampftreffer und NPC-Kills; Werte gehen in ursprüngliche `AMArmorProperties.infusedXP` / `XPLevel`, die vierte Stufe bleibt Level 66. Historische konfigurierbare XP-Faktoren müssen mit CP13 geprüft werden.
+- **Guardian-Ausrüstung:** Alle vier originalen ArmorItems jetzt historisches GOLD-Basismaterial; CP9-Earth-NETHERITE-Fehlport korrigiert. Alle neun tatsächlichen seltenen Guardian-Drops Soulbound markiert; ein markiertes echtes Relikt kann via Server PlayerDrops/Clone/Respawn einmalig wiederhergestellt werden. Diese Server-/Graves-/KeepInventory-Interaktion ist noch zu testen. Der echte Air Sled fehlt weiter bis CP12.
+- **Tests:** elf CP11-Forge-GameTests **definiert, keine ausgeführt**. CP7–CP11 insgesamt 79 nur definierte Methoden; `test_v208_cp11_source_gate.py` statischer Check, Quellcode/Tracker/Manual-only-Workflows vorbereitet, kein CI-Lauf.
+- **Status:** `checkpoint-11-progress-v208.md` – CP11 **PARTIAL**, aktuell keine kompilierte oder abgenommene v2.08-JAR. Vor endgültigem Abschluss 32 Fähigkeits-, 14 Imbuement-, Soulbound-/Regen-/ArmorXP- und Multiplayertests erforderlich.
 
 ## CP10 Quellcode-Meilenstein v1.93–v2.01 – 29. Oktober 2026
 - **Richtiger Watery-Grave-Effekt:** Bereits registrierten AMBuff statt künstlicher Vanilla-Verlangsamung für Water Elemental. **Mana Elemental:** echte Mana-Capability initialisiert, Resource Save/Reload und Null-Mana-Tod gegen historische Selbstzerstörung.
