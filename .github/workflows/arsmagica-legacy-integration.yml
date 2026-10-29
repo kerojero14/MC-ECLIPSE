@@ -1246,6 +1246,22 @@ jobs:
           python3 arsmagica-fixes/v207_cp11_guardian_soulbound_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v208_cp11_guardian_armor_original_material.py arsmagica-upstream
           python3 arsmagica-fixes/test_v208_cp11_source_gate.py arsmagica-upstream
+          # CP11 source closure v2.09-v2.15; keep original all
+          # 32 affinity abilities, 14 armor imbuements, 9 boss relics.
+          # Lock/capability safety, optional (default OFF) world effects,
+          # equipped-only fractional mana repair, matching-set 25% mana
+          # reduction and historical armor XP event formula.
+          # 67 CP11 Forge GameTests defined; none run until manual
+          # workflow dispatch / dedicated release test execution.
+          python3 -m py_compile arsmagica-fixes/v209_cp11_affinity_death_lock_reconcile.py arsmagica-fixes/v210_cp11_original_optin_lightstep_lava.py arsmagica-fixes/v211_cp11_ability_imbuement_matrix_gametests.py arsmagica-fixes/v212_cp11_affinity_capability_safety.py arsmagica-fixes/v213_cp11_fidelity_safety_gametests.py arsmagica-fixes/v214_cp11_historical_mana_armor_repair.py arsmagica-fixes/v215_cp11_passive_repair_gametests.py arsmagica-fixes/test_v215_cp11_final_source_gate.py
+          python3 arsmagica-fixes/v209_cp11_affinity_death_lock_reconcile.py arsmagica-upstream
+          python3 arsmagica-fixes/v210_cp11_original_optin_lightstep_lava.py arsmagica-upstream
+          python3 arsmagica-fixes/v211_cp11_ability_imbuement_matrix_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v212_cp11_affinity_capability_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v213_cp11_fidelity_safety_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v214_cp11_historical_mana_armor_repair.py arsmagica-upstream
+          python3 arsmagica-fixes/v215_cp11_passive_repair_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v215_cp11_final_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
