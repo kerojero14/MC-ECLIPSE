@@ -1143,7 +1143,13 @@ jobs:
           python3 arsmagica-fixes/v161_cp8_staff_focus_original_art.py arsmagica-upstream
           python3 arsmagica-fixes/v162_cp8_staff_filter_focus_survival_recipes.py arsmagica-upstream
           python3 arsmagica-fixes/v163_cp8_seer_stone_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v163_cp8_final_source_gate.py arsmagica-upstream
+          # CP8 final source patch: real server-authoritative five-slot
+          # Seer GUI using original AM2 artwork; two more tests defined.
+          # No workflows triggered; still manual-only.
+          python3 -m py_compile arsmagica-fixes/v164_cp8_seer_stone_menu_original_gui.py arsmagica-fixes/v165_cp8_seer_menu_gametests.py arsmagica-fixes/test_v165_cp8_final_source_gate.py
+          python3 arsmagica-fixes/v164_cp8_seer_stone_menu_original_gui.py arsmagica-upstream
+          python3 arsmagica-fixes/v165_cp8_seer_menu_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v165_cp8_final_source_gate.py arsmagica-upstream
           # CP7 v1.39-1.44: original spell-sealed sequence/GUI, safe keyed cross-dimension extension, craftable security blocks
           # v141_cp7_cross_dimension_keystone.py is an archived ALTERNATIVE and must NOT run alongside selected v141.
           python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/test_v144_cp7_spell_portal_source_gate.py
