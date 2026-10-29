@@ -76,7 +76,7 @@ replacement=anchor+"""
         return new RiftMenu(windowId,inv,
              new EclipsePortalBoundRiftContainer(handler,portalId),size);
     }
-}"""
+"""
 if s.count(anchor)!=1:raise RuntimeError("CP10 RiftMenu expected constructor factory changed")
 p.write_text(s.replace(anchor,replacement,1),encoding="utf-8")
 p=src/"common/entity/EclipseRiftStorage.java";s=p.read_text(encoding="utf-8")
