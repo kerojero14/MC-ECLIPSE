@@ -1,3 +1,5 @@
+> **Korrektur vom 29. Oktober 2026:** Beim Integrationsabgleich wurde entdeckt, dass CP3 v0.83 bereits fünf originale Foci, ihre Rezepte und Original-PNGs erzeugt. Der zunächst doppelt registrierende CP8-v1.51-Patch ist noch vor Workflow-Ausführung korrigiert worden und upgraded die drei Tier-Foci in place. Die alten Rezepte bleiben erhalten; die alte 1.7.10-Quelle weicht beim Greater Focus vom dokumentierten 1.10.2-Quellenstand (Chimerite) ab. Das originale CP3-Artwork wird nicht ersetzt. Den aktuellen Stand liefert [checkpoint-08-progress-v153.md](checkpoint-08-progress-v153.md).
+
 # CP8 – Focus tier restoration started at v1.51 (29 October 2026)
 
 **Status: SOURCE PARTIAL, not Forge built or in-game verified.**
