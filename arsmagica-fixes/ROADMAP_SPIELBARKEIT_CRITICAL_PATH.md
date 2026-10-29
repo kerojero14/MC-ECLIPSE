@@ -1,5 +1,5 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 v1.51 als Quellcode. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 v1.53 als Quellcode. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
@@ -31,15 +31,20 @@
 | **FULL-CP9/10/11/12/13/14** | Guardian-/Bosskämpfe, Mobs/Beschwörungen, 32 Affinitätswirkungen, Broom/Air Sled, alle Biome/Worldgen-Inhalte, Originalmodelle/Animationen/Sounds. | Inhaltstiefe/Originaltreue nach stabiler Basisspielbarkeit. |
 | **FULL-CP15: Endrelease** | Später Regression aller Checkpoints, Migration vorhandener Welten, Modpack-Verträglichkeit, JEI, Dedicated Server, fertige Reobf-JAR. | Gehört zum finalen Restaurationsabschluss, nicht zum ersten erfolgreichen Spellentwurf. |
 
+## CP8-Aktualisierung vom 29. Oktober 2026
+- Bestehende Foci aus CP3 v0.83 waren bereits vorhanden. Der zuerst doppelte CP8 v1.51-Registry-Eintrag wurde im Patch vor Ausführung korrigiert; Originaltexturen und Rezepte bleiben erhalten.
+- v1.52 ergänzte einen echten Charge Focus für bereits geschriebene CP5-Maschineneffekte. v1.53 ergänzt einen Spell Staff für tatsächliche serverseitige nicht-kanalisierte Zauber. **Kein Forge-Build / Spieltest bestätigt.**
+- Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
+
 ## Besonders gefährliche aktuell bekannte Lücken
 1. **Aktueller v1.51-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
 2. **Erster normaler Survival-Zauber nicht bestätigt**: Oculus/Arcane-Compendium, Inscription Table und Altar müssen als EINE Progressionskette abgenommen werden.
 3. **CP3/CP4-/Maschinen-Abnahme fehlt**: korrekt gespeicherter Etheriumverbrauch, positive Generatoren, erreichbare Zutaten, Chunk/Save-Neustart.
 4. **CP7-Portal- und Türsicherheit nur quelltextseitig**: Redstone, fehlende BlockEntities, Caster-Isolation und sichere Portalziele bis CP7 v1.50 abgesichert; 27 GameTests sowie Forge- und Survival-Prüfung bleiben offen. Cross-Dimension ist ausdrücklich eine **Port-Erweiterung**, keine ursprüngliche Funktion.
-5. **Focus-Rezepte:** Die früheren Spell-Sealed-Ersatzstoffe wurden in CP8 v1.51 durch die drei Focus-Tiers ersetzt. Das ist noch weder gebaut noch im Survival bestätigt; echte Focus-Texturen/weitere Maschinenwirkung fehlen.
+5. **Focus-Rezepte:** Die früheren Spell-Sealed-Ersatzstoffe wurden in CP8 v1.53 durch die drei Focus-Tiers ersetzt. Das ist noch weder gebaut noch im Survival bestätigt; echte Focus-Texturen/weitere Maschinenwirkung fehlen.
 
 ## Priorisierte nächste Arbeit
-1. **CP7 v1.50 und CP8 v1.51 wurden in die manuelle Patchreihenfolge integriert** (ohne Workflow-Ausführung). Die noch nicht belegte Forge-/Survival-Abnahme und die historische Recipe-/GUI-/Portalparität bleiben offen. Danach den PLAY-CP0-Integrations-/Compile-Blocker priorisieren.
+1. **CP7 v1.50 und CP8 v1.53 wurden in die manuelle Patchreihenfolge integriert** (ohne Workflow-Ausführung). Die noch nicht belegte Forge-/Survival-Abnahme und die historische Recipe-/GUI-/Portalparität bleiben offen. Danach den PLAY-CP0-Integrations-/Compile-Blocker priorisieren.
 2. Anschliessend **PLAY-CP0–PLAY-CP5** systematisch auf Source-Lücken und Survival-Pflichtpfade prüfen, fehlende Implementierungen statt neuer Attrappen ergänzen.
 3. **PLAY-CP6–7** bei wieder möglichen Builds / tatsächlichem Spieltest abnehmen. Keine künstlich hohen Prozentwerte aus Patchanzahl.
 4. Danach FULL-CP8–14 für die beabsichtigte vollständige Original-Restauration. Die historische CP0–CP15-Roadmap bleibt verbindlich für das Endziel.
