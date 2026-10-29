@@ -1163,6 +1163,10 @@ jobs:
           python3 arsmagica-fixes/v169_cp9_ender_guardian_protect.py arsmagica-upstream
           python3 arsmagica-fixes/v170_cp9_boss_attack_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v170_cp9_boss_ai_source_gate.py arsmagica-upstream
+          # CP9 v1.71 original all-ten Guardian Infinity Orb/affinity loot.
+          python3 -m py_compile arsmagica-fixes/v171_cp9_original_guardian_loot.py arsmagica-fixes/test_v171_cp9_boss_ai_source_gate.py
+          python3 arsmagica-fixes/v171_cp9_original_guardian_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v171_cp9_boss_ai_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
