@@ -1205,6 +1205,10 @@ jobs:
           python3 arsmagica-fixes/v189_cp10_rift_storage_world_entity.py arsmagica-upstream
           python3 arsmagica-fixes/v190_cp10_creature_rift_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v190_cp10_source_gate.py arsmagica-upstream
+          # CP10 v1.91 six actual Forge spawn egg item models.
+          python3 -m py_compile arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-fixes/test_v191_cp10_source_gate.py
+          python3 arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v191_cp10_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
