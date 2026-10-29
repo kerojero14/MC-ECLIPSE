@@ -1,12 +1,12 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 Quellcode v1.58. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
 - **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
 - **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
 - **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
-- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.58-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.66-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
 
 ## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
 | Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
@@ -31,6 +31,16 @@
 | **FULL-CP9/10/11/12/13/14** | Guardian-/Bosskämpfe, Mobs/Beschwörungen, 32 Affinitätswirkungen, Broom/Air Sled, alle Biome/Worldgen-Inhalte, Originalmodelle/Animationen/Sounds. | Inhaltstiefe/Originaltreue nach stabiler Basisspielbarkeit. |
 | **FULL-CP15: Endrelease** | Später Regression aller Checkpoints, Migration vorhandener Welten, Modpack-Verträglichkeit, JEI, Dedicated Server, fertige Reobf-JAR. | Gehört zum finalen Restaurationsabschluss, nicht zum ersten erfolgreichen Spellentwurf. |
 
+## CP8-Quellcodeabschluss v1.66 – noch keine Release-Abnahme
+- **v1.59:** Staffs berechnen Burnout und geben bei erfolgreichen Zaubern wieder echte Magie-XP/Affinität.
+- **v1.60:** der historische Seer Stone als tatsächlicher Verbraucher der Tier-Foci (5/10/15), Monster-/Spieler-/Kreaturen-/Gegenstandsfilter, Keystone-Runen, LIGHT-Etherium-Verbrauch, Redstone-Output und physisches Inventar.
+- **v1.61:** sieben echte PNGs aus dem öffentlichen Original-Ars-Magica-Projekt; Vergleich mit der konkreten 1.10.2-JAR muss noch erfolgen.
+- **v1.62:** Survival-Rezepte für Seer-Filter-Foci sowie ausdrücklich port-eigene Staff-Stufen.
+- **v1.64:** 5-Slot-Forge-Menü mit originaler öffentlicher Seer-GUI, statt ausschliesslich Einlegen per Rechtsklick.
+- **v1.66:** Staff-NBT wieder mit historischen Schlüsselbezeichnungen und Aliasen für vorhandene CP8-Speicherstände.
+- **38 relevante CP7/CP8 Forge-GameTests definiert, 0 tatsächlich ausgeführt.** CP8 gilt als Quellcode-Meilenstein, nicht als verifiziertes spielbares Release. Quellenstand: `checkpoint-08-source-closure-v166.md`.
+- **Erkannte Abweichungen für spätere Originaltreue:** Seer-Stone-LIGHT-Versorgung derzeit lokal statt kompletter historischer Relay-Grafik, provisorische 3 Staff-Kapazitäten/Port-Rezepte und nicht überprüfte Original-1.10.2-Ressourcen.
+
 ## CP8-Fortsetzung v1.55–v1.58 (29. Oktober 2026)
 - **Staffs:** v1.55 ergänzt fortlaufende Zauber per serverseitigem Use-Tick, gezielten Reagenzverbrauch, keine kostenlose NBT-Ladung und 1:1-Mana-Aufladen. Die echte Staff-Kostenbalance ist noch zu testen.
 - **Foci:** v1.56 ergänzt Player-/Creature-/Item-Filter-Foci mit echten Java-Entity-Prädikaten und Creative-Sichtbarkeit, aber historisch ungeprüften Rezepten und vorläufigen Texturen.
@@ -43,7 +53,7 @@
 - Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
 
 ## Besonders gefährliche aktuell bekannte Lücken
-1. **Aktueller v1.58-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
+1. **Aktueller v1.66-Stand noch nicht kompiliert**: Registry-/Event-/Java-API-Fehler können alle anderen Funktionen blockieren. Höchste Priorität, sobald lokale/extern erlaubte Builds möglich sind; GitHub Actions bleiben aus.
 2. **Erster normaler Survival-Zauber nicht bestätigt**: Oculus/Arcane-Compendium, Inscription Table und Altar müssen als EINE Progressionskette abgenommen werden.
 3. **CP3/CP4-/Maschinen-Abnahme fehlt**: korrekt gespeicherter Etheriumverbrauch, positive Generatoren, erreichbare Zutaten, Chunk/Save-Neustart.
 4. **CP7-Portal- und Türsicherheit nur quelltextseitig**: Redstone, fehlende BlockEntities, Caster-Isolation und sichere Portalziele bis CP7 v1.50 abgesichert; 27 GameTests sowie Forge- und Survival-Prüfung bleiben offen. Cross-Dimension ist ausdrücklich eine **Port-Erweiterung**, keine ursprüngliche Funktion.
