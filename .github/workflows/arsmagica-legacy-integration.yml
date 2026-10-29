@@ -1191,6 +1191,20 @@ jobs:
           python3 arsmagica-fixes/v182_cp9_life_guardian_minion_save_reload.py arsmagica-upstream
           python3 arsmagica-fixes/v183_cp9_boss_persistence_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v183_cp9_source_closure_gate.py arsmagica-upstream
+          # CP10 first restoration pass v1.84–1.90: Hecate/Darkling,
+          # all 4 historical Elementals, 6 real public AM2 mob PNGs,
+          # 8 historically matched biome modifiers, loot, original
+          # Rift Storage block-cast world entity using existing RiftHolder.
+          # 6 CP10 Forge GameTests DEFINED, none run here.
+          python3 -m py_compile arsmagica-fixes/v184_cp10_hecate_darkling_entities.py arsmagica-fixes/v185_cp10_original_creature_textures.py arsmagica-fixes/v186_cp10_original_four_elementals.py arsmagica-fixes/v187_cp10_original_biome_spawns.py arsmagica-fixes/v188_cp10_original_creature_loot.py arsmagica-fixes/v189_cp10_rift_storage_world_entity.py arsmagica-fixes/v190_cp10_creature_rift_gametests.py arsmagica-fixes/test_v190_cp10_source_gate.py
+          python3 arsmagica-fixes/v184_cp10_hecate_darkling_entities.py arsmagica-upstream
+          python3 arsmagica-fixes/v185_cp10_original_creature_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v186_cp10_original_four_elementals.py arsmagica-upstream
+          python3 arsmagica-fixes/v187_cp10_original_biome_spawns.py arsmagica-upstream
+          python3 arsmagica-fixes/v188_cp10_original_creature_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v189_cp10_rift_storage_world_entity.py arsmagica-upstream
+          python3 arsmagica-fixes/v190_cp10_creature_rift_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v190_cp10_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
