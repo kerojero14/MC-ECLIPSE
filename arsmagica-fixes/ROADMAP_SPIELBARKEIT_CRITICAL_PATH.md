@@ -1,12 +1,12 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 Source-Meilenstein v1.83, CP10 SOURCE-MILESTONE v2.01, CP11 PARTIAL v2.08. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 Source-Meilenstein v1.83, CP10 SOURCE-MILESTONE v2.01, CP11 SOURCE-CLOSED v2.15. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
 - **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
 - **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
 - **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
-- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v2.08-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v2.15-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
 
 ## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
 | Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
@@ -51,6 +51,14 @@
 - Bestehende Foci aus CP3 v0.83 waren bereits vorhanden. Der zuerst doppelte CP8 v1.51-Registry-Eintrag wurde im Patch vor Ausführung korrigiert; Originaltexturen und Rezepte bleiben erhalten.
 - v1.52 ergänzte einen echten Charge Focus für bereits geschriebene CP5-Maschineneffekte. v1.53 ergänzt einen Spell Staff für tatsächliche serverseitige nicht-kanalisierte Zauber; v1.54 macht Charge Focus, Staffs und die bestehenden Bound-Items im Creative-Inventar sichtbar. **Kein Forge-Build / Spieltest bestätigt.**
 - Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
+
+## CP11 Quellcodeabschluss v2.09–v2.15 – 29. Oktober 2026
+- **Affinitäts-Stabilität:** Locked-Flag über Clone/Netzwerksync erhalten, Lock/Unlock synchronisiert, Modifier bei Login/Dimension/40-Tick-Backup vollständig und idempotent, der Sonnen-/Wasser-Health-Malus nur bei tatsächlich erfüllten Bedingungen. Gebrechliche Reflection auf `CapabilityProvider.valid` aus dem originalen Upstream durch öffentliche Forge-Capability-LazyOptional ersetzt; ResourceLocation.NONE korrekt mit `.equals` verglichen.
+- **Historische Block-Spezialfähigkeiten:** Lightstep platziert optional `cp11_mage_torch` (echter registrierter Leuchtblock mit Scheduled-Tick-Despawn nach 200 Ticks); FireProtection kann optional 3×5×3 Vanilla-Lava wie historisch zu Luft/Obsidian/Cobblestone umwandeln. **Beide opt-in, Forge-Serverkonfig Standard false**, daher keine automatische Weltmanipulation bei gemeinsamem Modpack. Opt-in/Claim- und Save/Chunk-Abnahme noch offen.
+- **Mana-Rüstung repariert sich wieder originalorientiert:** Der Upstream-Bug „MageArmorItem repariert Gegenstände sogar ungetragen im Inventar, 5–10 Mana pro Haltbarkeitspunkt“ wurde entfernt. Pro getragener beschädigter Rüstung echte historische Materialkosten/Reparaturraten mit fraktionalem NBT-Bankkonto und **25% Fullset-Mana-Rabatt**; echte XP-Zufallsformel und Serverfaktor statt pauschalem 0.15x-Schaden. `archmage` ist in der Original-ItemsCommonProxy absichtlich auskommentiert, also keine Phantom-Items.
+- **GameTest-Matrix:** zusätzliche **32 einzelne Live-Registry-Ability**, **14 einzelne tatsächliche Armor-Infusion-/Save-NBT**, **1 MageTorch-Ablauf**, **6 Affinity-Save-/Schutz-/Dupe-Negativ- und 3 Armor-Mana-Reparatur-Tests**. Zusammen mit v2.05/2.07 insgesamt **67 CP11-GameTests definiert**, **0 ausgeführt**. CP7–CP11 zusammen **135 definierte Tests**, zusätzlich zu CP0–CP6.
+- **Closure:** `test_v215_cp11_final_source_gate.py`, ausführlicher Bericht `checkpoint-11-source-closure-v215.md`; beide GitHub-Workflows manuell und in Reihenfolge, **keine Actions gestartet**. **CP11 SOURCE-CLOSED – KEINE Release-Abnahme**, Version **v2.15**.
+- **CP15 Freigabe bleibt P0:** gesamte Patchkette Python/Forge/Java17 bauen, ausführen, aktive 32 Affinity-Effekte + 14 Imbuements, 67 CP11-Tests, echte MP-/Graves-/Soulbound-/Mana-/Rüstung-/Crash-/Serverreload-Fälle. CP14 Original-Mesh, MageTorch-Skin, GUI/HUD, Animationsparität.
 
 ## CP11 Ausbau v2.02–v2.08 – 29. Oktober 2026
 - **32 vorhandene Affinitäts-IDs:** keine doppelte Registrierung; bestehende 32 Event-/Tickpfade geprüft. Fehlerhafte globale Attributlöschung bei jeder einzelnen Affinitätsänderung durch Reconciliation aller aktiven Fähigkeiten ersetzt; korrekter Login/Respawn/Dimension-Lifecycle; Step Assist, Health Reduction, Magic Damage und PvP Thorns stabilisiert.
