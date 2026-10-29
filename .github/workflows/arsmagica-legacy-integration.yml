@@ -1209,6 +1209,11 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-fixes/test_v191_cp10_source_gate.py
           python3 arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-upstream
           python3 arsmagica-fixes/test_v191_cp10_source_gate.py arsmagica-upstream
+          # CP10 v1.92: Water Elemental actual underwater survival +
+          # swimming AI; still manual-only, no Actions triggered.
+          python3 -m py_compile arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-fixes/test_v192_cp10_source_gate.py
+          python3 arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v192_cp10_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
