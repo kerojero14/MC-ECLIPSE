@@ -1231,6 +1231,21 @@ jobs:
           python3 arsmagica-fixes/v200_cp10_full_original_mage_skin_atlas.py arsmagica-upstream
           python3 arsmagica-fixes/v201_cp10_mage_faction_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v201_cp10_source_milestone_gate.py arsmagica-upstream
+          # CP11 v2.02–2.08 partial source milestone:
+          # 32 existing affinity lifecycle repairs, 14 historic armor
+          # infusions with real cooldowns, survival armor XP, 9 real
+          # Soulbound Guardian rare drops, GOLD original armor parity.
+          # 11 Forge GameTests DEFINED, none actually run here.
+          # This remains workflow_dispatch only; no Action triggered.
+          python3 -m py_compile arsmagica-fixes/v202_cp11_32_affinity_lifecycle_fixes.py arsmagica-fixes/v203_cp11_original_14_armor_imbuement_effects.py arsmagica-fixes/v204_cp11_survival_armor_xp_and_tier_levels.py arsmagica-fixes/v205_cp11_affinity_armor_regression_gametests.py arsmagica-fixes/v206_cp11_guardian_soulbound_loot_and_death.py arsmagica-fixes/v207_cp11_guardian_soulbound_gametests.py arsmagica-fixes/v208_cp11_guardian_armor_original_material.py arsmagica-fixes/test_v208_cp11_source_gate.py
+          python3 arsmagica-fixes/v202_cp11_32_affinity_lifecycle_fixes.py arsmagica-upstream
+          python3 arsmagica-fixes/v203_cp11_original_14_armor_imbuement_effects.py arsmagica-upstream
+          python3 arsmagica-fixes/v204_cp11_survival_armor_xp_and_tier_levels.py arsmagica-upstream
+          python3 arsmagica-fixes/v205_cp11_affinity_armor_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v206_cp11_guardian_soulbound_loot_and_death.py arsmagica-upstream
+          python3 arsmagica-fixes/v207_cp11_guardian_soulbound_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v208_cp11_guardian_armor_original_material.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v208_cp11_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
