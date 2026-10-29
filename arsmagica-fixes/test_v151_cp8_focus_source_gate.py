@@ -42,9 +42,13 @@ chest=recipe("keystone_chest")
 door=recipe("keystone_door")
 sealed=recipe("spell_sealed_door")
 trap=recipe("keystone_trapdoor")
-lesser=recipe("lesser_focus")
-standard=recipe("standard_focus")
-greater=recipe("greater_focus")
+# CP3 v0.83 owns these five actual originals: generated data, not CP7 resources.
+cp3recipes=root/"src/main/generated/data/arsmagicalegacy/recipes"
+def cp3recipe(name):
+    return json.loads((cp3recipes/(name+".json")).read_text(encoding="utf-8"))
+lesser=cp3recipe("lesser_focus")
+standard=cp3recipe("standard_focus")
+greater=cp3recipe("greater_focus")
 checks={
  "spell_entity_four_slots_3_ghost_1_spell":'new ItemStackHandler(4)' in be and
      'stack.is(AMItems.SPELL.get())' in be and "slot<3" in be,
@@ -127,10 +131,12 @@ checks={
      standard["key"]["F"]["item"]=="arsmagicalegacy:lesser_focus",
  "greater_focus_recipe_original":greater["pattern"]==["A A","PFP","A A"] and
      greater["key"]["A"]["item"]=="arsmagicalegacy:arcane_ash" and
-     greater["key"]["P"]["item"]=="arsmagicalegacy:purified_vinteum_dust" and
+     greater["key"]["P"]["item"]=="arsmagicalegacy:chimerite" and
      greater["key"]["F"]["item"]=="arsmagicalegacy:standard_focus",
- "focus_item_models_present":all((root/"src/main/generated/assets/arsmagicalegacy/models/item"/
-     (name+".json")).is_file() for name in ("lesser_focus","standard_focus","greater_focus")),
+ "original_cp3_focus_art_retained":all(
+     (root/"src/main/resources/assets/arsmagicalegacy/models/item"/(name+".json")).is_file()
+     and (root/"src/main/resources/assets/arsmagicalegacy/textures/item"/(name+".png")).is_file()
+     for name in ("lesser_focus","standard_focus","greater_focus")),
  "trapdoor_port_recipe":trap["result"]["item"]=="arsmagicalegacy:keystone_trapdoor",
  "double_height_door_items":"new DoubleHighBlockItem(AMBlocks.KEYSTONE_DOOR.get(), ITEM_64)" in items
      and "new DoubleHighBlockItem(AMBlocks.SPELL_SEALED_DOOR.get(), ITEM_64)" in items,
