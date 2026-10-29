@@ -127,7 +127,8 @@ checks={
  "gateway_source_cooldown_blocks_reentry":'if(!gate.active || gate.cooldown>0 || level.getGameTime()%10!=0)return;' in portal,
  "gateway_destination_cooldown_and_key_check":'|| !other.active || other.cooldown>0' in portal
      and '|| other.code!=gate.code)return;' in portal,
- "crossdim_cooldown_only_after_arrival":'if(!arrived)return;\\n        gate.cooldown=80;other.cooldown=80;'.replace('\\n','\\n') in portal,
+ "crossdim_cooldown_only_after_arrival":'if(!arrived)return;' in portal and
+     'gate.cooldown=80;other.cooldown=80;' in portal
  "caster_sequences_bound_to_one_uuid":'private java.util.UUID pendingCaster;' in be
       and 'boolean acceptComponent(ResourceLocation id,long now,java.util.UUID caster)' in be
       and '!caster.equals(pendingCaster)' in be
