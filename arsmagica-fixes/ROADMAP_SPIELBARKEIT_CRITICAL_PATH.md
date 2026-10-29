@@ -1,12 +1,12 @@
 # MC Eclipse – Ars Magica 2: Spielbarkeits-Roadmap (Critical Path)
-**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 v1.72 teilweise implementiert. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
+**Stand:** 29. Oktober 2026, CP7 SOURCE-CLOSED v1.50, CP8 SOURCE-CLOSED v1.66, CP9 Source-Meilenstein v1.83, CP10 PARTIAL v1.90. **Ziel:** Minecraft 1.20.1, Forge 47.4.10, Java 17, Mod-ID `arsmagicalegacy`.
 **Wichtig:** Diese Roadmap ist zusätzlich zum historischen `CP_STATUS_TRACKER.md`. Sie ersetzt die langfristige CP0–CP15-Originaltreue-Roadmap NICHT. Die neue Kennung `PLAY-CP` bezeichnet die Mindesthürden für eine erste stabil spielbare Survival-JAR.
 
 ## Harte Statusregeln
 - **SOURCE**: Code/Python-Patch geschrieben; Erfolg weder beim Anwenden noch beim Forge-Build bewiesen.
 - **BUILT**: vollständig angewendete Patchkette, Java 17 / Forge 47.4.10 kompiliert, Reobf/JAR erstellt und auf Client/Server ladbar.
 - **VERIFIED**: echtes Survival-/GameTest-/2-Spieler-Ergebnis, inklusive Negativpfad und Save/Reload. Keine SOURCE-Arbeit automatisch als VERIFIED verbuchen.
-- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.83-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
+- **Derzeit:** mehrere ältere Teilstände waren spielbar; der aktuelle v1.90-Quellcode ist **nicht** kompiliert oder als spielbar bestätigt. CP7 enthält **27 definierte, nicht ausgeführte** Forge-GameTests. Der Quellcode-Meilenstein ist v1.50 abgeschlossen, die Runtime-Abnahme nicht. CP8 Focus/Staff bis v1.54 quelltextseitig fortgesetzt. Details: `checkpoint-07-source-closure-v150.md` und `checkpoint-08-progress-v153.md`. Keine GitHub-Actions-Läufe vor Quotenfreigabe; die finale JAR bleibt bis zum Abschluss der Implementierung zurückgestellt.
 
 ## P0 – UNBEDINGT vor der ersten verlässlich spielbaren JAR
 | Reihenfolge | Checkpoint | Pflichtfunktion | Historischer Bezug | Minimale Abnahme / Blocker | Zustand |
@@ -51,6 +51,14 @@
 - Bestehende Foci aus CP3 v0.83 waren bereits vorhanden. Der zuerst doppelte CP8 v1.51-Registry-Eintrag wurde im Patch vor Ausführung korrigiert; Originaltexturen und Rezepte bleiben erhalten.
 - v1.52 ergänzte einen echten Charge Focus für bereits geschriebene CP5-Maschineneffekte. v1.53 ergänzt einen Spell Staff für tatsächliche serverseitige nicht-kanalisierte Zauber; v1.54 macht Charge Focus, Staffs und die bestehenden Bound-Items im Creative-Inventar sichtbar. **Kein Forge-Build / Spieltest bestätigt.**
 - Weitere Fokusarten, Staff-Kanalzauber, Originalmodelle, Staff-Rezepte und Bound-Equipment-Tests gehören weiterhin zu FULL-CP8 und sind noch OFFEN.
+
+## CP10 erster Ausbau v1.84–v1.90 (29. Oktober 2026)
+- **Kreaturen:** Hecate mit Hard-Unsichtbarkeit/Tageslichtschwäche und Darkling mit aggressivem Sprungangriff sind echte neue registrierte Mobtypen, keine Fake-Icons. Vier separate Earth-, Fire-, Water- und Mana-Elementals besitzen unterschiedliche serverseitige Angriffe und Ressourcenwirkungen.
+- **Ressourcen:** 6 historische öffentliche Original-Mob-Skins, vorläufige 1.20.1-Humanoid-Renderer; die historischen Spezialmodelle/Animationen sind CP14-Originalabnahme, kein jetziger DONE-Status.
+- **Welt:** 8 echte Forge-47.4.10 `forge:add_spawns`-Biome-Modifier gemäss historischen Biomen (Darklings Nether, Earth Berge, Water Gewässer, Mana Oberwelt, Fire Nether, Hecate beides) mit vorsichtigen, noch nicht originalverifizierten Gewichten; 6 Loot-Tables.
+- **Rift:** Block-Rift-Zauber erzeugt nun eine echte 1–3-Reihen-Rift-Weltentity für 1200 Ticks, öffnet das vorhandene persönliche Rift-Inventar und nutzt Berechtigungen; Rituale für Inert Spawner und echte GUI-Lifecycle-Sicherheit offen.
+- **Tests:** 6 CP10-Forge-GameTests **definiert, nicht ausgeführt**, statischer Source-Gate `test_v190_cp10_source_gate.py` in beiden weiterhin rein manuellen Integrationsworkflows. Mit CP7–9 nun **56 definierte, 0 auf v1.90 bestätigte ausgeführte** Testmethoden (ohne CP0–6).
+- **Status:** `checkpoint-10-progress-v190.md`. CP10 ist **PARTIAL**, kein vollständiger neuer Forge-Build, kein getesteter Survival-Server, keine finale JAR.
 
 ## CP9 Guardian-Quellcode-Meilenstein v1.83 (29. Oktober 2026)
 - **Boss-Stabilität:** v1.73 korrigiert Bossbar-Tracking am jeweiligen Boss statt nahe dem Weltursprung, Life Guardian ist nicht dauerhaft unverwundbar, sondern nur bei lebenden Minions; 2 HP/40 Tick Regeneration.
