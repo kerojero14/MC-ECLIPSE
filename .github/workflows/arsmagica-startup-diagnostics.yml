@@ -1133,7 +1133,17 @@ jobs:
           # CP8 v1.58: historical Magitech Staff with CP4 power telemetry.
           python3 -m py_compile arsmagica-fixes/v158_cp8_magitech_staff_diagnostics.py arsmagica-fixes/test_v158_cp8_focus_staff_source_gate.py
           python3 arsmagica-fixes/v158_cp8_magitech_staff_diagnostics.py arsmagica-upstream
-          python3 arsmagica-fixes/test_v158_cp8_focus_staff_source_gate.py arsmagica-upstream
+          # CP8 v1.59-1.63: burnout/XP, real 5-slot powered Seer Stone,
+          # seven original public AM2 Focus/Staff PNGs, Survival crafting,
+          # and five defined Seer regression GameTests.
+          # IMPORTANT: workflows still manual-only; no run is triggered here.
+          python3 -m py_compile arsmagica-fixes/v159_cp8_staff_burnout_xp_parity.py arsmagica-fixes/v160_cp8_seer_stone_original_filters.py arsmagica-fixes/v161_cp8_staff_focus_original_art.py arsmagica-fixes/v162_cp8_staff_filter_focus_survival_recipes.py arsmagica-fixes/v163_cp8_seer_stone_gametests.py arsmagica-fixes/test_v163_cp8_final_source_gate.py
+          python3 arsmagica-fixes/v159_cp8_staff_burnout_xp_parity.py arsmagica-upstream
+          python3 arsmagica-fixes/v160_cp8_seer_stone_original_filters.py arsmagica-upstream
+          python3 arsmagica-fixes/v161_cp8_staff_focus_original_art.py arsmagica-upstream
+          python3 arsmagica-fixes/v162_cp8_staff_filter_focus_survival_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v163_cp8_seer_stone_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v163_cp8_final_source_gate.py arsmagica-upstream
           # CP7 v1.39-1.44: original spell-sealed sequence/GUI, safe keyed cross-dimension extension, craftable security blocks
           # v141_cp7_cross_dimension_keystone.py is an archived ALTERNATIVE and must NOT run alongside selected v141.
           python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/test_v144_cp7_spell_portal_source_gate.py
