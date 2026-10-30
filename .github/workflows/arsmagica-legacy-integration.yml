@@ -1391,6 +1391,28 @@ jobs:
           python3 arsmagica-fixes/v261_cp13_rare_original_witchwood_giants.py arsmagica-upstream
           python3 arsmagica-fixes/v262_cp13_rare_witchwood_giant_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v262_cp13_original_worldgen_source_gate.py arsmagica-upstream
+          # CP14 v2.63-v2.67 SOURCE PHASE 1:
+          # - Astral Barrier real original-style GUI/face texture, live
+          #   radius/activity overlay; remove vanilla generic chest skin.
+          # - 3 server-triggered sounds, real original OGG if the original
+          #   1.10.2 user JAR is locally supplied, otherwise ALIASES of
+          #   real modern ArsMagica sound events (no silent sounds).
+          # - Everstone dynamic facade via client BlockEntityRenderer.
+          # - 5 more machine screens (Workbench, Calefactor, Deconstructor,
+          #   Armor Imbuer, Essence Refiner) with original art if supplied,
+          #   otherwise deliberately marked generated fallback.
+          # - Five CP14 Forge GameTests + STRICT source/assets gate.
+          # CI DOES NOT CONTAIN USER'S ORIGINAL 1.10.2 JAR; it builds
+          # honest GUI/audio fallbacks, not mislabelled 1:1 original art.
+          # For local 1:1 GUI/OGG import: export AM2_ORIGINAL_JAR=/path/to/
+          # ArsMagica2-1.10.2-1.5.1-19.jar (exact SHA256 verified).
+          python3 -m py_compile arsmagica-fixes/v263_cp14_astral_gui_and_block_texture.py arsmagica-fixes/v264_cp14_machine_sound_events.py arsmagica-fixes/v265_cp14_everstone_dynamic_facade_renderer.py arsmagica-fixes/v266_cp14_machine_gui_original_backdrops.py arsmagica-fixes/v267_cp14_visual_sound_gametests.py arsmagica-fixes/test_v267_cp14_visual_sound_source_gate.py
+          python3 arsmagica-fixes/v263_cp14_astral_gui_and_block_texture.py arsmagica-upstream
+          python3 arsmagica-fixes/v264_cp14_machine_sound_events.py arsmagica-upstream
+          python3 arsmagica-fixes/v265_cp14_everstone_dynamic_facade_renderer.py arsmagica-upstream
+          python3 arsmagica-fixes/v266_cp14_machine_gui_original_backdrops.py arsmagica-upstream
+          python3 arsmagica-fixes/v267_cp14_visual_sound_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v267_cp14_visual_sound_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
@@ -1555,6 +1577,10 @@ jobs:
             forge-gametest.log
             arsmagica-upstream/cp13_v247_source_evidence.json
             arsmagica-upstream/cp13_v262_original_worldgen_source_evidence.json
+            arsmagica-upstream/cp14_v263_asset_evidence.json
+            arsmagica-upstream/cp14_v264_sound_evidence.json
+            arsmagica-upstream/cp14_v266_machine_gui_evidence.json
+            arsmagica-upstream/cp14_v267_visual_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
