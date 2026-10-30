@@ -152,10 +152,8 @@ if original:
  with zipfile.ZipFile(jar) as archive:
   name="assets/arsmagica2/textures/gui/astralBarrierGui.png"
   art=archive.read(name)
-  if hashlib.sha256(art).hexdigest()!="f1d3f6780c7a7ea2d4b9d47e44ac1ca7c86148c79e53e1e8d43ea1dfe69ee153":
-   # Use original Jar hash as authority; this inner per-file checksum is
-   # not required for acceptance because outer JAR SHA already protects it.
-   pass
+  if hashlib.sha256(art).hexdigest()!="512869ab9fb2f7f39445cbb2b9741e581e9f916cc6df7edbe61e1fb0153e5e4e":
+   raise RuntimeError("Original Astral GUI PNG checksum mismatch")
   if not art.startswith(b"\x89PNG\r\n\x1a\n"):
    raise RuntimeError("Original Astral GUI invalid PNG")
   gui.write_bytes(art)
