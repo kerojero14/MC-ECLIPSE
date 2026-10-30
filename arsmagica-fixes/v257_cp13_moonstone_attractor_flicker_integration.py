@@ -78,9 +78,9 @@ public final class EclipseMoonstoneAttractorNetwork {
         map.entrySet().removeIf(entry->
             now-entry.getValue()>HEARTBEAT_TTL
             ||!configured(level,entry.getKey()));
-        BlockPos best=null;long sq=Long.MAX_VALUE;
+        BlockPos best=null;double sq=Double.MAX_VALUE;
         for(BlockPos point:map.keySet()){
-            long distance=point.distSqr(around);
+            double distance=point.distSqr(around);
             if(distance>ORIGINAL_RANGE_SQUARED)continue;
             if(distance<sq||(distance==sq&&best!=null
                  &&point.asLong()<best.asLong())){
