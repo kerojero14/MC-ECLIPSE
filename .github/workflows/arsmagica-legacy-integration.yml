@@ -1290,6 +1290,12 @@ jobs:
           python3 arsmagica-fixes/v225_cp12_crystal_marker_original_modes.py arsmagica-upstream
           python3 arsmagica-fixes/v226_cp12_marker_drops_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v226_cp12_marker_source_gate.py arsmagica-upstream
+          # CP12 v2.27–v2.28: original 9-mode marker-driven Flicker ItemTransport
+          # with real loaded sided inventories, Etherium billing and rollback.
+          python3 -m py_compile arsmagica-fixes/v227_cp12_marker_flicker_item_transport.py arsmagica-fixes/v228_cp12_marker_transport_gametests.py arsmagica-fixes/test_v228_cp12_marker_transport_source_gate.py
+          python3 arsmagica-fixes/v227_cp12_marker_flicker_item_transport.py arsmagica-upstream
+          python3 arsmagica-fixes/v228_cp12_marker_transport_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v228_cp12_marker_transport_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
