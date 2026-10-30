@@ -1277,6 +1277,12 @@ jobs:
           python3 arsmagica-fixes/v221_cp12_transport_utility_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v222_cp12_sled_broom_negative_tests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v222_cp12_source_gate.py arsmagica-upstream
+          # CP12 v2.23-v2.24: original Everstone redstone phasing and
+          # 5 additional real Forge GameTest definitions (16 total).
+          python3 -m py_compile arsmagica-fixes/v223_cp12_everstone_phasing.py arsmagica-fixes/v224_cp12_everstone_gametests.py arsmagica-fixes/test_v224_cp12_everstone_source_gate.py
+          python3 arsmagica-fixes/v223_cp12_everstone_phasing.py arsmagica-upstream
+          python3 arsmagica-fixes/v224_cp12_everstone_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v224_cp12_everstone_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
