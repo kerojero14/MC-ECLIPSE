@@ -1301,6 +1301,12 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py
           python3 arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-upstream
           python3 arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py arsmagica-upstream
+          # CP12 v2.30-v2.31: ORIGINAL 256x256 Crystal Marker GUI,
+          # nine actual ghost filter slots, no item theft/duplication.
+          python3 -m py_compile arsmagica-fixes/v230_cp12_original_crystal_marker_ghost_gui.py arsmagica-fixes/v231_cp12_marker_ghost_menu_gametests.py arsmagica-fixes/test_v231_cp12_marker_ghost_gui_source_gate.py
+          python3 arsmagica-fixes/v230_cp12_original_crystal_marker_ghost_gui.py arsmagica-upstream
+          python3 arsmagica-fixes/v231_cp12_marker_ghost_menu_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v231_cp12_marker_ghost_gui_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
