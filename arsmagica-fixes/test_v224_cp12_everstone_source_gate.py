@@ -30,6 +30,7 @@ checks={
      'AMItems.CRYSTAL_WRENCH','item.getBlock().defaultBlockState()','be.setFacade(candidate)')),
  "assets":all((assets/p).exists() for p in (
      "blockstates/everstone.json","models/block/everstone.json","models/item/everstone.json")),
+ "original_everstone_png":(assets/"textures/block/everstone.png").read_bytes()[:8]==bytes((137,80,78,71,13,10,26,10)),
  "loot":(root/"src/main/generated/data/arsmagicalegacy/loot_tables/blocks/everstone.json").exists(),
  "five_forge_gametests_defined":test.read_text(encoding="utf-8").count("@GameTest(")==5,
  "version_224":"mod_version=1.5.0-restored.224" in (root/"gradle.properties").read_text(encoding="utf-8")
