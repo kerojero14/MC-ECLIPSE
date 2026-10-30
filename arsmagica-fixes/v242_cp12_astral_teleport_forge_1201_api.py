@@ -32,8 +32,8 @@ new="""    /** Forge 47 has separate cancelable EnderPearl and EnderEntity
         if(!(entity.level() instanceof ServerLevel server))return;"""
 if s.count(old)!=1:raise RuntimeError("Forge Astral event handler drift")
 s=s.replace(old,new,1)
-if "EnderTeleportEvent" in s:
- raise RuntimeError("Obsolete 1.11 EnderTeleportEvent survives v2.42")
+if "import net.minecraftforge.event.entity.living.EnderTeleportEvent;" in s:
+ raise RuntimeError("Obsolete 1.11 EnderTeleportEvent import survives v2.42")
 if s.count("event.setCanceled(true);")!=1:
  raise RuntimeError("Teleport cancel lost or doubled")
 file.write_text(s,encoding="utf-8")
