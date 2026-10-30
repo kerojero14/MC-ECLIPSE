@@ -33,9 +33,6 @@ checks={
      "FlickerHabitatBlockEntity")),
  "server_wrench_two_point_link":all(x in link for x in (
      "PlayerInteractEvent.RightClickBlock","getPersistentData()",
-     "server","marker.linkHabitat(clicked)")) if False else
-    all(x in link for x in (
-     "PlayerInteractEvent.RightClickBlock","getPersistentData()",
      "ServerPlayer","marker.linkHabitat(clicked)")),
  "survival_type_drops":"getDrops(BlockState state," in block and
     "state.getValue(TYPE)" in block,
