@@ -1333,6 +1333,11 @@ jobs:
           python3 arsmagica-fixes/v240_cp12_astral_barrier_teleport_guard.py arsmagica-upstream
           python3 arsmagica-fixes/v241_cp12_astral_barrier_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v241_cp12_final_acceptance_source_gate.py arsmagica-upstream
+          # CP12 v2.42: Minecraft Forge 47 API migration (old EnderTeleportEvent
+          # replaced with EntityTeleportEvent.EnderPearl/EnderEntity).
+          python3 -m py_compile arsmagica-fixes/v242_cp12_astral_teleport_forge_1201_api.py arsmagica-fixes/test_v242_cp12_final_forge_api_source_gate.py
+          python3 arsmagica-fixes/v242_cp12_astral_teleport_forge_1201_api.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v242_cp12_final_forge_api_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
