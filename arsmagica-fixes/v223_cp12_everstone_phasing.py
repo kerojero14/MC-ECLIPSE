@@ -321,12 +321,18 @@ for rel,value in {
         "solid=true,has_facade=true":{"model":"arsmagicalegacy:block/everstone"},
         "solid=false,has_facade=true":{"model":"arsmagicalegacy:block/everstone"}}},
  "models/block/everstone.json":{"parent":"minecraft:block/cube_all",
-    "textures":{"all":"minecraft:block/stone"}},
+    "textures":{"all":"arsmagicalegacy:block/everstone"}},
  "models/item/everstone.json":{"parent":"arsmagicalegacy:block/everstone"}
 }.items():
  p=assets/rel;p.parent.mkdir(parents=True,exist_ok=True)
  if p.exists():raise RuntimeError("Everstone resource exists: "+rel)
  p.write_text(json.dumps(value,indent=2)+"\n",encoding="utf-8")
+# This exact 16x16 PNG was extracted from the user-provided 1.10.2 JAR.
+import base64
+texture=assets/"textures/block/everstone.png"
+texture.parent.mkdir(parents=True,exist_ok=True)
+if texture.exists():raise RuntimeError("Original Everstone texture collision")
+texture.write_bytes(base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAAadEVYdFNvZnR3YXJlAFBhaW50Lk5FVCB2My41LjExR/NCNwAAASJJREFUOE9lkutqwkAQRvc5C4o20cTcNrcm1WAFfxVE8JF7li8Mi4XjMvPNLe6O2yXlZpcZuMmxgY9Nyvk/6tLMQ1b0xj4thSnbfa40RJeXw+ehOuQezICymTiJClwZrvKz7y+c4nhqY+VUDTEorh2WYfqBul3DGAaNQQlQ1KPrxgXG+Ubl43n7fSzkSSGMAlKa7hvRzZc7KJuT2PN19/256c5SQApp1DiKFFMbwGAOMCFWqAwT+FFND8L0IKxpMExXzccgQW4osB6cMrgN/QF9pEJkrxMARwF9Li34XBRc9VZaKKCT/hlwp0X9JVv3yCgey1ySw8Pp+t/g7eBNDA+nZ49BsQXRsmgpFF2XT4sVI1HLZ1EMF2+vVlpbbVg0uEn5B005UojqBAg0AAAAAElFTkSuQmCC"))
 loot=root/"src/main/generated/data/arsmagicalegacy/loot_tables/blocks/everstone.json"
 loot.parent.mkdir(parents=True,exist_ok=True)
 if loot.exists():raise RuntimeError("Everstone loot exists")
