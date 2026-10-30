@@ -146,6 +146,7 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
     private boolean poweredFromRedstone;
     private boolean lastDirectPower;
     private BlockState facade;
+    private CompoundTag pendingFacade;
 
     public EclipseEverstoneBlockEntity(BlockPos pos,BlockState state){
         super(AMBlockEntities.EVERSTONE.get(),pos,state);
@@ -191,6 +192,7 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
         pending.add(worldPosition);
         boolean overflow=false;
         boolean anyPower=false;
+        int nodesChecked=0;
         while(!pending.isEmpty()){
             BlockPos current=pending.removeFirst();
             if(!visited.add(current))continue;
@@ -223,7 +225,6 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
             if(changed)be.sync();
         }
     }
-    private int nodesChecked;
     public static void serverTick(Level level,BlockPos pos,BlockState state,
                         EclipseEverstoneBlockEntity be){
         if(!(level instanceof ServerLevel server))return;
@@ -231,8 +232,7 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
         // Do not propagate on every tick of an unchanged active network.
         boolean direct=server.getBestNeighborSignal(pos)>0;
         if(direct!=be.lastDirectPower){
-            be.nodesChecked=0;
-            be.reconcileNetwork(server);
+                        be.reconcileNetwork(server);
         }
         if(server.getGameTime()%20==Math.floorMod(pos.hashCode(),20)){
             // Handles adjacency, chunk reload and other network topology changes.
@@ -247,9 +247,9 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
                     neighborPhased=true;break;
                 }
             }
-            if(neighborPhased!=be.poweredFromEverstone&&!direct){
-                be.nodesChecked=0;
-                be.reconcileNetwork(server);
+            if((neighborPhased!=be.poweredFromEverstone&&!direct)
+                ||server.getGameTime()%200==Math.floorMod(pos.hashCode(),200)){
+                                be.reconcileNetwork(server);
             }
         }
         if(be.reconstructTimer>0&&!be.poweredFromRedstone&&!be.poweredFromEverstone){
@@ -272,13 +272,20 @@ public final class EclipseEverstoneBlockEntity extends BlockEntity {
         poweredFromRedstone=tag.getBoolean("poweredFromRedstone");
         lastDirectPower=poweredFromRedstone;
         facade=null;
-        if(tag.contains("facade",10)&&level!=null){
-            BlockState candidate=NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),
-                tag.getCompound("facade"));
-            if(!candidate.isAir()&&!candidate.hasBlockEntity()
-                &&!(candidate.getBlock() instanceof EclipseEverstoneBlock))
-                facade=candidate;
-        }
+        pendingFacade=tag.contains("facade",10)?tag.getCompound("facade").copy():null;
+        restoreFacade();
+    }
+    @Override public void onLoad(){
+        super.onLoad();
+        restoreFacade();
+    }
+    private void restoreFacade(){
+        if(level==null||pendingFacade==null)return;
+        BlockState candidate=NbtUtils.readBlockState(level.holderLookup(Registries.BLOCK),pendingFacade);
+        pendingFacade=null;
+        if(!candidate.isAir()&&!candidate.hasBlockEntity()
+            &&!(candidate.getBlock() instanceof EclipseEverstoneBlock))
+            facade=candidate;
     }
     @Override public CompoundTag getUpdateTag(){return saveWithoutMetadata();}
     @Override public ClientboundBlockEntityDataPacket getUpdatePacket(){
