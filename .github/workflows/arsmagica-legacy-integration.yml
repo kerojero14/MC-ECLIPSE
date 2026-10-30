@@ -1373,6 +1373,24 @@ jobs:
           python3 arsmagica-fixes/v253_cp13_essence_lakes_witchwood.py arsmagica-upstream
           python3 arsmagica-fixes/v254_cp13_essence_lake_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v254_cp13_witchwood_worldgen_source_gate.py arsmagica-upstream
+          # CP13 v2.55–v2.62: original 1.10.2 ore vein sizes, counts
+          # and 10..44 / 10..79 Y ranges; 64-try flower patch audit;
+          # ORIGINAL Moonstone Attractor: PAID CP6 mode-9 10 Etherium
+          # /100 ticks, 128 block pull radius and meteor 64->4 landing
+          # span; tiny 2x2 Liquid Essence pools (1/25 overworld chunks);
+          # rare giant Witchwood (1/35 overworld chunks).
+          # Real Forge GameTests now 42 CP13 declarations, zero run
+          # until runGameTestServer stage below.
+          python3 -m py_compile arsmagica-fixes/v255_cp13_original_ore_veins_and_distribution.py arsmagica-fixes/v256_cp13_original_ore_gametests.py arsmagica-fixes/v257_cp13_moonstone_attractor_flicker_integration.py arsmagica-fixes/v258_cp13_moonstone_attractor_gametests.py arsmagica-fixes/v259_cp13_original_essence_micro_pools.py arsmagica-fixes/v260_cp13_essence_micro_pool_gametests.py arsmagica-fixes/v261_cp13_rare_original_witchwood_giants.py arsmagica-fixes/v262_cp13_rare_witchwood_giant_gametests.py arsmagica-fixes/test_v262_cp13_original_worldgen_source_gate.py
+          python3 arsmagica-fixes/v255_cp13_original_ore_veins_and_distribution.py arsmagica-upstream
+          python3 arsmagica-fixes/v256_cp13_original_ore_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v257_cp13_moonstone_attractor_flicker_integration.py arsmagica-upstream
+          python3 arsmagica-fixes/v258_cp13_moonstone_attractor_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v259_cp13_original_essence_micro_pools.py arsmagica-upstream
+          python3 arsmagica-fixes/v260_cp13_essence_micro_pool_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v261_cp13_rare_original_witchwood_giants.py arsmagica-upstream
+          python3 arsmagica-fixes/v262_cp13_rare_witchwood_giant_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v262_cp13_original_worldgen_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
@@ -1536,6 +1554,7 @@ jobs:
             forge-build.log
             forge-gametest.log
             arsmagica-upstream/cp13_v247_source_evidence.json
+            arsmagica-upstream/cp13_v262_original_worldgen_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
