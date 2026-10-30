@@ -1351,6 +1351,14 @@ jobs:
           python3 arsmagica-fixes/v246_cp13_night_meteor_cycle.py arsmagica-upstream
           python3 arsmagica-fixes/v247_cp13_meteor_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v247_cp13_source_gate.py arsmagica-upstream
+          # CP13 v2.48–v2.49: original Lost Journal story_part NBT
+          # and READABLE replacement fragments in four original-style
+          # chest pools, preserving existing Affinity Tome loot.
+          # Historical story prose not bundled in original user JAR.
+          python3 -m py_compile arsmagica-fixes/v248_cp13_lost_journal_fragments_and_loot.py arsmagica-fixes/v249_cp13_lost_journal_gametests.py arsmagica-fixes/test_v249_cp13_lost_journal_source_gate.py
+          python3 arsmagica-fixes/v248_cp13_lost_journal_fragments_and_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v249_cp13_lost_journal_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v249_cp13_lost_journal_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
