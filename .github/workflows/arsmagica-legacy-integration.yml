@@ -1307,6 +1307,23 @@ jobs:
           python3 arsmagica-fixes/v230_cp12_original_crystal_marker_ghost_gui.py arsmagica-upstream
           python3 arsmagica-fixes/v231_cp12_marker_ghost_menu_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v231_cp12_marker_ghost_gui_source_gate.py arsmagica-upstream
+          # CP12 v2.32–v2.39 FINAL SOURCE MILESTONE:
+          # verified original nine marker recipe grids + six tier conversions,
+          # vanilla block-loot API fix, real altar Spell Export filter,
+          # original EverstoneRepairRate 180, CP4-routed Slipstream,
+          # 41 GameTests moved from src/test to Forge GameTestServer-visible src/main.
+          # NOTE: all steps below are source-level only; Forge runGameTestServer
+          # must be run explicitly after a successful ForgeGradle build.
+          python3 -m py_compile arsmagica-fixes/v232_cp12_original_marker_recipes.py arsmagica-fixes/v233_cp12_marker_survival_drop_compilation_fix.py arsmagica-fixes/v234_cp12_spell_export_altar_filters.py arsmagica-fixes/v235_cp12_spell_export_gametests.py arsmagica-fixes/v236_cp12_everstone_original_repair_rate.py arsmagica-fixes/v237_cp12_slipstream_cp4_power_network.py arsmagica-fixes/v238_cp12_final_network_recipe_gametests.py arsmagica-fixes/v239_cp12_discoverable_forge_gametests.py arsmagica-fixes/test_v239_cp12_final_source_gate.py
+          python3 arsmagica-fixes/v232_cp12_original_marker_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v233_cp12_marker_survival_drop_compilation_fix.py arsmagica-upstream
+          python3 arsmagica-fixes/v234_cp12_spell_export_altar_filters.py arsmagica-upstream
+          python3 arsmagica-fixes/v235_cp12_spell_export_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v236_cp12_everstone_original_repair_rate.py arsmagica-upstream
+          python3 arsmagica-fixes/v237_cp12_slipstream_cp4_power_network.py arsmagica-upstream
+          python3 arsmagica-fixes/v238_cp12_final_network_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v239_cp12_discoverable_forge_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v239_cp12_final_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
