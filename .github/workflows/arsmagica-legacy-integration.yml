@@ -1324,6 +1324,15 @@ jobs:
           python3 arsmagica-fixes/v238_cp12_final_network_recipe_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v239_cp12_discoverable_forge_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v239_cp12_final_source_gate.py arsmagica-upstream
+          # CP12 v2.40-v2.41: Astral Barrier from ORIGINAL 1.10.2 JAR:
+          # 4 slots, Focus tier radius, 3 ghost Keystone runes,
+          # redstone + 0.35 Etherium/radius/tick, EnderTeleport block,
+          # optional 50 DARK power damage, original WVW/E E/WVW recipe.
+          # 5 MAIN-source GameTests; total CP12=46 DISCOVERABLE, none run.
+          python3 -m py_compile arsmagica-fixes/v240_cp12_astral_barrier_teleport_guard.py arsmagica-fixes/v241_cp12_astral_barrier_gametests.py arsmagica-fixes/test_v241_cp12_final_acceptance_source_gate.py
+          python3 arsmagica-fixes/v240_cp12_astral_barrier_teleport_guard.py arsmagica-upstream
+          python3 arsmagica-fixes/v241_cp12_astral_barrier_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v241_cp12_final_acceptance_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
