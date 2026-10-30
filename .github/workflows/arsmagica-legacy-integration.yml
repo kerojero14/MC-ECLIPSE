@@ -1296,6 +1296,11 @@ jobs:
           python3 arsmagica-fixes/v227_cp12_marker_flicker_item_transport.py arsmagica-upstream
           python3 arsmagica-fixes/v228_cp12_marker_transport_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v228_cp12_marker_transport_source_gate.py arsmagica-upstream
+          # CP12 v2.29: ARCANE Flicker *item amount* upgrades, one Etherium
+          # charge per actual operation and rollback on failed batches.
+          python3 -m py_compile arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py
+          python3 arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
