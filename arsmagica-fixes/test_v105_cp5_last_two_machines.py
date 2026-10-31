@@ -72,7 +72,7 @@ for needle in (
     "UPG_CRAFT=1,UPG_ADJ_INV=2",
     "getRememberedOutputs()",
     "toggleRecipeLocked(int index)",
-    "CraftingContainer matrix=new CraftingContainer(owner,size,size)",
+    "CraftingContainer matrix=new TransientCraftingContainer(owner,size,size)",
     "RecipeType.CRAFTING",
     "recipe.getRemainingItems(matrix)",
     "if(!insertIntoStorage(future,result))return false;",
@@ -82,6 +82,7 @@ for needle in (
     "new RangedWrapper(new InvWrapper(this),STORAGE_START,STORAGE_START+STORAGE_SLOTS)",
 ):
     assert needle in wb,needle
+assert "import net.minecraft.world.inventory.TransientCraftingContainer;" in wb, "Workbench transient crafting container import"
 wbmenu=(java/"common/block/workbench/EclipseMagiciansWorkbenchMenu.java").read_text()
 assert "checkContainerSize(bench,48)" in wbmenu
 assert "be.craft(player,id)" in wbmenu
