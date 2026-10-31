@@ -203,10 +203,17 @@ for k,label,de,vanilla in (
  ("winter_arm","Winter Guardian Arm","Winterwächter-Arm","minecraft:item/snowball")
 ):
  model=assets/"models/item"/(k+".json")
- if model.exists():raise RuntimeError("CP9 rare equipment model already exists "+k)
  model.parent.mkdir(parents=True,exist_ok=True)
- model.write_text(json.dumps({"parent":"minecraft:item/handheld",
-    "textures":{"layer0":vanilla}},indent=2)+"\n",encoding="utf-8")
+ if model.exists():
+    # Existing restored models may already contain richer artwork than
+    # the temporary vanilla preview. v1.79 installs historical PNGs.
+    existing=json.loads(model.read_text(encoding="utf-8"))
+    if not isinstance(existing,dict) or not isinstance(existing.get("parent"),str):
+        raise RuntimeError("CP9 invalid existing Guardian relic model "+k)
+    print("CP9 preserved existing Guardian relic model:",k)
+ else:
+    model.write_text(json.dumps({"parent":"minecraft:item/handheld",
+       "textures":{"layer0":vanilla}},indent=2)+"\n",encoding="utf-8")
  for lang,title in (("en_us",label),("de_de",de)):
     p=assets/"lang"/(lang+".json")
     obj=json.loads(p.read_text(encoding="utf-8"))
