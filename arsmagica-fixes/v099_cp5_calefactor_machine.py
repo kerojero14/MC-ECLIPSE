@@ -279,7 +279,10 @@ edit("client/ClientInit.java",
 # Original 1.10.2 AMRecipes formula: "L L" / "SRS" / "SVS"
 # L = lapis blue dye meta 4; S=stone, R=redstone, V=Vinteum dust.
 recipe=generated/"recipes/calefactor.json"
-if recipe.exists():raise RuntimeError("Calefactor recipe collision")
+if recipe.exists():
+    previous=json.loads(recipe.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Calefactor recipe")
+    print("Replacing baseline Calefactor recipe with historical grid")
 recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
  "pattern":["L L","SRS","SVS"],
  "key":{"L":{"item":"minecraft:lapis_lazuli"},
@@ -291,7 +294,10 @@ recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
 # Exact original ItemFocusCharge.getRecipeItems(): "CFC", F=Standard Focus,
 # C=vanilla GLASS (1.10.2 Blocks.field_150359_w).
 focus_recipe=generated/"recipes/charge_focus.json"
-if focus_recipe.exists():raise RuntimeError("Original Charge Focus recipe collision")
+if focus_recipe.exists():
+    previous=json.loads(focus_recipe.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Charge Focus recipe")
+    print("Replacing baseline Charge Focus recipe with historical grid")
 focus_recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
     "pattern":["CFC"],
     "key":{"C":{"item":"minecraft:glass"},
@@ -303,18 +309,26 @@ focus_recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
 ref_state=json.loads((assets/"blockstates/essence_refiner.json").read_text())
 raw=json.dumps(ref_state).replace("essence_refiner","calefactor")
 state=assets/"blockstates/calefactor.json"
-if state.exists():raise RuntimeError("Calefactor blockstate collision")
+if state.exists():
+    previous=json.loads(state.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Calefactor blockstate")
 state.write_text(raw+"\n")
 for suffix in ("","_active"):
     model=assets/"models/block"/("calefactor"+suffix+".json")
     source=(assets/"models/block"/("essence_refiner"+suffix+".json")).read_text()
-    if model.exists():raise RuntimeError("Calefactor model collision")
+    if model.exists():
+        previous=json.loads(model.read_text(encoding="utf-8"))
+        if not isinstance(previous,dict):raise RuntimeError("Invalid existing Calefactor model")
     model.write_text(source.replace("essence_refiner","calefactor"))
 item=assets/"models/item/calefactor.json"
-if item.exists():raise RuntimeError("Calefactor item model collision")
+if item.exists():
+    previous=json.loads(item.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Calefactor item model")
 item.write_text(json.dumps({"parent":"arsmagicalegacy:block/calefactor"},indent=2)+"\n")
 focus=assets/"models/item/charge_focus.json"
-if focus.exists():raise RuntimeError("Charge Focus item model collision")
+if focus.exists():
+    previous=json.loads(focus.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Charge Focus item model")
 focus.write_text(json.dumps({"parent":"minecraft:item/generated",
     "textures":{"layer0":"arsmagicalegacy:item/charge_focus"}},indent=2)+"\n")
 for locale in ("en_us","de_de"):
@@ -333,7 +347,9 @@ for tag in ("mineable/pickaxe","needs_stone_tool"):
             obj["values"].append("arsmagicalegacy:calefactor")
         p.write_text(json.dumps(obj,indent=2)+"\n")
 loot=generated/"loot_tables/blocks/calefactor.json"
-if loot.exists():raise RuntimeError("Calefactor loot collision")
+if loot.exists():
+    previous=json.loads(loot.read_text(encoding="utf-8"))
+    if not isinstance(previous,dict):raise RuntimeError("Invalid existing Calefactor loot")
 loot.write_text(json.dumps({"type":"minecraft:block","pools":[{"rolls":1,
  "entries":[{"type":"minecraft:item","name":"arsmagicalegacy:calefactor"}],
  "conditions":[{"condition":"minecraft:survives_explosion"}]}]},indent=2)+"\n")
