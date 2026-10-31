@@ -6,11 +6,17 @@ LONG_CAST animation so this adds no unregistered animation or duplicate
 boss. Server-owned and cooldown-limited. Source only.
 """
 from pathlib import Path
-import sys
+import re,sys
 if len(sys.argv)!=2:raise SystemExit("Usage: v169_cp9_ender_guardian_protect.py arsmagica-upstream")
 root=Path(sys.argv[1]);src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 p=src/"common/entity/ai/EclipseEnderProtectGoal.java"
-if p.exists():raise RuntimeError("CP9 Ender Protect exists")
+if p.exists():
+    existing=p.read_text(encoding="utf-8")
+    if ("package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;"
+            not in existing or not re.search(
+                r"\\bclass\\s+EclipseEnderProtectGoal\\s+extends\\s+AbstractBossGoal\\s*<",existing)):
+        raise RuntimeError("CP9 unexpected existing Ender Protect class")
+    print("CP9 updating compatible existing Ender Protect goal")
 p.write_text(r"""package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;
 
 import com.github.minecraftschurlimods.arsmagicalegacy.common.entity.AbstractBoss;
