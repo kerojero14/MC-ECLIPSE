@@ -1505,6 +1505,13 @@ jobs:
           python3 arsmagica-fixes/v297_cp10_discoverable_forge_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v298_cp10_cp12_paket3_regression_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v299_cp10_cp12_paket3_source_gate.py arsmagica-upstream
+          # Päckchen 4 / CP13 v3.00–v3.02: historical 64-attempt
+          # conditional Aum dressing for 1/35 giant Witchwood, with
+          # three additional Forge GameTests. No test execution here.
+          python3 -m py_compile arsmagica-fixes/v300_cp13_rare_witchwood_aum_dressing.py arsmagica-fixes/v301_cp13_witchwood_aum_gametests.py arsmagica-fixes/v302_cp13_paket4_worldgen_source_gate.py
+          python3 arsmagica-fixes/v300_cp13_rare_witchwood_aum_dressing.py arsmagica-upstream
+          python3 arsmagica-fixes/v301_cp13_witchwood_aum_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v302_cp13_paket4_worldgen_source_gate.py arsmagica-upstream
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1690,6 +1697,7 @@ jobs:
             arsmagica-upstream/cp3_v291_recipe_integrity_evidence.json
             arsmagica-upstream/cp3_cp9_v294_paket2_source_evidence.json
             arsmagica-upstream/cp10_cp12_v299_paket3_source_evidence.json
+            arsmagica-upstream/cp13_v302_paket4_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
