@@ -208,10 +208,10 @@ public final class EclipseCP5ImbuerGameTests {
         h.succeed();
     }
 }
-"""};
-for(const [name,s] of Object.entries(files)){
-    const path=dir/name;
-    if(path.exists())throw Error("Already registered Forge test "+name);
-    path.write_text(s,encoding="utf-8");
-}
+"""}
+for name, source in files.items():
+    path = dir / name
+    if path.exists():
+        raise RuntimeError("Already registered Forge test " + name)
+    path.write_text(source, encoding="utf-8")
 print("PASS CP5 v1.02: 10 source Forge GameTests: original 19-slot Reconstructor and 4-slot Armor Imbuer, energy conservation, armor XP and inventory NBT")
