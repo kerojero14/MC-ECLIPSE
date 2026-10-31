@@ -115,8 +115,21 @@ elif not re.fullmatch(r"super\.hurt\(\s*pSource\s*,\s*pAmount\s*\)",tail.group(1
 # once the last minion is gone; administrative out-of-world bypass remains.
 if "minions.stream().anyMatch(" in body:
     if "FELL_OUT_OF_WORLD" not in body:
-        raise RuntimeError("Life Guardian pre-existing minion guard lacks bypass")
-    print("Life Guardian existing minion protection retained")
+        # Existing restoration already has a minion gate, but did not
+        # exempt administrative void damage. Add the exemption to exactly
+        # the existing if condition; do not duplicate its block.
+        condition=re.compile(
+            r"\bif\s*\(\s*minions\.stream\(\)\.anyMatch\("
+        )
+        if len(condition.findall(body))!=1:
+            raise RuntimeError("Life Guardian pre-existing minion gate needs manual review")
+        body=condition.sub(
+            "if(!pSource.is(DamageTypes.FELL_OUT_OF_WORLD) && minions.stream().anyMatch(",
+            body,count=1
+        )
+        print("Life Guardian minion gate now permits administrative void damage")
+    else:
+        print("Life Guardian existing minion protection and bypass retained")
 else:
     guard="""
         // Summoned living minions protect the boss from ordinary damage.
