@@ -23,7 +23,19 @@ def only(text,old,new,label):
         raise RuntimeError(f"CP5 Reconstructor source drift {label} ({text.count(old)} hits)")
     return text.replace(old,new,1)
 def put(path,s):
-    if path.exists():raise RuntimeError("Duplicate CP5 Reconstructor source "+str(path))
+    if path.exists():
+        # Baseline may already contain resource placeholders. Replace only
+        # valid JSON resources, never Java files or unknown formats.
+        if path.suffix!=".json":
+            raise RuntimeError("Duplicate CP5 Reconstructor source "+str(path))
+        try:
+            existing=json.loads(path.read_text(encoding="utf-8"))
+            candidate=json.loads(s)
+        except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+            raise RuntimeError("Invalid Reconstructor resource collision "+str(path)) from exc
+        if not isinstance(existing,dict) or not isinstance(candidate,dict):
+            raise RuntimeError("Non-object Reconstructor JSON collision "+str(path))
+        print("Replacing baseline Reconstructor JSON:",path)
     path.parent.mkdir(parents=True,exist_ok=True);path.write_text(s,encoding="utf-8")
 def template(suffix):
     p=ref/("EclipseEssenceRefiner"+suffix+".java")
@@ -255,6 +267,18 @@ change("common/init/AMBlocks.java",
  '    RegistryObject<EclipseCalefactorBlock> CALEFACTOR = BLOCKS.register("calefactor", EclipseCalefactorBlock::new);',
  '    RegistryObject<EclipseCalefactorBlock> CALEFACTOR = BLOCKS.register("calefactor", EclipseCalefactorBlock::new);\n'
  '    RegistryObject<EclipseArcaneReconstructorBlock> ARCANE_RECONSTRUCTOR = BLOCKS.register("arcane_reconstructor", EclipseArcaneReconstructorBlock::new);')
+# The v0.99 overlay can leave two identical Calefactor item declarations.
+# Remove only an exact duplicate before anchoring the Reconstructor registration.
+item_file=src/"common/init/AMItems.java"
+item_lines=item_file.read_text(encoding="utf-8").splitlines(keepends=True)
+calefactor_decl='    RegistryObject<BlockItem> CALEFACTOR = registerBlockItem64(AMBlocks.CALEFACTOR);'
+hits=[i for i,line in enumerate(item_lines) if line.rstrip("\r\n")==calefactor_decl]
+if len(hits)==2:
+    del item_lines[hits[1]]
+    item_file.write_text("".join(item_lines),encoding="utf-8")
+    print("Removed duplicate Calefactor item registration")
+elif len(hits)!=1:
+    raise RuntimeError("Unexpected Calefactor item registration count: "+str(len(hits)))
 change("common/init/AMItems.java",
  '    RegistryObject<BlockItem> CALEFACTOR = registerBlockItem64(AMBlocks.CALEFACTOR);',
  '    RegistryObject<BlockItem> CALEFACTOR = registerBlockItem64(AMBlocks.CALEFACTOR);\n'
