@@ -40,7 +40,7 @@ water_matches=[line for line in s.splitlines(keepends=True) if water_needle in l
 if len(water_matches)!=1:
     raise RuntimeError("Cannot find exactly one Water Guardian assertion")
 water_line=water_matches[0]
-if not re.search(r'\braise\s+(?:SystemExit|RuntimeError|ValueError)\s*\(|\bsys\\.exit\s*\(',water_line):
+if not ("raise " in water_line or "sys.exit(" in water_line):
     raise RuntimeError("Unexpected Water Guardian assertion syntax: "+water_line.strip())
 water_indent=water_line[:len(water_line)-len(water_line.lstrip())]
 s=s.replace(water_line,
