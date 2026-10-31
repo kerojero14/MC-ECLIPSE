@@ -36,7 +36,7 @@ def protect_assertions(source, message, guard):
         # If previously wrapped, the raise is one indentation level deeper
         # than the preexisting legacy condition; do not double-wrap.
         lines[i:i+1]=[
-            indent+"if not "+guard+"(sys.argv[1]):\\n",
+            indent+"if not "+guard+"(sys.argv[1]):\n",
             indent+"    "+line.lstrip(),
         ]
         changed+=1
