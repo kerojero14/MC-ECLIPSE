@@ -1462,23 +1462,10 @@ jobs:
           python3 arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-upstream
           python3 arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py arsmagica-upstream
-          # CP14 v2.78–v2.81: Oculus safe tab-page/render/mouse behavior
-          # and original 8-slot SpellBook/ShapeGroup HUD correctness.
-          # Oculus now displays 2 rows/page (16), hides inactive pages,
-          # resolves sparse OcculusTab.index() by stable ID, guards
-          # reentrant GUI init, and normalizes zoom/drag pointer coords.
-          # Book HUD stays 148x22 pixels with 8 real spell slots;
-          # ShapeGroup uses GUI-scaled coordinates and max five cells.
-          # Invalid SpellBook SelectedSlot NBT (including index=40
-          # which previously caused a container out-of-bounds access)
-          # fails closed without casting backup spells.
-          # Adds six server-safe Forge GameTests (20 CP14 total).
-          # Source gate is NOT proof of Java17 build or client clicking.
-          python3 -m py_compile arsmagica-fixes/v278_cp14_occulus_pagination_input_fix.py arsmagica-fixes/v279_cp14_spellbook_shape_group_hud_and_slot_safety.py arsmagica-fixes/v280_cp14_occulus_spellbook_gametests.py arsmagica-fixes/v281_cp14_occulus_spellbook_source_gate.py
-          python3 arsmagica-fixes/v278_cp14_occulus_pagination_input_fix.py arsmagica-upstream
-          python3 arsmagica-fixes/v279_cp14_spellbook_shape_group_hud_and_slot_safety.py arsmagica-upstream
-          python3 arsmagica-fixes/v280_cp14_occulus_spellbook_gametests.py arsmagica-upstream
-          python3 arsmagica-fixes/v281_cp14_occulus_spellbook_source_gate.py arsmagica-upstream
+          # The separately authored alternative v278-v281 Oculus/SpellBook
+          # scripts remain archived but are intentionally NOT applied:
+          # the unified v278-v282 SpellBook/Oculus chain above already
+          # performs those fixes and has compatible version guards.
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
@@ -1653,7 +1640,6 @@ jobs:
             arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
             arsmagica-upstream/cp14_v277_animation_source_evidence.json
             arsmagica-upstream/cp14_v282_spellbook_occulus_source_evidence.json
-            arsmagica-upstream/cp14_v281_ui_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
