@@ -53,9 +53,11 @@ public final class EclipseMoonstoneAttractorNetwork {
     public static boolean configured(ServerLevel level,BlockPos pos){
         if(!level.hasChunkAt(pos)||level.hasNeighborSignal(pos))return false;
         if(!(level.getBlockEntity(pos) instanceof FlickerHabitatBlockEntity be)
-           ||!be.hasInstalledFocus())return false;
-        var control=be.getControlItem();
-        return !control.isEmpty()&&FlickerFocusItem.getMode(control)==9;
+           )return false;
+        var control=be.getOriginalOperatorSlot().getStackInSlot(0);
+        return !control.isEmpty()
+            && control.getItem() instanceof FlickerFocusItem
+            && FlickerFocusItem.getMode(control)==9;
     }
     /** Only the actual Etherium-paid mode-9 Flicker operation calls this.
      * Never register a manually remembered mode or an empty Habitat.
