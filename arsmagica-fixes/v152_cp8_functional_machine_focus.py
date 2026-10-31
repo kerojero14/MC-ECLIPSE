@@ -58,22 +58,24 @@ for name,kind in (("mana_focus","MANA"),("monster_focus","MONSTER")):
 # Some earlier incomplete branches already added a Charge Focus; upgrade
 # that registry in-place rather than creating a duplicate. Otherwise add.
 if "CHARGE_FOCUS =" in body:
-    rows=[row for row in body.splitlines() if "CHARGE_FOCUS =" in row]
-    if len(rows)>1 and len(set(rows))==1:
-        # Layered CP5 source occasionally duplicates the same exact declaration.
-        # Deduplicate that line before replacing the surviving registration.
-        line=rows[0]
-        lines=body.splitlines(keepends=True)
-        found=[i for i,v in enumerate(lines) if v.rstrip("\r\n")==line]
-        if len(found)!=len(rows):
-            raise RuntimeError("CP8 Charge Focus non-exact duplicate registry")
-        for index in reversed(found[1:]):
-            del lines[index]
-        body="".join(lines)
-        rows=[line]
-        print("CP8 removed",len(found)-1,"duplicate Charge Focus declarations")
-    if len(rows)!=1:raise RuntimeError("ambiguous CP8 Charge Focus registration")
-    replace_one(rows[0],entry("charge_focus","CHARGE"))
+    # CP5 can leave differently formatted declarations for one item ID.
+    # Only normalize complete, recognizable field declarations.
+    lines=body.splitlines(keepends=True)
+    candidates=[i for i,line in enumerate(lines) if "CHARGE_FOCUS =" in line]
+    for i in candidates:
+        line=lines[i].strip()
+        if not (line.startswith("RegistryObject<") and
+                " CHARGE_FOCUS =" in line and
+                '"charge_focus"' in line and
+                ("registerItem64(" in line or "ITEMS.register(" in line) and
+                line.endswith(";")):
+            raise RuntimeError("Unexpected Charge Focus registration: "+repr(line))
+    if not candidates:raise RuntimeError("Charge Focus marker without declaration")
+    lines[candidates[0]]=entry("charge_focus","CHARGE")+"\n"
+    for index in reversed(candidates[1:]):
+        del lines[index]
+    body="".join(lines)
+    print("CP8 normalized",len(candidates),"Charge Focus registrations to one typed item")
 else:
     anchor=entry("mana_focus","MANA")
     replace_one(anchor,anchor+"\n"+entry("charge_focus","CHARGE"))
