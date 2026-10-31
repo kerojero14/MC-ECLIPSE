@@ -34,13 +34,13 @@ patch("common/block/keystone/EclipseKeystoneReceptacleBlock.java",
 
 patch("common/block/keystone/EclipseKeystoneReceptacleBlockEntity.java",
 """        LivingEntity passenger=occupants.get(0);
-        // Validate the bounding box in the TARGET dimension, not against""",
+        // Cross-dimensional transitions are limited to real ServerPlayers:""",
 """        LivingEntity passenger=occupants.get(0);
-        // Forge mods may register living entities that refuse any change of
-        // dimension; do not charge power or change active portals for those.
-        if(!(passenger instanceof net.minecraft.server.level.ServerPlayer) &&
-           !passenger.canChangeDimensions())return;
-        // Validate the bounding box in the TARGET dimension, not against""")
+        // Forge entities can reject dimension transfers. Fail closed before
+        // charging Etherium or marking either portal on cooldown. Existing
+        // ServerPlayer-only eligibility and destination checks still apply.
+        if(!passenger.canChangeDimensions())return;
+        // Cross-dimensional transitions are limited to real ServerPlayers:""")
 
 # Explicit server-authoritative charging invariant: input cannot select
 # arbitrary coordinates via a packet. Destination coordinates must come
