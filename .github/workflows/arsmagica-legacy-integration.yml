@@ -1450,6 +1450,18 @@ jobs:
           python3 arsmagica-fixes/v275_cp14_fire_ender_real_cast_animations.py arsmagica-upstream
           python3 arsmagica-fixes/v276_cp14_ten_guardian_hit_death_animation_controllers.py arsmagica-upstream
           python3 arsmagica-fixes/v277_cp14_guardian_animation_source_gate.py arsmagica-upstream
+          # CP14 v2.78-v2.82: SpellBook NBT corruption safety and
+          # actual 148x22 HUD scale; shape-group GUI scale; Oculus
+          # registry tab-ID-safe pagination, two 8-tab rows and true
+          # highlighted tab position. No skill authorization change.
+          # Six Forge GameTests are registered in main source set;
+          # a client GUI-scale/keyboard/hover smoke is STILL required.
+          python3 -m py_compile arsmagica-fixes/v278_cp14_spellbook_hud_and_slot_safety.py arsmagica-fixes/v279_cp14_occulus_gui_navigation_and_tab_safety.py arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py
+          python3 arsmagica-fixes/v278_cp14_spellbook_hud_and_slot_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v279_cp14_occulus_gui_navigation_and_tab_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-upstream
+          python3 arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py arsmagica-upstream
           # CP14 v2.78–v2.81: Oculus safe tab-page/render/mouse behavior
           # and original 8-slot SpellBook/ShapeGroup HUD correctness.
           # Oculus now displays 2 rows/page (16), hides inactive pages,
@@ -1640,6 +1652,7 @@ jobs:
             arsmagica-upstream/cp14_v274_sound_crosswalk_evidence.json
             arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
             arsmagica-upstream/cp14_v277_animation_source_evidence.json
+            arsmagica-upstream/cp14_v282_spellbook_occulus_source_evidence.json
             arsmagica-upstream/cp14_v281_ui_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
