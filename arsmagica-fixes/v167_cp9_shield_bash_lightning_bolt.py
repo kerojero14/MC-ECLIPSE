@@ -19,7 +19,7 @@ def create(relative,body):
         klass=re.escape(p.stem)
         expected_package="package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;"
         if expected_package not in existing or not re.search(
-            r"\\bclass\\s+"+klass+r"\\s+extends\\s+AbstractBossGoal\\s*<",existing
+            r"\bclass\s+"+klass+r"\s+extends\s+AbstractBossGoal\s*<",existing
         ):
             raise RuntimeError("CP9 unexpected existing Java class "+relative)
         print("CP9 updating compatible existing boss AI goal:",relative)
