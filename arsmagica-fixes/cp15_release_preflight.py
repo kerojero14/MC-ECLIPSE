@@ -120,11 +120,7 @@ def jar_audit(result: dict, checks: dict, candidate: Path, originals: dict[str, 
     with zipfile.ZipFile(candidate) as jar:
         names = set(jar.namelist())
         prefix = "com/github/minecraftschurlimods/arsmagicalegacy/"
-        required_classes = (
-            "ArsMagicaLegacy.class",
-            "common/entity/EclipseRareWitchwoodAumFeature.class",  # CP13 v3.00
-        )
-        # Source package location is common/level, not common/entity.
+        # Require actual compiled classes (and discoverable Forge tests).
         required_classes = (
             "ArsMagicaLegacy.class",
             "common/level/EclipseRareWitchwoodAumFeature.class",
