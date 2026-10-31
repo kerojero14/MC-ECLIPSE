@@ -80,16 +80,29 @@ def main():
     p.add_argument("--reset-upstream", action="store_true",
                    help="Explicitly remove generated upstream tree and restart clean")
     p.add_argument("--check-only", action="store_true",
-                   help="Check required tools and list shell steps without executing")
+                   help="Offline source audit + show stages and environment; no build")
+    p.add_argument("--require-original-assets", action="store_true",
+                   help="Require SHA-verified AM2_ORIGINAL_JAR and all 110 OGGs in the candidate JAR")
     args = p.parse_args()
     if sys.version_info < (3, 11):
         sys.exit("Python 3.11 or newer is required.")
+    # CP15 static preflight does NOT need Forge, Maven or Java 17; it
+    # validates every referenced patch's syntax and correct ordering.
+    audit_cmd = [sys.executable, str(ROOT / "arsmagica-fixes/cp15_release_preflight.py")]
+    if args.require_original_assets:
+        audit_cmd.append("--require-original-assets")
+    audit = subprocess.run(audit_cmd, cwd=ROOT)
+    if audit.returncode:
+        sys.exit("CP15 source/original-asset preflight failed; read cp15_release_preflight_evidence.json")
     for tool in ("bash", "git", "java", "unzip", "sha256sum"):
-        if not shutil.which(tool):
+        if not shutil.which(tool) and not args.check_only:
             sys.exit("Required tool missing: " + tool)
-    version = subprocess.run(["java", "-version"], text=True,
-                             capture_output=True).stderr.splitlines()[0]
-    if not re.search(r'\bversion "17(?:\.|")', version):
+    version = "Java not installed"
+    if shutil.which("java"):
+        proc = subprocess.run(["java", "-version"], text=True, capture_output=True)
+        version = (proc.stderr or proc.stdout).splitlines()[0]
+    java17 = re.search(r'\bversion "17(?:\.|")', version) is not None
+    if not java17 and not args.check_only:
         sys.exit("Java 17 required; selected version is: " + version)
     source = ROOT / "ArsMagica_Restored_Forge_1.20.1_Source_v0.36.zip"
     if not source.exists() or not WORKFLOW.exists():
@@ -114,6 +127,8 @@ def main():
             sys.exit("Missing critical upstream workflow step: " + expected)
     print(f"Java: {version}; CI shell stages: {len(ordered)}", flush=True)
     if args.check_only:
+        print("JDK17 available:", bool(java17))
+        print("Forge network access and actual Java compilation NOT checked.", flush=True)
         for n, (name, _) in enumerate(ordered, 1):
             print(f"{n:02d} {name}")
         return
@@ -122,6 +137,12 @@ def main():
         shutil.rmtree(UPSTREAM)
     if UPSTREAM.exists():
         sys.exit("Build checkout already exists. To start fresh, use --reset-upstream.")
+    # Never allow an older dist/ jar to masquerade as the latest build
+    # when a new compilation silently fails or outputs a different name.
+    dist = ROOT / "dist"
+    if dist.exists():
+        print("Removing stale generated dist/ before new build", flush=True)
+        shutil.rmtree(dist)
     env = dict(os.environ, CI="true", GITHUB_WORKSPACE=str(ROOT))
     clone = ["git", "clone", "--depth", "1", "--branch", "version/1.20.1",
              "https://github.com/MinecraftschurliMods/Ars-Magica-Legacy.git", str(UPSTREAM)]
@@ -145,7 +166,16 @@ def main():
     jars = list((ROOT / "dist").glob("*.jar"))
     if len(jars) != 1:
         sys.exit("Build did not produce exactly one candidate mod JAR in dist/.")
-    print("\nCOMPILED JAR:", jars[0], flush=True)
+    # Verify real compiled classes, Forge manifest and 110 byte-exact
+    # original OGGs when requested. Never trust filename alone.
+    check = [sys.executable, str(ROOT / "arsmagica-fixes/cp15_release_preflight.py"),
+             "--jar", str(jars[0])]
+    if args.require_original_assets:
+        check.append("--require-original-assets")
+    if subprocess.run(check, cwd=ROOT, env=env).returncode:
+        sys.exit("CP15 actual JAR audit failed; NOT a verified release. "
+                 "See cp15_release_preflight_evidence.json")
+    print("\nCOMPILED AND STATIC-JAR-VERIFIED CANDIDATE:", jars[0], flush=True)
     if args.gametest:
         eula = UPSTREAM / "run/gameTestServer/eula.txt"
         eula.parent.mkdir(parents=True, exist_ok=True)
@@ -156,11 +186,14 @@ def main():
         if status:
             sys.exit("GameTestServer FAILED. Compiled JAR exists, but it is NOT a "
                      "release-ready artifact; see local-build-logs/forge-gametest-server.log")
-        print("ALL MANDATORY FORGE GAMETESTS PASSED.", flush=True)
+        print("GameTestServer process exited 0. Check the actual game test "
+              "counts/output in forge-gametest-server.log; this is NOT "
+              "a client/Survival/multiplayer pass.", flush=True)
     else:
         print("GameTestServer NOT run. Repeat with --reset-upstream --gametest "
               "to validate gameplay.", flush=True)
-    print("Output:", jars[0], flush=True)
+    print("Output candidate (not automatically release-approved):", jars[0], flush=True)
+    print("CP15 audit:", ROOT / "cp15_release_preflight_evidence.json", flush=True)
     print("Logs:", LOGS, flush=True)
 
 if __name__ == "__main__":
