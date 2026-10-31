@@ -20,27 +20,57 @@ root=Path(sys.argv[1])
 p=root.parent/"restoration/tools/verify_build_artifact.py"
 s=p.read_text(encoding="utf-8")
 def protect_assertions(source, message, guard):
-    """Wrap legacy raises exactly once; preserve already guarded checks."""
-    lines=source.splitlines(keepends=True)
-    targets=[i for i,line in enumerate(lines) if message in line
-             and ("raise " in line or "sys.exit(" in line)]
-    if not targets:
-        raise RuntimeError("Missing legacy verifier assertion: "+message)
-    changed=0
-    for i in reversed(targets):
-        line=lines[i]
-        indent=line[:len(line)-len(line.lstrip())]
-        previous=lines[i-1].strip() if i else ""
-        if previous=="if not "+guard+"(sys.argv[1]):":
+    """Wrap only the actual Python raise/exit AST node, including multiline forms.
+
+    Previously added guards are detected structurally; never double-patch.
+    """
+    tree=ast.parse(source,filename=str(p))
+    parents={}
+    for parent in ast.walk(tree):
+        for child in ast.iter_child_nodes(parent):
+            parents[child]=parent
+    targets=[]
+    for node in ast.walk(tree):
+        if not isinstance(node,(ast.Raise,ast.Expr)):
             continue
-        # If previously wrapped, the raise is one indentation level deeper
-        # than the preexisting legacy condition; do not double-wrap.
-        lines[i:i+1]=[
-            indent+"if not "+guard+"(sys.argv[1]):\n",
-            indent+"    "+line.lstrip(),
-        ]
-        changed+=1
-    return "".join(lines),changed
+        if isinstance(node,ast.Expr) and not (
+            isinstance(node.value,ast.Call) and isinstance(node.value.func,ast.Attribute)
+            and isinstance(node.value.func.value,ast.Name)
+            and node.value.func.value.id=="sys" and node.value.func.attr=="exit"):
+            continue
+        contents=ast.get_source_segment(source,node) or ""
+        if message not in contents:
+            continue
+        ancestor=parents.get(node)
+        already=False
+        while ancestor is not None:
+            if isinstance(ancestor,ast.If) and guard in (ast.get_source_segment(source,ancestor.test) or ""):
+                already=True
+                break
+            ancestor=parents.get(ancestor)
+        if not already:
+            targets.append(node)
+    if not targets:
+        if message in source and ("def "+guard+"(" in source):
+            # Idempotent only when a guard really encloses the message.
+            for node in ast.walk(tree):
+                if isinstance(node,ast.If) and guard in (ast.get_source_segment(source,node.test) or ""):
+                    if message in (ast.get_source_segment(source,node) or ""):
+                        return source,0
+        raise RuntimeError("Cannot locate unguarded Python raise for: "+message)
+    lines=source.splitlines(keepends=True)
+    for node in sorted(targets,key=lambda x:x.lineno,reverse=True):
+        start=node.lineno-1
+        end=node.end_lineno
+        prefix=lines[start][:node.col_offset]
+        if prefix.strip():
+            raise RuntimeError("Inline legacy raise requires manual review at "+str(node.lineno))
+        old=lines[start:end]
+        # Entire multi-line statement must be indented under the new if.
+        wrapped=[prefix+"if not "+guard+"(sys.argv[1]):\n"]
+        wrapped.extend(prefix+"    "+line[len(prefix):] for line in old)
+        lines[start:end]=wrapped
+    return "".join(lines),len(targets)
 
 s,binding_changed=protect_assertions(
     s,"Binding recipe missing exactly one stateful catalyst stage",
