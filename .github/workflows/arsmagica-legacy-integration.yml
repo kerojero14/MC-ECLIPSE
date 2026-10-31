@@ -1739,6 +1739,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 arsmagica-fixes/fix_binding_release_verifier.py arsmagica-upstream
           python3 restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
           mkdir -p dist
           find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' ! -name '*-api.jar' ! -name '*-deobf.jar' -exec cp {} dist/ \;
