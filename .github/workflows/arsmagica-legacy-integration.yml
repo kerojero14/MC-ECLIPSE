@@ -1462,6 +1462,17 @@ jobs:
           python3 arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-upstream
           python3 arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py arsmagica-upstream
+          # CP14 v2.83–v2.84 – GUI-side Oculus usability on TOP
+          # of the unified v278–v282 SpellBook/Oculus implementation.
+          # MouseDragged + MouseScrolled use the same translated coords
+          # as mouseClicked/Released, eliminating shifted tree panning;
+          # SkillPointPanel now updates amounts from CLIENT-SYNCED state
+          # only once per player tick after a skill is learned.
+          # No new permission, network, registry or data migration.
+          # Source gate only; actual client/manual tests are still open.
+          python3 -m py_compile arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py
+          python3 arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-upstream
+          python3 arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py arsmagica-upstream
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1640,6 +1651,7 @@ jobs:
             arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
             arsmagica-upstream/cp14_v277_animation_source_evidence.json
             arsmagica-upstream/cp14_v282_spellbook_occulus_source_evidence.json
+            arsmagica-upstream/cp14_v284_live_occulus_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
