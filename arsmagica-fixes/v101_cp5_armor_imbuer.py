@@ -306,7 +306,7 @@ public final class EclipseArmorInfusionEffects {
 
 # Registrations, source-ordered after real Calefactor and Reconstructor.
 def add(rel,anchor,line):
-    change(rel,anchor,anchor+"\n"+line)
+    edit(rel,anchor,anchor+"\n"+line)
 add("common/init/AMBlocks.java",
     'import com.github.minecraftschurlimods.arsmagicalegacy.common.block.reconstructor.EclipseArcaneReconstructorBlock;',
     'import com.github.minecraftschurlimods.arsmagicalegacy.common.block.imbuer.EclipseArmorImbuerBlock;')
@@ -352,7 +352,10 @@ public final class EclipseArmorImbuerCraftingEvidence {
 # Actual Forge data recipe; Minecraft 1.20.1 wool_carpets corresponds
 # to the wildcard 1.10.2 Blocks.CARPET metadata 32767.
 recipe=gen/"recipes/armor_imbuer.json"
-if recipe.exists():raise RuntimeError("Armor Imbuer original crafting collision")
+if recipe.exists():
+    original=json.loads(recipe.read_text(encoding="utf-8"))
+    if not isinstance(original,dict):raise RuntimeError("Invalid Armor Imbuer crafting JSON")
+    print("Replacing baseline Armor Imbuer crafting with audited original pattern")
 recipe.parent.mkdir(parents=True,exist_ok=True)
 recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
     "pattern":["ACA","OPO","OOO"],
@@ -365,20 +368,28 @@ recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
 # textures are staged for fidelity extraction in a follow-up source patch.
 for name in ("armor_imbuer","armor_imbuer_active"):
     target=assets/"models/block"/(name+".json")
-    if target.exists():raise RuntimeError("Armor model collision")
+    if target.exists():
+        original=json.loads(target.read_text(encoding="utf-8"))
+        if not isinstance(original,dict):raise RuntimeError("Invalid Armor Imbuer model JSON")
     target.write_text(json.dumps({"parent":"minecraft:block/cube_all",
         "textures":{"all":"arsmagicalegacy:block/armor_imbuer_top"}},indent=2)+"\n")
 srcstate=assets/"blockstates/essence_refiner.json"
 state=(srcstate.read_text()).replace("essence_refiner","armor_imbuer")
 state=state.replace('"lit=true"','"lit=true"')
 p=assets/"blockstates/armor_imbuer.json"
-if p.exists():raise RuntimeError("Armor state duplicate")
+if p.exists():
+    original=json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(original,dict):raise RuntimeError("Invalid Armor Imbuer blockstate JSON")
 p.write_text(state,encoding="utf-8")
 p=assets/"models/item/armor_imbuer.json"
-if p.exists():raise RuntimeError("Armor item model duplicate")
+if p.exists():
+    original=json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(original,dict):raise RuntimeError("Invalid Armor Imbuer item model JSON")
 p.write_text(json.dumps({"parent":"arsmagicalegacy:block/armor_imbuer"},indent=2)+"\n")
 p=gen/"loot_tables/blocks/armor_imbuer.json"
-if p.exists():raise RuntimeError("Armor loot duplicate")
+if p.exists():
+    original=json.loads(p.read_text(encoding="utf-8"))
+    if not isinstance(original,dict):raise RuntimeError("Invalid Armor Imbuer loot JSON")
 p.write_text(json.dumps({"type":"minecraft:block","pools":[{"rolls":1,
     "entries":[{"type":"minecraft:item","name":"arsmagicalegacy:armor_imbuer"}],
     "conditions":[{"condition":"minecraft:survives_explosion"}]}]},indent=2)+"\n")
