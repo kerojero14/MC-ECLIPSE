@@ -236,7 +236,7 @@ item_path=java/"common/init/AMItems.java"
 item_source=item_path.read_text(encoding="utf-8")
 refiner_line='    RegistryObject<BlockItem> ESSENCE_REFINER = registerBlockItem64(AMBlocks.ESSENCE_REFINER);'
 lines=item_source.splitlines(keepends=True)
-matches=[i for i,line in enumerate(lines) if line.rstrip("\\r\\n")==refiner_line]
+matches=[i for i,line in enumerate(lines) if line.rstrip("\r\n")==refiner_line]
 if len(matches)==2:
     del lines[matches[1]]
     item_path.write_text("".join(lines),encoding="utf-8")
@@ -244,9 +244,9 @@ if len(matches)==2:
 elif len(matches)!=1:
     raise RuntimeError("Expected one or two exact Refiner item declarations, found "+str(len(matches)))
 edit("common/init/AMItems.java",
-    refiner_line+"\\n",
-    refiner_line+"\\n"
-    '    RegistryObject<BlockItem> CALEFACTOR = registerBlockItem64(AMBlocks.CALEFACTOR);\\n')
+    refiner_line+"\n",
+    refiner_line+"\n"
+    '    RegistryObject<BlockItem> CALEFACTOR = registerBlockItem64(AMBlocks.CALEFACTOR);\n')
 edit("common/init/AMItems.java",
     '    RegistryObject<Item> MANA_FOCUS = registerItem64("mana_focus");',
     '    RegistryObject<Item> MANA_FOCUS = registerItem64("mana_focus");\n'
