@@ -19,33 +19,35 @@ if len(sys.argv)!=2:
 root=Path(sys.argv[1])
 p=root.parent/"restoration/tools/verify_build_artifact.py"
 s=p.read_text(encoding="utf-8")
-needle="Binding recipe missing exactly one stateful catalyst stage"
-matching=[line for line in s.splitlines(keepends=True) if needle in line]
-if len(matching)!=1:
-    raise RuntimeError("Cannot find exactly one obsolete Binding verifier assertion")
-line=matching[0]
-if not re.search(r'\braise\s+(?:SystemExit|RuntimeError|ValueError)\s*\(|\bsys\.exit\s*\(',line):
-    raise RuntimeError("Legacy Binding assertion has an unexpected form: "+line.strip())
-indent=line[:len(line)-len(line.lstrip())]
-new=(indent+"if not _cp15_modern_binding_stage_valid(sys.argv[1]):\n"
-    +indent+"    "+line.lstrip())
-if s.count(line)!=1:
-    raise RuntimeError("Legacy verifier assertion line not unique")
-s=s.replace(line,new,1)
-# The same v0.36 audit predates the CP9 three-pool Guardian loot
-# layout. Accept it only after verifying distinct essence and orb pools
-# inside the real built mod JAR, including their historical conditions.
-water_needle="Guardian water has no separate original essence / Infinity Orb pools"
-water_matches=[line for line in s.splitlines(keepends=True) if water_needle in line]
-if len(water_matches)!=1:
-    raise RuntimeError("Cannot find exactly one Water Guardian assertion")
-water_line=water_matches[0]
-if not ("raise " in water_line or "sys.exit(" in water_line):
-    raise RuntimeError("Unexpected Water Guardian assertion syntax: "+water_line.strip())
-water_indent=water_line[:len(water_line)-len(water_line.lstrip())]
-s=s.replace(water_line,
-    water_indent+"if not _cp15_water_guardian_loot_valid(sys.argv[1]):\n"+
-    water_indent+"    "+water_line.lstrip(),1)
+def protect_assertions(source, message, guard):
+    """Wrap legacy raises exactly once; preserve already guarded checks."""
+    lines=source.splitlines(keepends=True)
+    targets=[i for i,line in enumerate(lines) if message in line
+             and ("raise " in line or "sys.exit(" in line)]
+    if not targets:
+        raise RuntimeError("Missing legacy verifier assertion: "+message)
+    changed=0
+    for i in reversed(targets):
+        line=lines[i]
+        indent=line[:len(line)-len(line.lstrip())]
+        previous=lines[i-1].strip() if i else ""
+        if previous=="if not "+guard+"(sys.argv[1]):":
+            continue
+        # If previously wrapped, the raise is one indentation level deeper
+        # than the preexisting legacy condition; do not double-wrap.
+        lines[i:i+1]=[
+            indent+"if not "+guard+"(sys.argv[1]):\\n",
+            indent+"    "+line.lstrip(),
+        ]
+        changed+=1
+    return "".join(lines),changed
+
+s,binding_changed=protect_assertions(
+    s,"Binding recipe missing exactly one stateful catalyst stage",
+    "_cp15_modern_binding_stage_valid")
+s,water_changed=protect_assertions(
+    s,"Guardian water has no separate original essence / Infinity Orb pools",
+    "_cp15_water_guardian_loot_valid")
 
 helper=r'''
 def _cp15_modern_binding_stage_valid(build_path):
@@ -172,8 +174,14 @@ if offset==0:
     raise RuntimeError("Legacy verifier has neither imports nor module docstring")
 lines=s.splitlines(keepends=True)
 insertion=nodes[offset-1].end_lineno
-lines.insert(insertion,helper)
+# This script is invoked from both CI and local verification. Helpers may
+# already have been applied in a previous run; never duplicate definitions.
+if "def _cp15_modern_binding_stage_valid(" not in s and "def _cp15_water_guardian_loot_valid(" not in s:
+    lines.insert(insertion,helper)
+elif ("def _cp15_modern_binding_stage_valid(" not in s or
+      "def _cp15_water_guardian_loot_valid(" not in s):
+    raise RuntimeError("Partially patched verifier helper definitions")
 s="".join(lines)
 ast.parse(s,filename=str(p))
 p.write_text(s,encoding="utf-8")
-print("CP15: legacy Binding verifier now additionally accepts strictly checked seven-stage tag recipe in compiled JAR")
+print("CP15: verifier guard updated, Binding="+str(binding_changed)+", Water="+str(water_changed)+" (already patched guards remain unchanged)")
