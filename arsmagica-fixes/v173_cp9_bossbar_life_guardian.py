@@ -111,33 +111,31 @@ if "FELL_OUT_OF_WORLD" in tail.group(1):
     body=body[:tail.start()]+"return super.hurt(pSource,pAmount);"+body[tail.end():]
 elif not re.fullmatch(r"super\.hurt\(\s*pSource\s*,\s*pAmount\s*\)",tail.group(1).strip()):
     raise RuntimeError("Life Guardian unexpected final hurt expression "+repr(tail.group(1)))
-# Existing boss minions absorb damage while still alive. No free protection
-# once the last minion is gone; administrative out-of-world bypass remains.
-if "minions.stream().anyMatch(" in body:
-    if "FELL_OUT_OF_WORLD" not in body:
-        # Existing restoration already has a minion gate, but did not
-        # exempt administrative void damage. Add the exemption to exactly
-        # the existing if condition; do not duplicate its block.
-        condition=re.compile(
-            r"\bif\s*\(\s*minions\.stream\(\)\.anyMatch\("
-        )
-        if len(condition.findall(body))!=1:
-            raise RuntimeError("Life Guardian pre-existing minion gate needs manual review")
-        body=condition.sub(
-            "if(!pSource.is(DamageTypes.FELL_OUT_OF_WORLD) && minions.stream().anyMatch(",
-            body,count=1
-        )
-        print("Life Guardian minion gate now permits administrative void damage")
-    else:
-        print("Life Guardian existing minion protection and bypass retained")
-else:
-    guard="""
-        // Summoned living minions protect the boss from ordinary damage.
-        if(!pSource.is(DamageTypes.FELL_OUT_OF_WORLD)
+# Guarantee the original two invariants independently of the formatting
+# used by earlier Life Guardian overlays:
+#   (1) out-of-world/admin damage bypasses any existing minion guard;
+#   (2) living minions protect against ordinary damage.
+# Keep existing hook logic and existing minion checks intact. This guard is
+# deliberately in the exact canonical shape expected by the v1.82
+# minion-save/reload extension, which adds unresolved-UUID protection.
+canonical_guard="""        if(!pSource.is(DamageTypes.FELL_OUT_OF_WORLD)
             && minions.stream().anyMatch(e->e!=null && e.isAlive() && !e.isRemoved()))
-            return false;
-"""
+            return false;"""
+if body.count(canonical_guard)>1:
+    raise RuntimeError("Life Guardian multiple canonical protection guards")
+if canonical_guard not in body:
+    # The bypass is before any earlier minion check, which might otherwise
+    # deny admin damage due to its different condition syntax.
+    guard="""
+        // Administrative damage cannot be stopped by an existing minion gate.
+        if(pSource.is(DamageTypes.FELL_OUT_OF_WORLD))
+            return super.hurt(pSource,pAmount);
+        // Summoned living minions protect this boss from ordinary damage.
+"""+canonical_guard+"\n"
     body=guard+body
+    print("Life Guardian installed canonical minion guard and early void bypass")
+else:
+    print("Life Guardian canonical minion protection already present")
 s=s[:opening+1]+body+s[closing:]
 old="""        if (!level().isClientSide()) {
             minions.removeIf(Objects::isNull);"""
