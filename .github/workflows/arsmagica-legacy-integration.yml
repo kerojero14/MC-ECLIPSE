@@ -1712,6 +1712,8 @@ jobs:
                   source=source[:start]+source[end:]
               p.write_text(source,encoding='utf-8')
           PY
+          # Reconcile later overlay type drift and Java 17/Forge 1.20.1 API differences.
+          python3 arsmagica-fixes/v_compile_118_compatibility.py arsmagica-upstream
 
       - uses: gradle/actions/setup-gradle@v4
         name: Setup Gradle dependency cache
