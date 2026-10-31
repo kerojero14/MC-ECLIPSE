@@ -9,13 +9,21 @@ The source texture PNGs are installed in v1.85. Original models remain
 a CP14 task. No Forge build or GitHub Actions run.
 """
 from pathlib import Path
-import json,sys
+import json,re,sys
 if len(sys.argv)!=2:raise SystemExit("Usage: v186_cp10_four_original_elementals.py upstream")
 root=Path(sys.argv[1])
 base=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def new(rel,code):
  p=base/rel;p.parent.mkdir(parents=True,exist_ok=True)
- if p.exists():raise RuntimeError("CP10 elemental duplicate "+rel)
+ if p.exists():
+  prior=p.read_text(encoding="utf-8")
+  klass=p.stem
+  package="package com.github.minecraftschurlimods.arsmagicalegacy."+(
+     "client.renderer.entity" if rel.startswith("client/") else "common.entity")+";"
+  own=re.findall(r"\bclass\s+"+re.escape(klass)+r"\b",prior)
+  if package not in prior or len(own)!=1:
+   raise RuntimeError("CP10 incompatible existing elemental Java source "+rel)
+  print("CP10 replacing compatible pre-existing elemental class:",rel)
  p.write_text(code,encoding="utf-8")
 def patch(rel,old,after):
  p=base/rel;s=p.read_text(encoding="utf-8")
