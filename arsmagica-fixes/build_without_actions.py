@@ -101,6 +101,14 @@ def main():
                   "Apply restoration v0.36 to upstream",
                   "ForgeGradle build and reobfuscation",
                   "Verify authentic mod JAR")
+    # The workflow has its own GameTestServer stage; the local runner
+    # schedules that task once, AFTER the candidate JAR is verified.
+    # Otherwise --gametest ran the suite twice, and plain builds ran it
+    # unexpectedly. Keep the stage name explicit so a renamed workflow
+    # fails closed instead of silently reintroducing tests.
+    workflow_gametest = "Forge GameTestServer – real CP12/CP13 runtime tests"
+    if [name for name, _ in ordered].count(workflow_gametest) != 1:
+        sys.exit("Expected exactly one Forge GameTestServer workflow stage.")
     for expected in essentials:
         if not any(name == expected for name, _ in ordered):
             sys.exit("Missing critical upstream workflow step: " + expected)
@@ -120,6 +128,10 @@ def main():
     if run(clone, LOGS / "00-clone-upstream.log", env):
         sys.exit("Upstream checkout failed. See local-build-logs/00-clone-upstream.log")
     for index, (name, script) in enumerate(ordered, 1):
+        if name == workflow_gametest:
+            print("GameTestServer reserved for the final post-build stage; "
+                  "skipping inline workflow invocation.", flush=True)
+            continue
         if args.prepare_only and name == "ForgeGradle build and reobfuscation":
             print("All restoration overlay steps applied; stopped before Gradle.")
             return
