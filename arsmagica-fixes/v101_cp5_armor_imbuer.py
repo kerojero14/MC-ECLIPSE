@@ -313,6 +313,18 @@ add("common/init/AMBlocks.java",
 add("common/init/AMBlocks.java",
     '    RegistryObject<EclipseArcaneReconstructorBlock> ARCANE_RECONSTRUCTOR = BLOCKS.register("arcane_reconstructor", EclipseArcaneReconstructorBlock::new);',
     '    RegistryObject<EclipseArmorImbuerBlock> ARMOR_IMBUER = BLOCKS.register("armor_imbuer", EclipseArmorImbuerBlock::new);')
+# Repair a duplicate exact Reconstructor field from layered CP5 patches.
+# Only whole-line identical registrations are eligible for removal.
+item_path=src/"common/init/AMItems.java"
+item_lines=item_path.read_text(encoding="utf-8").splitlines(keepends=True)
+reconstructor_decl='    RegistryObject<BlockItem> ARCANE_RECONSTRUCTOR = registerBlockItem64(AMBlocks.ARCANE_RECONSTRUCTOR);'
+hits=[i for i,line in enumerate(item_lines) if line.rstrip("\r\n")==reconstructor_decl]
+if len(hits)==2:
+    del item_lines[hits[1]]
+    item_path.write_text("".join(item_lines),encoding="utf-8")
+    print("Removed duplicate Arcane Reconstructor item registration")
+elif len(hits)!=1:
+    raise RuntimeError("Unexpected exact Arcane Reconstructor item registration count: "+str(len(hits)))
 add("common/init/AMItems.java",
     '    RegistryObject<BlockItem> ARCANE_RECONSTRUCTOR = registerBlockItem64(AMBlocks.ARCANE_RECONSTRUCTOR);',
     '    RegistryObject<BlockItem> ARMOR_IMBUER = registerBlockItem64(AMBlocks.ARMOR_IMBUER);')
