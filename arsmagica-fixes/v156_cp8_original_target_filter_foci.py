@@ -70,8 +70,14 @@ p.write_text(s,encoding="utf-8")
 
 p=src/"common/init/EclipseOriginalCreativeVisibility.java"
 s=p.read_text(encoding="utf-8")
-anchor="            event.accept(AMItems.CHARGE_FOCUS);"
-if s.count(anchor)!=1:raise RuntimeError("CP8 v1.56 expected v1.54 Creative focus area")
+# v1.54 inserts CHARGE_FOCUS immediately after MONSTER_FOCUS in the
+# INGREDIENTS section. Later/earlier layers may also list Charge Focus
+# elsewhere; anchor the two-line context instead of counting a generic
+# CHARGE_FOCUS appearance across the entire Creative file.
+anchor=("            event.accept(AMItems.MONSTER_FOCUS);\n"
+        "            event.accept(AMItems.CHARGE_FOCUS);")
+if s.count(anchor)!=1:
+    raise RuntimeError("CP8 v1.56 expected v1.54 adjacent Monster/Charge Focus entries")
 s=s.replace(anchor,anchor+"\n"+
     "            event.accept(AMItems.PLAYER_FOCUS);\n"+
     "            event.accept(AMItems.CREATURE_FOCUS);\n"+
@@ -85,7 +91,10 @@ for name,texture in (
     ("item_focus","minecraft:item/item_frame")
 ):
     path=assets/"models/item"/(name+".json")
-    if path.exists():raise RuntimeError("CP8 duplicate model "+name)
+    if path.exists():
+        old=json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(old,dict):raise RuntimeError("Invalid preexisting CP8 Focus model "+name)
+        print("Replacing baseline CP8 Focus item model:",name)
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(json.dumps({
         "parent":"minecraft:item/generated",
