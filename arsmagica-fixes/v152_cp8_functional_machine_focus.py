@@ -59,6 +59,19 @@ for name,kind in (("mana_focus","MANA"),("monster_focus","MONSTER")):
 # that registry in-place rather than creating a duplicate. Otherwise add.
 if "CHARGE_FOCUS =" in body:
     rows=[row for row in body.splitlines() if "CHARGE_FOCUS =" in row]
+    if len(rows)>1 and len(set(rows))==1:
+        # Layered CP5 source occasionally duplicates the same exact declaration.
+        # Deduplicate that line before replacing the surviving registration.
+        line=rows[0]
+        lines=body.splitlines(keepends=True)
+        found=[i for i,v in enumerate(lines) if v.rstrip("\r\n")==line]
+        if len(found)!=len(rows):
+            raise RuntimeError("CP8 Charge Focus non-exact duplicate registry")
+        for index in reversed(found[1:]):
+            del lines[index]
+        body="".join(lines)
+        rows=[line]
+        print("CP8 removed",len(found)-1,"duplicate Charge Focus declarations")
     if len(rows)!=1:raise RuntimeError("ambiguous CP8 Charge Focus registration")
     replace_one(rows[0],entry("charge_focus","CHARGE"))
 else:
