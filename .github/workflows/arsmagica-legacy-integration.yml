@@ -1512,6 +1512,10 @@ jobs:
           python3 arsmagica-fixes/v300_cp13_rare_witchwood_aum_dressing.py arsmagica-upstream
           python3 arsmagica-fixes/v301_cp13_witchwood_aum_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v302_cp13_paket4_worldgen_source_gate.py arsmagica-upstream
+          # CP15: audit syntax of ALL referenced patches before Forge downloads
+          # and before the expensive final Java17 build. This does not count
+          # as a Forge compilation or as GameTests.
+          python3 arsmagica-fixes/cp15_release_preflight.py
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1668,6 +1672,14 @@ jobs:
           test "$(find dist -name '*.jar' | wc -l)" -eq 1
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
           unzip -p dist/*.jar META-INF/mods.toml | grep -q 'arsmagicalegacy'
+          # CP15: inspect actual JAR bytecode/manifest/sounds (not just ZIP name).
+          # A local run with AM2_ORIGINAL_JAR verifies all 110 originals
+          # byte-for-byte; stock CI without the user's JAR reports fallback.
+          if [[ -n "${AM2_ORIGINAL_JAR:-}" ]]; then
+            python3 arsmagica-fixes/cp15_release_preflight.py --jar dist/*.jar --require-original-assets
+          else
+            python3 arsmagica-fixes/cp15_release_preflight.py --jar dist/*.jar
+          fi
 
       - name: Upload diagnostics (also when failed)
         if: always()
@@ -1698,6 +1710,7 @@ jobs:
             arsmagica-upstream/cp3_cp9_v294_paket2_source_evidence.json
             arsmagica-upstream/cp10_cp12_v299_paket3_source_evidence.json
             arsmagica-upstream/cp13_v302_paket4_source_evidence.json
+            cp15_release_preflight_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
