@@ -486,7 +486,15 @@ for item_id,symbol in (("air_sled","AIR_SLED"),("magic_broom","MAGIC_BROOM")):
    if not re.search(r"\b"+symbol+r"\s*=\s*ITEMS\.register",lines[i]):
     raise RuntimeError("CP12 conflicting item registry symbol "+item_id+
                        " "+repr(lines[i][:160]))
-  for i in reversed(matches[:-1]):
+  expected_type=("EclipseAirSledItem" if item_id=="air_sled"
+                 else "EclipseMagicBroomItem")
+  typed=[i for i in matches if expected_type in
+         (lines[i-1]+lines[i] if i>0 else lines[i])]
+  if len(typed)!=1:
+   raise RuntimeError("CP12 expected exactly one typed item registration "+
+                      item_id+"; found "+str(len(typed)))
+  keep=typed[0]
+  for i in reversed([i for i in matches if i!=keep]):
    # Remove the declaration and its preceding type-only line if needed.
    if i>0 and lines[i-1].lstrip().startswith("RegistryObject<") and (
        "=" not in lines[i-1] and ";" not in lines[i-1]):
@@ -494,7 +502,7 @@ for item_id,symbol in (("air_sled","AIR_SLED"),("magic_broom","MAGIC_BROOM")):
    else:
     del lines[i]
   print("CP12 deduplicated existing item registration:",item_id,
-        "removed",len(matches)-1)
+        "kept functional",expected_type,"removed",len(matches)-1)
 registry.write_text("".join(lines),encoding="utf-8")
 # Public original broom texture (32x32).
 asset=root/"src/main/resources/assets/arsmagicalegacy"
