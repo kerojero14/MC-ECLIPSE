@@ -369,8 +369,20 @@ for name in ("mana_battery","essence_conduit"):
     blockstate=assets/"blockstates"/(name+".json")
     blockmodel=assets/"models/block"/(name+".json")
     itemmodel=assets/"models/item"/(name+".json")
+    # The v0.36 baseline may already ship placeholder model/blockstate
+    # JSON for these historical names. v0.82 deliberately replaces those
+    # JSON definitions with the registered, functional CP4 models. A
+    # collision is therefore expected, not evidence of a duplicate block.
+    # Never silently clobber malformed or non-JSON files.
     for p in (blockstate,blockmodel,itemmodel):
-        if p.exists():raise RuntimeError("CP4 original asset name collision: "+str(p))
+        if p.exists():
+            try:
+                prior=json.loads(p.read_text(encoding="utf-8"))
+            except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+                raise RuntimeError("CP4 existing resource is not valid JSON: "+str(p)) from exc
+            if not isinstance(prior,dict):
+                raise RuntimeError("CP4 existing resource is not a JSON object: "+str(p))
+            print("CP4 replacing baseline model JSON:",p)
     blockstate.write_text(json.dumps({"variants":{"":{"model":"arsmagicalegacy:block/"+name}}},indent=2)+"\n")
     blockmodel.write_text(json.dumps({"parent":"minecraft:block/cube_all","textures":{"all":"arsmagicalegacy:block/"+name}},indent=2)+"\n")
     itemmodel.write_text(json.dumps({"parent":"arsmagicalegacy:block/"+name},indent=2)+"\n")
@@ -379,8 +391,9 @@ de=assets/"lang/de_de.json"
 for p,values in ((lang,{"block.arsmagicalegacy.mana_battery":"Mana Battery","block.arsmagicalegacy.essence_conduit":"Etherium Conduit"}),(de,{"block.arsmagicalegacy.mana_battery":"Mana-Batterie","block.arsmagicalegacy.essence_conduit":"Etherium-Leitung"})):
     old=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
     for k,v in values.items():
-        if k in old:raise RuntimeError("CP4 language key already exists: "+k)
-        old[k]=v
+        # Keep pre-existing original translations; a language entry is
+        # not a duplicate runtime registry registration.
+        if k not in old:old[k]=v
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(old,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 data=root/"src/main/generated/data/arsmagicalegacy"
@@ -395,11 +408,25 @@ for name,craft in {
                  "result":{"item":"arsmagicalegacy:essence_conduit"}}
 }.items():
     file=data/"recipes"/(name+".json")
-    if file.exists():raise RuntimeError("CP4 source crafting recipe collision: "+name)
+    if file.exists():
+        try:
+            previous=json.loads(file.read_text(encoding="utf-8"))
+        except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+            raise RuntimeError("CP4 invalid baseline recipe JSON: "+str(file)) from exc
+        if not isinstance(previous,dict):
+            raise RuntimeError("CP4 invalid baseline recipe object: "+str(file))
+        print("CP4 replacing baseline recipe with registered block recipe:",name)
     file.parent.mkdir(parents=True,exist_ok=True)
     file.write_text(json.dumps(craft,indent=2)+"\n",encoding="utf-8")
     loot=data/"loot_tables/blocks"/(name+".json")
-    if loot.exists():raise RuntimeError("CP4 source loot collision "+name)
+    if loot.exists():
+        try:
+            previous=json.loads(loot.read_text(encoding="utf-8"))
+        except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+            raise RuntimeError("CP4 invalid baseline loot JSON: "+str(loot)) from exc
+        if not isinstance(previous,dict):
+            raise RuntimeError("CP4 invalid baseline loot object: "+str(loot))
+        print("CP4 replacing baseline loot with Etherium-preserving drop:",name)
     loot.parent.mkdir(parents=True,exist_ok=True)
     entry={"type":"minecraft:item","name":"arsmagicalegacy:"+name}
     if name=="mana_battery":
