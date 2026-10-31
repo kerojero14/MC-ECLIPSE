@@ -20,8 +20,15 @@ textures={
 }
 for name,(sha,b64) in textures.items():
     file=folder/(name+".png")
-    if file.exists():raise RuntimeError("Existing resource would be replaced: "+str(file))
     raw=base64.b64decode(b64)
     if hashlib.sha256(raw).hexdigest()!=sha:raise RuntimeError("Original texture changed unexpectedly "+name)
+    if file.exists():
+        prior=file.read_bytes()
+        if not prior.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+            raise RuntimeError("Existing CP4 texture is not PNG: "+str(file))
+        if prior!=raw:
+            print("CP4 replacing baseline placeholder texture with SHA-verified original:",file)
+        else:
+            print("CP4 original texture already matches:",file)
     file.write_bytes(raw)
 print("PASS CP4 original 1.10.2 PNG battery + original cropped conduit pixels, SHA256 verified")
