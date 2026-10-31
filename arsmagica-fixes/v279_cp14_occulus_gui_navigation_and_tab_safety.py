@@ -63,8 +63,10 @@ edit('''        int tabSize = 22;
             addRenderableWidget(button);
             buttons.add(button);
         }''')
-edit('''        prevPage.active = false;''',
- '''        prevPage.active = page > 0;''')
+edit('''        nextPage.active = page < maxPage;
+        prevPage.active = false;''',
+ '''        nextPage.active = page < maxPage;
+        prevPage.active = page > 0;''')
 edit('''        if (activeTab == null) {
             setActiveTab(activeTabIndex);
         }
