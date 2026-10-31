@@ -22,8 +22,12 @@ PIXELS={
 }
 for name,(sha,b64) in PIXELS.items():
     file=root/(name+".png")
-    if file.exists():raise RuntimeError("Focus icon collision "+name)
     data=base64.b64decode(b64)
     if hashlib.sha256(data).hexdigest()!=sha:raise RuntimeError("Original focus pixel PNG hash mismatch "+name)
+    if file.exists():
+        prior=file.read_bytes()
+        if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
+            raise RuntimeError("Preexisting Focus icon is not PNG "+name)
+        if prior!=data:print("Replacing baseline Focus icon with original verified pixels:",name)
     file.write_bytes(data)
 print("PASS 5 historical Focus item icons: original 16x16 RGBA, lossless PNG pixels")
