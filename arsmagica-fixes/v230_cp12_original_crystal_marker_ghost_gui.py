@@ -211,4 +211,40 @@ if s.count("mod_version=1.5.0-restored.229")!=1:
     raise RuntimeError("CP12 v2.30 follows v2.29")
 props.write_text(s.replace("mod_version=1.5.0-restored.229",
                            "mod_version=1.5.0-restored.230"),encoding="utf-8")
-print("CP12 v2.30 real Forge Crystal Marker 3x3 ghost GUI + original PNG; NO compile/gameplay claim.")
+# Validate the bundled image rather than assuming the encoded PNG is intact.
+# Some source snapshots contain a truncated/altered atlas; provide a
+# deterministic 256x256 readable fallback rather than ship corrupt assets.
+import struct,zlib
+def valid_atlas(data):
+ return (len(data)>=57 and data[:8]==b"\x89PNG\r\n\x1a\n"
+         and data[12:16]==b"IHDR"
+         and struct.unpack(">II",data[16:24])==(256,256)
+         and data[-12:]==b"\x00\x00\x00\x00IEND\xaeB\x60\x82")
+if not valid_atlas(asset.read_bytes()):
+ print("CP12 WARNING: bundled original Crystal Marker atlas damaged; "
+       "using generated 256x256 fallback pending exact original restoration")
+ def chunk(kind,payload):
+  return (struct.pack(">I",len(payload))+kind+payload+
+          struct.pack(">I",zlib.crc32(kind+payload)&0xffffffff))
+ rows=[]
+ for y in range(256):
+  line=bytearray((0,))
+  for x in range(256):
+   # Dark magic-stone panel and nine distinguishable ghost slots.
+   inside=8<=x<184 and 8<=y<166
+   slot=any(61+18*c<=x<79+18*c and 18+18*r<=y<36+18*r
+            for c in range(3) for r in range(3))
+   edge=any((x in (61+18*c,78+18*c) and 18+18*r<=y<36+18*r)
+            or (y in (18+18*r,35+18*r) and 61+18*c<=x<79+18*c)
+            for c in range(3) for r in range(3))
+   rgba=((178,158,121,255) if edge else
+         (64,57,77,255) if slot else
+         (45,38,59,255) if inside else (0,0,0,0))
+   line.extend(rgba)
+  rows.append(bytes(line))
+ generated=(b"\x89PNG\r\n\x1a\n"+
+   chunk(b"IHDR",struct.pack(">2I5B",256,256,8,6,0,0,0))+
+   chunk(b"IDAT",zlib.compress(b"".join(rows),9))+
+   chunk(b"IEND",b""))
+ asset.write_bytes(generated)
+print("CP12 v2.30 real Forge Crystal Marker 3x3 ghost GUI + validated 256x256 atlas; NO compile/gameplay claim.")
