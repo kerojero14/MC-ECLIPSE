@@ -137,15 +137,51 @@ if canonical_guard not in body:
 else:
     print("Life Guardian canonical minion protection already present")
 s=s[:opening+1]+body+s[closing:]
-old="""        if (!level().isClientSide()) {
-            minions.removeIf(Objects::isNull);"""
-new="""        if (!level().isClientSide()) {
+# The baseline and earlier CP layers may change minion cleanup in aiStep.
+# Locate the actual aiStep method and insert regeneration within its first
+# server-only branch, preserving all existing minion processing. Keep the
+# canonical comment immediately after the guard: v1.82 safely extends it
+# with saved-minion UUID restoration.
+ai_match=list(re.finditer(r"public\s+void\s+aiStep\s*\(\s*\)\s*\{",s))
+if len(ai_match)!=1:raise RuntimeError("Life Guardian aiStep method not unique")
+begin=s.index("{",ai_match[0].start())
+depth=0
+end=None
+for i in range(begin,len(s)):
+    if s[i]=="{":depth+=1
+    elif s[i]=="}":
+        depth-=1
+        if depth==0:
+            end=i
+            break
+if end is None:raise RuntimeError("Life Guardian aiStep braces unbalanced")
+ai_body=s[begin+1:end]
+regen="""        if (!level().isClientSide()) {
             // Historical self-regeneration occurs every 40 server ticks.
             if(tickCount%40==0 && isAlive() && getHealth()<getMaxHealth())
-                heal(2f);
-            minions.removeIf(Objects::isNull);"""
-if s.count(old)!=1:raise RuntimeError("Life server AI anchor changed")
-s=s.replace(old,new,1)
+                heal(2f);"""
+if "Historical self-regeneration occurs every 40 server ticks." in ai_body:
+    raise RuntimeError("Life Guardian regeneration was already added")
+server_guard=re.compile(r"(?m)^\s*if\s*\(\s*!\s*level\(\)\.isClientSide\(\)\s*\)\s*\{")
+server_matches=list(server_guard.finditer(ai_body))
+if len(server_matches)==1:
+    # Reuse the original server branch, whatever its spacing. Do not
+    # remove or replace original minion cleanup, healing AI or attacks.
+    guard=server_matches[0]
+    ai_body=ai_body[:guard.start()]+(
+        "\n"+regen+ai_body[guard.end():]
+    )
+elif len(server_matches)==0:
+    # Some overlays have removed the old server-only minion branch.
+    # Use a dedicated server guard immediately following super.aiStep().
+    after_super=re.search(r"super\.aiStep\(\);",ai_body)
+    if after_super is None:
+        raise RuntimeError("Life Guardian aiStep has no super.aiStep()")
+    ai_body=(ai_body[:after_super.end()]+"\n"+regen+"\n        }"+
+             ai_body[after_super.end():])
+else:
+    raise RuntimeError("Life Guardian has multiple server AI branches; inspect before editing")
+s=s[:begin+1]+ai_body+s[end:]
 p.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";s=props.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.172")!=1:raise RuntimeError("v1.73 requires v1.72")
