@@ -54,9 +54,10 @@ for path in files:
             raise ValueError("missing recipe list")
         recipes_list = d["recipe"]
         if not recipes_list:
-            # Mithion AM2: ScrambleSynapses.getRecipeItems() returns new Object[0]
-            # intentionally. This is not missing data or a craftable component.
-            if path.stem == "scramble_synapses":
+            # Original ScrambleSynapses returns Object[0]. Original Nauseate
+            # requires unobtainable Blocks.END_PORTAL, so do not fabricate
+            # a 1.20.1 Survival recipe. Both exceptions are noncraftable.
+            if path.stem in ("scramble_synapses", "nausea"):
                 noncraftable.append(path.stem)
             else:
                 errors.append(f"{path.name}: unexpected empty recipe")

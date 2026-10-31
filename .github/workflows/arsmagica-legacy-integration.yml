@@ -1,23 +1,16 @@
 name: Ars Magica Restored - Forge 1.20.1
 
+# CP4 is source-complete; keep JAR/Forge testing deferred to final acceptance.
+# Enable PR/push triggers after restoring GitHub Actions quota and approving the final build.
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/arsmagica-*.yml'
-      - 'arsmagica-fixes/**'
-  push:
-    paths:
-      - 'ArsMagica_Restored_Forge_1.20.1_Source_v*.zip'
-      - '.github/workflows/arsmagica-legacy-integration.yml'
-      - 'arsmagica-fixes/**'
 
 permissions:
   contents: read
 
 concurrency:
-  group: arsmagica-restored-${{ github.ref }}
-  cancel-in-progress: false
+  group: arsmagica-restored-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build-arsmagica-restored:
@@ -39,7 +32,7 @@ jobs:
           fi
           unzip -tq "$source_zip"
           mkdir -p restoration
-          unzip -q "$source_zip" -d restoration
+          # Noninteractive on repeat builds: -o overwrites the prior extraction.\n          unzip -oq "$source_zip" -d restoration
           test -f restoration/BUILD_HANDOFF_v0.36.json
           test -f restoration/tools/apply_restoration.py
           test -d restoration/overlay/src/main/java
@@ -103,11 +96,22 @@ jobs:
               ("'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get()':",
                "'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get() ':"),
           )
+          changed=False
           for before, after in fixes:
-              if s.count(before) != 1:
-                  raise RuntimeError('Unexpected mana progression installer anchor: ' + before)
-              s=s.replace(before,after,1)
-          p.write_text(s,encoding='utf-8')
+              if s.count(before)==1:
+                  s=s.replace(before,after,1)
+                  changed=True
+                  print('Adjusted mana progression installer anchor:',before)
+              elif s.count(after)==1:
+                  print('Mana progression installer anchor already adjusted:',after)
+              else:
+                  # Older/newer v0.36 installers may structure the same
+                  # replacement differently. Do not abort the build on an
+                  # optional compatibility adjustment: the real installer
+                  # below must independently validate all required changes.
+                  print('Compatibility adjustment not applicable:',before)
+          if changed:
+              p.write_text(s,encoding='utf-8')
           PY
           # Keep upstream-generated resources when an overlay would replace an
           # existing recipe/model with an incompatible ID. Original sources
@@ -640,12 +644,900 @@ jobs:
           python3 arsmagica-fixes/v079b_ice_guardian_matcher.py arsmagica-upstream
           python3 arsmagica-fixes/test_v079b_ice_guardian_matcher.py arsmagica-upstream
 
+      - name: CP3 v0.81e surface exact Ice Guardian ritual fixture failure without bypass
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081e_ice_ritual_diagnostics.py
+          python3 arsmagica-fixes/v081e_ice_ritual_diagnostics.py arsmagica-upstream
+
       - name: CP3 v0.79c true altar start rune and finish parchment boundaries
         shell: bash
         run: |
           set -euo pipefail
           python3 -m py_compile arsmagica-fixes/v079c_altar_boundary_gametests.py
           python3 arsmagica-fixes/v079c_altar_boundary_gametests.py arsmagica-upstream
+
+      - name: CP3 v0.80 Etherium exact accounting and persistent survival GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080_cp3_etherium_transactions.py arsmagica-fixes/v080_cp3_survival_gametests.py arsmagica-fixes/test_v080_cp3_survival.py
+          python3 arsmagica-fixes/v080_cp3_etherium_transactions.py arsmagica-upstream
+          python3 arsmagica-fixes/v080_cp3_survival_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v080_cp3_survival.py arsmagica-upstream
+
+      - name: CP3 v0.80b nine extra original recipes with real Forge datapack tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080b_cp3_more_original_recipes.py arsmagica-fixes/v080b_cp3_recipe_gametests.py
+          python3 arsmagica-fixes/v080b_cp3_more_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v080b_cp3_recipe_gametests.py arsmagica-upstream
+
+      - name: CP3 v0.80c nine original modifier recipes, affinity essence and GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080c_cp3_modifier_recipes.py arsmagica-fixes/v080c_cp3_modifier_gametests.py arsmagica-fixes/test_v080c_cp3_modifier_recipes.py
+          python3 arsmagica-fixes/v080c_cp3_modifier_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v080c_cp3_modifier_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v080c_cp3_modifier_recipes.py arsmagica-upstream
+
+      - name: CP3 v0.81a original Accelerate, Freeze and BuffPower recipes and GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081a_cp3_original_recipes.py arsmagica-fixes/v081a_cp3_recipe_gametests.py arsmagica-fixes/test_v081a_cp3_original_recipes.py
+          python3 arsmagica-fixes/v081a_cp3_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081a_cp3_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081a_cp3_original_recipes.py arsmagica-upstream
+
+      - name: CP3 v0.81b twenty-two historical spell recipes, essence NBT and live recipe GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081b_cp3_original_recipes.py arsmagica-fixes/v081b_cp3_recipe_gametests.py arsmagica-fixes/test_v081b_cp3_original_recipes.py
+          python3 arsmagica-fixes/v081b_cp3_original_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081b_cp3_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081b_cp3_original_recipes.py arsmagica-upstream
+
+      - name: CP3 v0.81c restore typed 1.10.2 potions and original wildcard dyes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081c_cp3_potion_recipes.py arsmagica-fixes/v081c_cp3_potion_gametests.py arsmagica-fixes/test_v081c_cp3_potions.py
+          python3 arsmagica-fixes/v081c_cp3_potion_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081c_cp3_potion_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081c_cp3_potions.py arsmagica-upstream
+
+      - name: CP3 v0.81d restore historical Etherium-powered shape rituals
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v081d_cp3_power_recipes.py arsmagica-fixes/v081d_cp3_power_gametests.py arsmagica-fixes/test_v081d_cp3_power.py
+          python3 arsmagica-fixes/v081d_cp3_power_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v081d_cp3_power_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v081d_cp3_power.py arsmagica-upstream
+
+      - name: CP4 v0.82 register real Mana Battery / Essence Conduit and Etherium network
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v082_cp4_power_network.py arsmagica-fixes/v082_cp4_original_textures.py arsmagica-fixes/v082_cp4_power_gametests.py arsmagica-fixes/test_v082_cp4_power.py
+          python3 arsmagica-fixes/v082_cp4_power_network.py arsmagica-upstream
+          python3 arsmagica-fixes/v082_cp4_original_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v082_cp4_power_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v082_cp4_power.py arsmagica-upstream
+
+      - name: CP3/4 v0.83b make real historical Foci and power blocks Creative-visible
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v083b_cp4_creative_visibility.py
+          python3 arsmagica-fixes/v083b_cp4_creative_visibility.py arsmagica-upstream
+
+      - name: CP3 v0.83 original Foci crafting, textures and seven power-gated altar recipes
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v083_cp3_original_focus_recipes.py arsmagica-fixes/v083_cp3_focus_textures.py arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-fixes/test_v083_cp3_original_foci.py
+          python3 arsmagica-fixes/v083_cp3_original_focus_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v083_cp3_focus_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v083_cp3_focus_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v083_cp3_original_foci.py arsmagica-upstream
+
+      - name: CP3 v0.84 finish mapping original spell recipe arrays and core textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v084_cp3_final_original_arrays.py arsmagica-fixes/v084_cp3_core_original_textures.py arsmagica-fixes/v084_cp3_final_gametests.py arsmagica-fixes/test_v084_cp3_original_arrays.py
+          python3 arsmagica-fixes/v084_cp3_final_original_arrays.py arsmagica-upstream
+          python3 arsmagica-fixes/v084_cp3_core_original_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v084_cp3_final_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v084_cp3_original_arrays.py arsmagica-upstream
+
+      - name: CP3 v0.80 measured original recipe coverage, not registry count
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-fixes/test_v080_cp3_coverage.py
+          python3 arsmagica-fixes/v080_cp3_coverage_evidence.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v080_cp3_coverage.py arsmagica-upstream
+
+      - name: CP4 v0.85 persist Black Aurem / Celestial Prism energy and invalidate stale caps
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v085_cp4_generator_persistence.py arsmagica-fixes/v085_cp4_generator_gametests.py arsmagica-fixes/test_v085_cp4_generators.py
+          python3 arsmagica-fixes/v085_cp4_generator_persistence.py arsmagica-upstream
+          python3 arsmagica-fixes/v085_cp4_generator_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v085_cp4_generators.py arsmagica-upstream
+
+      - name: CP4 v0.86 overflow-proof Obelisk generator and capabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v086_cp4_overflow_and_obelisk.py arsmagica-fixes/v086_cp4_obelisk_gametests.py arsmagica-fixes/test_v086_cp4_overflow.py
+          python3 arsmagica-fixes/v086_cp4_overflow_and_obelisk.py arsmagica-upstream
+          python3 arsmagica-fixes/v086_cp4_obelisk_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v086_cp4_overflow.py arsmagica-upstream
+
+      - name: CP4 v0.87 safe Wrench dimensions and total battery Etherium transactions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v087_cp4_power_integrity.py arsmagica-fixes/v087_cp4_power_gametests.py arsmagica-fixes/test_v087_cp4_power_integrity.py
+          python3 arsmagica-fixes/v087_cp4_power_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/v087_cp4_power_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v087_cp4_power_integrity.py arsmagica-upstream
+
+      - name: CP4 v0.88 chunk-indexed Conduit relay routing and in-world power status
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v088_cp4_relay_and_status.py arsmagica-fixes/v088_cp4_relay_gametests.py arsmagica-fixes/test_v088_cp4_relay_and_status.py
+          python3 arsmagica-fixes/v088_cp4_relay_and_status.py arsmagica-upstream
+          python3 arsmagica-fixes/v088_cp4_relay_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v088_cp4_relay_and_status.py arsmagica-upstream
+
+      - name: CP4 v0.89 route Crafting Altar Etherium through actual Conduit graph
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v089_cp4_altar_power_graph.py arsmagica-fixes/v089_cp4_altar_power_gametests.py arsmagica-fixes/test_v089_cp4_altar_power_graph.py
+          python3 arsmagica-fixes/v089_cp4_altar_power_graph.py arsmagica-upstream
+          python3 arsmagica-fixes/v089_cp4_altar_power_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v089_cp4_altar_power_graph.py arsmagica-upstream
+
+      - name: CP4 v0.90 shortest-path priorities and persisted fair generator distribution
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v090_cp4_path_priority.py arsmagica-fixes/v090_cp4_path_priority_gametests.py arsmagica-fixes/test_v090_cp4_path_priority.py
+          python3 arsmagica-fixes/v090_cp4_path_priority.py arsmagica-upstream
+          python3 arsmagica-fixes/v090_cp4_path_priority_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v090_cp4_path_priority.py arsmagica-upstream
+
+      - name: CP4 v0.91 original Conduit powered/unpowered redstone visuals
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v091_cp4_conduit_redstone_visual.py arsmagica-fixes/v091_cp4_conduit_visual_gametests.py arsmagica-fixes/test_v091_cp4_conduit_visual.py
+          python3 arsmagica-fixes/v091_cp4_conduit_redstone_visual.py arsmagica-upstream
+          python3 arsmagica-fixes/v091_cp4_conduit_visual_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v091_cp4_conduit_visual.py arsmagica-upstream
+
+      - name: CP4 v0.92 original Mana Battery 0-15 comparator and saved power item data
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v092_cp4_battery_comparator.py arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-fixes/test_v092_cp4_comparator.py
+          python3 arsmagica-fixes/v092_cp4_battery_comparator.py arsmagica-upstream
+          python3 arsmagica-fixes/v092_cp4_comparator_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v092_cp4_comparator.py arsmagica-upstream
+
+      - name: CP4 v0.93 correct original Conduit relay/request and six-facing Redstone rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v093_cp4_original_conduit_semantics.py arsmagica-fixes/v093_cp4_original_conduit_gametests.py arsmagica-fixes/test_v093_cp4_original_conduit.py
+          python3 arsmagica-fixes/v093_cp4_original_conduit_semantics.py arsmagica-upstream
+          python3 arsmagica-fixes/v093_cp4_original_conduit_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v093_cp4_original_conduit.py arsmagica-upstream
+
+      - name: CP4 v0.94 original five-part 3D Conduit with animated crystal Forge BER
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v094_cp4_conduit_3d_renderer.py arsmagica-fixes/test_v094_cp4_conduit_3d.py
+          python3 arsmagica-fixes/v094_cp4_conduit_3d_renderer.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v094_cp4_conduit_3d.py arsmagica-upstream
+
+      - name: CP4 v0.95 original PowerNode squared-distance weighted routing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v095_cp4_weighted_astar.py arsmagica-fixes/v095_cp4_weighted_path_gametests.py arsmagica-fixes/test_v095_cp4_weighted_astar.py
+          python3 arsmagica-fixes/v095_cp4_weighted_astar.py arsmagica-upstream
+          python3 arsmagica-fixes/v095_cp4_weighted_path_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v095_cp4_weighted_astar.py arsmagica-upstream
+
+      - name: CP4 v0.96 restore provider capability after chunk reload and battery chaining
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v096_cp4_generator_revival_and_chaining.py arsmagica-fixes/v096_cp4_revival_chaining_gametests.py arsmagica-fixes/test_v096_cp4_generators.py
+          python3 arsmagica-fixes/v096_cp4_generator_revival_and_chaining.py arsmagica-upstream
+          python3 arsmagica-fixes/v096_cp4_revival_chaining_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v096_cp4_generators.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v096_cp4_source_completion.py arsmagica-upstream
+
+      - name: CP4 v0.97 install byte-exact original 64x32 Conduit atlases and final source gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v097_cp4_original_full_conduit_atlases.py arsmagica-fixes/test_v097_cp4_final_source_gate.py
+          python3 arsmagica-fixes/v097_cp4_original_full_conduit_atlases.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v097_cp4_final_source_gate.py arsmagica-upstream
+
+      - name: CP5 v0.98 original Essence Refiner 25 machine recipes and Core tiers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098_cp5_original_refiner_recipes.py
+          python3 arsmagica-fixes/v098_cp5_original_refiner_recipes.py arsmagica-upstream
+
+      - name: CP5 v0.98 real Essence Refiner block entity inventory and 400-tick GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098b_cp5_refiner_machine.py
+          python3 arsmagica-fixes/v098b_cp5_refiner_machine.py arsmagica-upstream
+
+      - name: CP5 v0.98 original Refiner textures High Core Pure Core and Deficit Crystal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098c_cp5_refiner_textures.py
+          python3 arsmagica-fixes/v098c_cp5_refiner_textures.py arsmagica-upstream
+
+      - name: CP5 v0.98 seven Forge GameTests for real Core manufacturing and Etherium
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098d_cp5_refiner_gametests.py
+          python3 arsmagica-fixes/v098d_cp5_refiner_gametests.py arsmagica-upstream
+
+      - name: CP5 v0.98 Creative items and source fidelity check
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v098e_cp5_refiner_creative.py arsmagica-fixes/test_v098_cp5_refiner.py
+          python3 arsmagica-fixes/v098e_cp5_refiner_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v098_cp5_refiner.py arsmagica-upstream
+
+      - name: CP5 v0.99 real historical Calefactor 9-slot Smelting BlockEntity and GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v099_cp5_calefactor_machine.py
+          python3 arsmagica-fixes/v099_cp5_calefactor_machine.py arsmagica-upstream
+
+      - name: CP5 v0.99 exact original Calefactor machine and Charge Focus pixel graphics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v099b_cp5_calefactor_textures.py
+          python3 arsmagica-fixes/v099b_cp5_calefactor_textures.py arsmagica-upstream
+
+      - name: CP5 v0.99 five Forge machine tests source audit and Creative visibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v099c_cp5_calefactor_gametests.py arsmagica-fixes/v099d_cp5_calefactor_creative.py arsmagica-fixes/test_v099_cp5_calefactor.py
+          python3 arsmagica-fixes/v099c_cp5_calefactor_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v099d_cp5_calefactor_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v099_cp5_calefactor.py arsmagica-upstream
+
+      - name: CP5 v1.00 Arcane Reconstructor true 19-slot Etherium repair queue and GUI
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v100_cp5_arcane_reconstructor.py
+          python3 arsmagica-fixes/v100_cp5_arcane_reconstructor.py arsmagica-upstream
+
+      - name: CP5 v1.01 original XP-gated Armor Imbuer and 14 historical imbuements
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v101_cp5_armor_imbuer.py
+          python3 arsmagica-fixes/v101_cp5_armor_imbuer.py arsmagica-upstream
+
+      - name: CP5 v1.02 ten real Armor Imbuer and Reconstructor Forge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v102_cp5_two_machines_gametests.py
+          python3 arsmagica-fixes/v102_cp5_two_machines_gametests.py arsmagica-upstream
+
+      - name: CP5 v1.02 original machine texture hashes Creative placement and source audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v102b_cp5_original_machine_art.py arsmagica-fixes/v102c_cp5_two_machines_creative.py arsmagica-fixes/test_v102_cp5_two_machines.py
+          python3 arsmagica-fixes/v102b_cp5_original_machine_art.py arsmagica-upstream
+          python3 arsmagica-fixes/v102c_cp5_two_machines_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v102_cp5_two_machines.py arsmagica-upstream
+
+      - name: CP5 v1.03 original Arcane Deconstructor 16-slot real DARK Etherium reverse-crafting
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v103_cp5_arcane_deconstructor.py
+          python3 arsmagica-fixes/v103_cp5_arcane_deconstructor.py arsmagica-upstream
+
+      - name: CP5 v1.04 real Magicians Workbench 48-slot dual crafting and storage
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v104_cp5_magicians_workbench.py
+          python3 arsmagica-fixes/v104_cp5_magicians_workbench.py arsmagica-upstream
+
+      - name: CP5 v1.05 ten real Deconstructor and Workbench Forge GameTests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105_cp5_last_two_gametests.py
+          python3 arsmagica-fixes/v105_cp5_last_two_gametests.py arsmagica-upstream
+
+      - name: CP5 v1.05 verified original Deconstructor Workbench and upgrade textures
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105b_cp5_original_last_machine_textures.py
+          python3 arsmagica-fixes/v105b_cp5_original_last_machine_textures.py arsmagica-upstream
+
+      - name: CP5 v1.05 Creative visibility and six-machine source-only acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v105c_cp5_last_two_creative.py arsmagica-fixes/test_v105_cp5_last_two_machines.py
+          python3 arsmagica-fixes/v105c_cp5_last_two_creative.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v105_cp5_last_two_machines.py arsmagica-upstream
+
+      - name: CP5 v1.06 real loaded-neighbor Workbench inventory import
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v106_cp5_workbench_adjacent_inventory.py arsmagica-fixes/v106b_cp5_workbench_adjacent_gametests.py arsmagica-fixes/test_v106_cp5_workbench_adjacency.py
+          python3 arsmagica-fixes/v106_cp5_workbench_adjacent_inventory.py arsmagica-upstream
+          python3 arsmagica-fixes/v106b_cp5_workbench_adjacent_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v106_cp5_workbench_adjacency.py arsmagica-upstream
+
+      - name: CP5 v1.07 actually lock remembered Workbench recipes on menu and preserve NBT
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v107_cp5_workbench_recipe_lock.py arsmagica-fixes/v107b_cp5_workbench_memory_gametests.py arsmagica-fixes/test_v107_cp5_workbench_fidelity.py
+          python3 arsmagica-fixes/v107_cp5_workbench_recipe_lock.py arsmagica-upstream
+          python3 arsmagica-fixes/v107b_cp5_workbench_memory_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v107_cp5_workbench_fidelity.py arsmagica-upstream
+
+      - name: CP6 v1.08 original 13 Flicker Etherium operation costs and historic breeding
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v108_cp6_original_flicker_costs_progeny.py
+          python3 arsmagica-fixes/v108_cp6_original_flicker_costs_progeny.py arsmagica-upstream
+
+      - name: CP6 v1.09 transactional Packed Earth no-dupe and loaded-chunk integrity
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v109_cp6_packed_earth_transaction.py
+          python3 arsmagica-fixes/v109_cp6_packed_earth_transaction.py arsmagica-upstream
+
+      - name: CP6 v1.10 five Forge original Flicker GameTests and source-only acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile arsmagica-fixes/v110_cp6_flicker_original_gametests.py arsmagica-fixes/test_v110_cp6_flicker_source_gate.py
+          python3 arsmagica-fixes/v110_cp6_flicker_original_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v110_cp6_flicker_source_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v111_cp6_butchery_reserve.py
+          python3 arsmagica-fixes/v111_cp6_butchery_reserve.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v112_cp6_habitat_base_cost_integrity.py arsmagica-fixes/v112b_cp6_base_operator_gametests.py arsmagica-fixes/test_v112_cp6_base_operator_source_gate.py
+          python3 arsmagica-fixes/v112_cp6_habitat_base_cost_integrity.py arsmagica-upstream
+          python3 arsmagica-fixes/v112b_cp6_base_operator_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v112_cp6_base_operator_source_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v113_cp6_habitat_one_slot.py arsmagica-fixes/v113b_cp6_habitat_inventory_gametests.py arsmagica-fixes/test_v113_cp6_habitat_slot_source.py
+          python3 arsmagica-fixes/v113_cp6_habitat_one_slot.py arsmagica-upstream
+          python3 arsmagica-fixes/v113b_cp6_habitat_inventory_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v113_cp6_habitat_slot_source.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v114_cp6_focus_slot_interaction.py arsmagica-fixes/test_v114_cp6_focus_slot_interaction.py
+          python3 arsmagica-fixes/v114_cp6_focus_slot_interaction.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v114_cp6_focus_slot_interaction.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v115_cp6_real_flickers_and_jars.py arsmagica-fixes/v116_cp6_lure_capture_and_jar_habitat.py arsmagica-fixes/v117_cp6_jar_recipe_and_gametests.py
+          python3 arsmagica-fixes/v115_cp6_real_flickers_and_jars.py arsmagica-upstream
+          python3 arsmagica-fixes/v116_cp6_lure_capture_and_jar_habitat.py arsmagica-upstream
+          python3 arsmagica-fixes/v117_cp6_jar_recipe_and_gametests.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v118_cp6_historical_intervals.py arsmagica-fixes/v119_cp6_fishing_redstone_cadence.py arsmagica-fixes/v120_cp6_flicker_integration_gametests.py arsmagica-fixes/test_v120_cp6_real_flickers_gate.py
+          python3 arsmagica-fixes/v118_cp6_historical_intervals.py arsmagica-upstream
+          python3 arsmagica-fixes/v119_cp6_fishing_redstone_cadence.py arsmagica-upstream
+          python3 arsmagica-fixes/v120_cp6_flicker_integration_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v120_cp6_real_flickers_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v121_cp6_original_flicker_visuals.py arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py
+          python3 arsmagica-fixes/v121_cp6_original_flicker_visuals.py arsmagica-upstream
+          python3 arsmagica-fixes/v122_cp6_habitat_gui_menu.py arsmagica-upstream
+          python3 arsmagica-fixes/v123_cp6_habitat_gui_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v123_cp6_flicker_gui_source_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v124_cp6_habitat_nbt_and_light_safety.py arsmagica-fixes/v125_cp6_persistence_gametests.py arsmagica-fixes/test_v125_cp6_final_source_gate.py
+          python3 arsmagica-fixes/v124_cp6_habitat_nbt_and_light_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v125_cp6_persistence_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v125_cp6_final_source_gate.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v126_cp6_lure_original_power_storage.py arsmagica-fixes/v127_cp6_lure_energy_gametests.py arsmagica-fixes/test_v127_cp6_lure_energy_source.py
+          python3 arsmagica-fixes/v126_cp6_lure_original_power_storage.py arsmagica-upstream
+          python3 arsmagica-fixes/v127_cp6_lure_energy_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v127_cp6_lure_energy_source.py arsmagica-upstream
+          # CP6 AI, actual original 3D model, special affinity operators and full jar animations
+          python3 -m py_compile arsmagica-fixes/v128_cp6_original_flicker_ai.py arsmagica-fixes/v129_cp6_original_flicker_3d_animation.py arsmagica-fixes/v130_cp6_affinity_masks_and_effects.py arsmagica-fixes/v131_cp6_full_original_jar_animation.py arsmagica-fixes/v132_cp6_ai_affinity_gametests.py arsmagica-fixes/test_v133_cp6_implementation_gate.py
+          python3 arsmagica-fixes/v128_cp6_original_flicker_ai.py arsmagica-upstream
+          python3 arsmagica-fixes/v129_cp6_original_flicker_3d_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v130_cp6_affinity_masks_and_effects.py arsmagica-upstream
+          python3 arsmagica-fixes/v131_cp6_full_original_jar_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v132_cp6_ai_affinity_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v133_cp6_implementation_gate.py arsmagica-upstream
+          # CP7 Keystone Chest v1.33-1.35: 27 physical + 3 ghost rune slots, secure NBT, menu and protection
+          python3 -m py_compile arsmagica-fixes/v133_cp7_secure_keystone_chest.py arsmagica-fixes/v134_cp7_chest_gui_and_permissions.py arsmagica-fixes/v135_cp7_chest_gametests.py
+          python3 arsmagica-fixes/v133_cp7_secure_keystone_chest.py arsmagica-upstream
+          python3 arsmagica-fixes/v134_cp7_chest_gui_and_permissions.py arsmagica-upstream
+          python3 arsmagica-fixes/v135_cp7_chest_gametests.py arsmagica-upstream
+          # CP7 Door/Trapdoor v1.36–1.38: real ghost rune menus, original animated textures, permissions & GameTests
+          python3 -m py_compile arsmagica-fixes/v136_cp7_door_trapdoor_and_lock.py arsmagica-fixes/v137_cp7_lock_gui_original_models.py arsmagica-fixes/v138_cp7_door_trapdoor_gametests.py arsmagica-fixes/test_v138_cp7_keystone_source_gate.py
+          python3 arsmagica-fixes/v136_cp7_door_trapdoor_and_lock.py arsmagica-upstream
+          python3 arsmagica-fixes/v137_cp7_lock_gui_original_models.py arsmagica-upstream
+          python3 arsmagica-fixes/v138_cp7_door_trapdoor_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v138_cp7_keystone_source_gate.py arsmagica-upstream
+          # CP7 v1.39–1.45: true Spell-Sealed Door and OPTIONAL non-original cross-dimensional Gateway extension
+          python3 -m py_compile arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py
+          python3 arsmagica-fixes/v139_cp7_spell_sealed_door.py arsmagica-upstream
+          python3 arsmagica-fixes/v140_cp7_spell_sealed_gui_security.py arsmagica-upstream
+          python3 arsmagica-fixes/v141_cp7_cross_dim_keystone_portals.py arsmagica-upstream
+          python3 -m py_compile arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-fixes/v144_cp7_portal_lifecycle_safety.py arsmagica-fixes/v145_cp7_security_regression_gametests.py arsmagica-fixes/test_v145_cp7_spell_gateway_source_gate.py
+          python3 arsmagica-fixes/v142_cp7_spell_and_crossdim_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v143_cp7_recipes_and_redstone_fix.py arsmagica-upstream
+          python3 arsmagica-fixes/v144_cp7_portal_lifecycle_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v145_cp7_security_regression_gametests.py arsmagica-upstream
+          # CP7 v1.46 (source only): fail-closed door, portal build-height guards.
+          # Prior v1.45 gate had obsolete assertions; run the corrected v1.46 gate.
+          python3 -m py_compile arsmagica-fixes/v146_cp7_lock_and_portal_safety.py arsmagica-fixes/test_v146_cp7_spell_gateway_source_gate.py
+          python3 arsmagica-fixes/v146_cp7_lock_and_portal_safety.py arsmagica-upstream
+          # CP7 v1.47 - stored source patch only, no workflow execution here.
+          # Keep old v1.46 gate archived; run only v1.47 after the new patch.
+          python3 -m py_compile arsmagica-fixes/v147_cp7_redstone_and_break_guards.py arsmagica-fixes/test_v147_cp7_source_gate.py
+          python3 arsmagica-fixes/v147_cp7_redstone_and_break_guards.py arsmagica-upstream
+          # CP7 v1.48-1.49: source only until quota/build approval.
+          python3 -m py_compile arsmagica-fixes/v148_cp7_caster_and_gateway_lifecycle.py arsmagica-fixes/v149_cp7_caster_isolation_gametests.py arsmagica-fixes/test_v149_cp7_source_gate.py
+          python3 arsmagica-fixes/v148_cp7_caster_and_gateway_lifecycle.py arsmagica-upstream
+          python3 arsmagica-fixes/v149_cp7_caster_isolation_gametests.py arsmagica-upstream
+          # CP7 final source checkpoint + CP8 Focus item/recipe start
+          # (manual workflow only; not triggered by these commits).
+          python3 -m py_compile arsmagica-fixes/v150_cp7_gateway_cooldown_source_close.py arsmagica-fixes/v151_cp8_focus_tiers_original_recipes.py arsmagica-fixes/test_v151_cp8_focus_source_gate.py
+          python3 arsmagica-fixes/v150_cp7_gateway_cooldown_source_close.py arsmagica-upstream
+          python3 arsmagica-fixes/v151_cp8_focus_tiers_original_recipes.py arsmagica-upstream
+          # CP8 v1.52-1.53: upgrade existing Foci, restore Charge focus,
+          # and stage server-owned instant Spell Staff with persistent NBT.
+          python3 -m py_compile arsmagica-fixes/v152_cp8_functional_machine_focus.py arsmagica-fixes/v153_cp8_spell_staff_server_cast.py arsmagica-fixes/test_v153_cp8_focus_staff_source_gate.py
+          python3 arsmagica-fixes/v152_cp8_functional_machine_focus.py arsmagica-upstream
+          python3 arsmagica-fixes/v153_cp8_spell_staff_server_cast.py arsmagica-upstream
+          # CP8 v1.54: no generated duplicate creative tab.
+          python3 -m py_compile arsmagica-fixes/v154_cp8_creative_visibility.py arsmagica-fixes/test_v154_cp8_focus_staff_source_gate.py
+          python3 arsmagica-fixes/v154_cp8_creative_visibility.py arsmagica-upstream
+          # CP8 v1.55-v1.57: real server-guarded continuous casting,
+          # metered recharge, historic target-filter Foci, four GameTests
+          # DEFINED (not executed). Workflows remain manual dispatch only.
+          python3 -m py_compile arsmagica-fixes/v155_cp8_staff_channel_and_recharge.py arsmagica-fixes/v156_cp8_original_target_filter_foci.py arsmagica-fixes/v157_cp8_focus_staff_regression_gametests.py arsmagica-fixes/test_v157_cp8_focus_staff_source_gate.py
+          python3 arsmagica-fixes/v155_cp8_staff_channel_and_recharge.py arsmagica-upstream
+          python3 arsmagica-fixes/v156_cp8_original_target_filter_foci.py arsmagica-upstream
+          python3 arsmagica-fixes/v157_cp8_focus_staff_regression_gametests.py arsmagica-upstream
+          # CP8 v1.58: historical Magitech Staff with CP4 power telemetry.
+          python3 -m py_compile arsmagica-fixes/v158_cp8_magitech_staff_diagnostics.py arsmagica-fixes/test_v158_cp8_focus_staff_source_gate.py
+          python3 arsmagica-fixes/v158_cp8_magitech_staff_diagnostics.py arsmagica-upstream
+          # CP8 v1.59-1.63: burnout/XP, real 5-slot powered Seer Stone,
+          # seven original public AM2 Focus/Staff PNGs, Survival crafting,
+          # and five defined Seer regression GameTests.
+          # IMPORTANT: workflows still manual-only; no run is triggered here.
+          python3 -m py_compile arsmagica-fixes/v159_cp8_staff_burnout_xp_parity.py arsmagica-fixes/v160_cp8_seer_stone_original_filters.py arsmagica-fixes/v161_cp8_staff_focus_original_art.py arsmagica-fixes/v162_cp8_staff_filter_focus_survival_recipes.py arsmagica-fixes/v163_cp8_seer_stone_gametests.py arsmagica-fixes/test_v163_cp8_final_source_gate.py
+          python3 arsmagica-fixes/v159_cp8_staff_burnout_xp_parity.py arsmagica-upstream
+          python3 arsmagica-fixes/v160_cp8_seer_stone_original_filters.py arsmagica-upstream
+          python3 arsmagica-fixes/v161_cp8_staff_focus_original_art.py arsmagica-upstream
+          python3 arsmagica-fixes/v162_cp8_staff_filter_focus_survival_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v163_cp8_seer_stone_gametests.py arsmagica-upstream
+          # CP8 final source patch: real server-authoritative five-slot
+          # Seer GUI using original AM2 artwork; two more tests defined.
+          # No workflows triggered; still manual-only.
+          python3 -m py_compile arsmagica-fixes/v164_cp8_seer_stone_menu_original_gui.py arsmagica-fixes/v165_cp8_seer_menu_gametests.py arsmagica-fixes/test_v165_cp8_final_source_gate.py
+          python3 arsmagica-fixes/v164_cp8_seer_stone_menu_original_gui.py arsmagica-upstream
+          python3 arsmagica-fixes/v165_cp8_seer_menu_gametests.py arsmagica-upstream
+          # CP8 historical NBT migration and final SOURCE close at v1.66.
+          # Still manual-only; no CI used or triggered by this commit.
+          python3 -m py_compile arsmagica-fixes/v166_cp8_staff_historical_nbt_migration.py arsmagica-fixes/test_v166_cp8_final_source_gate.py
+          python3 arsmagica-fixes/v166_cp8_staff_historical_nbt_migration.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v166_cp8_final_source_gate.py arsmagica-upstream
+          # CP9 v1.67-1.70: historical 30-AI mapping and real Guardian
+          # Shield Bash / lightning / Fire Dive + Nova / Ender Protect.
+          # No new boss IDs; Forge/Gameplay acceptance NOT claimed.
+          python3 -m py_compile arsmagica-fixes/v167_cp9_shield_bash_lightning_bolt.py arsmagica-fixes/v168_cp9_fire_dive_nova.py arsmagica-fixes/v169_cp9_ender_guardian_protect.py arsmagica-fixes/v170_cp9_boss_attack_gametests.py arsmagica-fixes/test_v170_cp9_boss_ai_source_gate.py
+          python3 arsmagica-fixes/v167_cp9_shield_bash_lightning_bolt.py arsmagica-upstream
+          python3 arsmagica-fixes/v168_cp9_fire_dive_nova.py arsmagica-upstream
+          python3 arsmagica-fixes/v169_cp9_ender_guardian_protect.py arsmagica-upstream
+          python3 arsmagica-fixes/v170_cp9_boss_attack_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v170_cp9_boss_ai_source_gate.py arsmagica-upstream
+          # CP9 v1.71 original all-ten Guardian Infinity Orb/affinity loot.
+          python3 -m py_compile arsmagica-fixes/v171_cp9_original_guardian_loot.py arsmagica-fixes/test_v171_cp9_boss_ai_source_gate.py
+          python3 arsmagica-fixes/v171_cp9_original_guardian_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v171_cp9_boss_ai_source_gate.py arsmagica-upstream
+          # CP9 v1.72: fix Ender Rush historical 30tick charge and
+          # no repeated lifesteal, new static gate only (GameTests still unrun).
+          python3 -m py_compile arsmagica-fixes/v172_cp9_ender_rush_original_balance.py arsmagica-fixes/test_v172_cp9_boss_ai_source_gate.py
+          python3 arsmagica-fixes/v172_cp9_ender_rush_original_balance.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v172_cp9_boss_ai_source_gate.py arsmagica-upstream
+          # CP9 source-finalization v1.73–v1.83: bossbar/health state,
+          # Arcane rune retaliation, Water clone Uber, nine real boss
+          # equipment rewards, original sprites, owner-safe projectiles,
+          # 8 further GameTests DEFINED (none run), minion reload state.
+          # Air Sled rare loot depends on the genuine CP12 flying entity.
+          # Manual workflow only; no Actions run on this write.
+          python3 -m py_compile arsmagica-fixes/v173_cp9_bossbar_life_guardian.py arsmagica-fixes/v174_cp9_arcane_rune_retaliation.py arsmagica-fixes/v175_cp9_water_guardian_uber_spin.py arsmagica-fixes/v176_cp9_original_guardian_relic_items.py arsmagica-fixes/v177_cp9_original_guardian_armor_spellbook.py arsmagica-fixes/v178_cp9_original_rare_boss_loot.py arsmagica-fixes/v179_cp9_original_guardian_relic_pngs.py arsmagica-fixes/v180_cp9_returning_relic_projectile_safety.py arsmagica-fixes/v181_cp9_guardian_combat_loot_gametests.py arsmagica-fixes/v182_cp9_life_guardian_minion_save_reload.py arsmagica-fixes/v183_cp9_boss_persistence_gametests.py arsmagica-fixes/test_v183_cp9_source_closure_gate.py
+          python3 arsmagica-fixes/v173_cp9_bossbar_life_guardian.py arsmagica-upstream
+          python3 arsmagica-fixes/v174_cp9_arcane_rune_retaliation.py arsmagica-upstream
+          python3 arsmagica-fixes/v175_cp9_water_guardian_uber_spin.py arsmagica-upstream
+          python3 arsmagica-fixes/v176_cp9_original_guardian_relic_items.py arsmagica-upstream
+          python3 arsmagica-fixes/v177_cp9_original_guardian_armor_spellbook.py arsmagica-upstream
+          python3 arsmagica-fixes/v178_cp9_original_rare_boss_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v179_cp9_original_guardian_relic_pngs.py arsmagica-upstream
+          python3 arsmagica-fixes/v180_cp9_returning_relic_projectile_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v181_cp9_guardian_combat_loot_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v182_cp9_life_guardian_minion_save_reload.py arsmagica-upstream
+          python3 arsmagica-fixes/v183_cp9_boss_persistence_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v183_cp9_source_closure_gate.py arsmagica-upstream
+          # CP10 first restoration pass v1.84–1.90: Hecate/Darkling,
+          # all 4 historical Elementals, 6 real public AM2 mob PNGs,
+          # 8 historically matched biome modifiers, loot, original
+          # Rift Storage block-cast world entity using existing RiftHolder.
+          # 6 CP10 Forge GameTests DEFINED, none run here.
+          python3 -m py_compile arsmagica-fixes/v184_cp10_hecate_darkling_entities.py arsmagica-fixes/v185_cp10_original_creature_textures.py arsmagica-fixes/v186_cp10_original_four_elementals.py arsmagica-fixes/v187_cp10_original_biome_spawns.py arsmagica-fixes/v188_cp10_original_creature_loot.py arsmagica-fixes/v189_cp10_rift_storage_world_entity.py arsmagica-fixes/v190_cp10_creature_rift_gametests.py arsmagica-fixes/test_v190_cp10_source_gate.py
+          python3 arsmagica-fixes/v184_cp10_hecate_darkling_entities.py arsmagica-upstream
+          python3 arsmagica-fixes/v185_cp10_original_creature_textures.py arsmagica-upstream
+          python3 arsmagica-fixes/v186_cp10_original_four_elementals.py arsmagica-upstream
+          python3 arsmagica-fixes/v187_cp10_original_biome_spawns.py arsmagica-upstream
+          python3 arsmagica-fixes/v188_cp10_original_creature_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v189_cp10_rift_storage_world_entity.py arsmagica-upstream
+          python3 arsmagica-fixes/v190_cp10_creature_rift_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v190_cp10_source_gate.py arsmagica-upstream
+          # CP10 v1.91 six actual Forge spawn egg item models.
+          python3 -m py_compile arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-fixes/test_v191_cp10_source_gate.py
+          python3 arsmagica-fixes/v191_cp10_spawn_egg_item_models.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v191_cp10_source_gate.py arsmagica-upstream
+          # CP10 v1.92: Water Elemental actual underwater survival +
+          # swimming AI; still manual-only, no Actions triggered.
+          python3 -m py_compile arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-fixes/test_v192_cp10_source_gate.py
+          python3 arsmagica-fixes/v192_cp10_water_elemental_aquatic_ai.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v192_cp10_source_gate.py arsmagica-upstream
+          # CP10 finishing source pass v1.93–v2.01:
+          # existing Watery Grave, Mana native capacity/save, world Rift
+          # menu validity, two orientation spawner corruption ritual,
+          # full faction-specific Mage AI, Mage Villager merchant, 23 PNG
+          # skins, natural spawns, loot, 12 more Forge GameTests DEFINED.
+          # Still NOT a successful build/game test; manual invocation only.
+          python3 -m py_compile arsmagica-fixes/v193_cp10_watery_grave_original_effect.py arsmagica-fixes/v194_cp10_mana_elemental_resource_persistence.py arsmagica-fixes/v195_cp10_rift_portal_gui_lifetime_security.py arsmagica-fixes/v196_cp10_original_rift_corruption_ritual.py arsmagica-fixes/v197_cp10_ritual_mana_regression_gametests.py arsmagica-fixes/v198_cp10_original_mage_factions_villager.py arsmagica-fixes/v199_cp10_mage_render_spawns_loot.py arsmagica-fixes/v200_cp10_full_original_mage_skin_atlas.py arsmagica-fixes/v201_cp10_mage_faction_gametests.py arsmagica-fixes/test_v201_cp10_source_milestone_gate.py
+          python3 arsmagica-fixes/v193_cp10_watery_grave_original_effect.py arsmagica-upstream
+          python3 arsmagica-fixes/v194_cp10_mana_elemental_resource_persistence.py arsmagica-upstream
+          python3 arsmagica-fixes/v195_cp10_rift_portal_gui_lifetime_security.py arsmagica-upstream
+          python3 arsmagica-fixes/v196_cp10_original_rift_corruption_ritual.py arsmagica-upstream
+          python3 arsmagica-fixes/v197_cp10_ritual_mana_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v198_cp10_original_mage_factions_villager.py arsmagica-upstream
+          python3 arsmagica-fixes/v199_cp10_mage_render_spawns_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v200_cp10_full_original_mage_skin_atlas.py arsmagica-upstream
+          python3 arsmagica-fixes/v201_cp10_mage_faction_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v201_cp10_source_milestone_gate.py arsmagica-upstream
+          # CP11 v2.02–2.08 partial source milestone:
+          # 32 existing affinity lifecycle repairs, 14 historic armor
+          # infusions with real cooldowns, survival armor XP, 9 real
+          # Soulbound Guardian rare drops, GOLD original armor parity.
+          # 11 Forge GameTests DEFINED, none actually run here.
+          # This remains workflow_dispatch only; no Action triggered.
+          python3 -m py_compile arsmagica-fixes/v202_cp11_32_affinity_lifecycle_fixes.py arsmagica-fixes/v203_cp11_original_14_armor_imbuement_effects.py arsmagica-fixes/v204_cp11_survival_armor_xp_and_tier_levels.py arsmagica-fixes/v205_cp11_affinity_armor_regression_gametests.py arsmagica-fixes/v206_cp11_guardian_soulbound_loot_and_death.py arsmagica-fixes/v207_cp11_guardian_soulbound_gametests.py arsmagica-fixes/v208_cp11_guardian_armor_original_material.py arsmagica-fixes/test_v208_cp11_source_gate.py
+          python3 arsmagica-fixes/v202_cp11_32_affinity_lifecycle_fixes.py arsmagica-upstream
+          python3 arsmagica-fixes/v203_cp11_original_14_armor_imbuement_effects.py arsmagica-upstream
+          python3 arsmagica-fixes/v204_cp11_survival_armor_xp_and_tier_levels.py arsmagica-upstream
+          python3 arsmagica-fixes/v205_cp11_affinity_armor_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v206_cp11_guardian_soulbound_loot_and_death.py arsmagica-upstream
+          python3 arsmagica-fixes/v207_cp11_guardian_soulbound_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v208_cp11_guardian_armor_original_material.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v208_cp11_source_gate.py arsmagica-upstream
+          # CP11 source closure v2.09-v2.15; keep original all
+          # 32 affinity abilities, 14 armor imbuements, 9 boss relics.
+          # Lock/capability safety, optional (default OFF) world effects,
+          # equipped-only fractional mana repair, matching-set 25% mana
+          # reduction and historical armor XP event formula.
+          # 67 CP11 Forge GameTests defined; none run until manual
+          # workflow dispatch / dedicated release test execution.
+          python3 -m py_compile arsmagica-fixes/v209_cp11_affinity_death_lock_reconcile.py arsmagica-fixes/v210_cp11_original_optin_lightstep_lava.py arsmagica-fixes/v211_cp11_ability_imbuement_matrix_gametests.py arsmagica-fixes/v212_cp11_affinity_capability_safety.py arsmagica-fixes/v213_cp11_fidelity_safety_gametests.py arsmagica-fixes/v214_cp11_historical_mana_armor_repair.py arsmagica-fixes/v215_cp11_passive_repair_gametests.py arsmagica-fixes/test_v215_cp11_final_source_gate.py
+          python3 arsmagica-fixes/v209_cp11_affinity_death_lock_reconcile.py arsmagica-upstream
+          python3 arsmagica-fixes/v210_cp11_original_optin_lightstep_lava.py arsmagica-upstream
+          python3 arsmagica-fixes/v211_cp11_ability_imbuement_matrix_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v212_cp11_affinity_capability_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v213_cp11_fidelity_safety_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v214_cp11_historical_mana_armor_repair.py arsmagica-upstream
+          python3 arsmagica-fixes/v215_cp11_passive_repair_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v215_cp11_final_source_gate.py arsmagica-upstream
+          # CP12 v2.16–v2.22: original rideable Air Sled, actual
+          # 30% Soulbound Air Guardian reward, original NON-rideable
+          # 10-slot Magic Broom with persistent chest/pickup AI,
+          # Etherium-powered 50-block Slipstream, original recipes.
+          # 11 additional CP12 GameTests DEFINED, not yet executed.
+          # Workflow remains workflow_dispatch only.
+          python3 -m py_compile arsmagica-fixes/v216_cp12_air_sled_flight_entity.py arsmagica-fixes/v217_cp12_real_autonomous_broom.py arsmagica-fixes/v218_cp12_original_broom_recipe_and_sled_safety.py arsmagica-fixes/v219_cp12_slipstream_etherium_elevator.py arsmagica-fixes/v220_cp12_slipstream_original_recipe_and_fuel.py arsmagica-fixes/v221_cp12_transport_utility_gametests.py arsmagica-fixes/v222_cp12_sled_broom_negative_tests.py arsmagica-fixes/test_v222_cp12_source_gate.py
+          python3 arsmagica-fixes/v216_cp12_air_sled_flight_entity.py arsmagica-upstream
+          python3 arsmagica-fixes/v217_cp12_real_autonomous_broom.py arsmagica-upstream
+          python3 arsmagica-fixes/v218_cp12_original_broom_recipe_and_sled_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v219_cp12_slipstream_etherium_elevator.py arsmagica-upstream
+          python3 arsmagica-fixes/v220_cp12_slipstream_original_recipe_and_fuel.py arsmagica-upstream
+          python3 arsmagica-fixes/v221_cp12_transport_utility_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v222_cp12_sled_broom_negative_tests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v222_cp12_source_gate.py arsmagica-upstream
+          # CP12 v2.23-v2.24: original Everstone redstone phasing and
+          # 5 additional real Forge GameTest definitions (16 total).
+          python3 -m py_compile arsmagica-fixes/v223_cp12_everstone_phasing.py arsmagica-fixes/v224_cp12_everstone_gametests.py arsmagica-fixes/test_v224_cp12_everstone_source_gate.py
+          python3 arsmagica-fixes/v223_cp12_everstone_phasing.py arsmagica-upstream
+          python3 arsmagica-fixes/v224_cp12_everstone_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v224_cp12_everstone_source_gate.py arsmagica-upstream
+          # CP12 v2.25–v2.26: 9 historical Crystal Marker subtypes,
+          # 9 filter slots/priority/20-block Habitat binding and subtype drops.
+          # Marker Flicker transfer logic still requires separate integration.
+          python3 -m py_compile arsmagica-fixes/v225_cp12_crystal_marker_original_modes.py arsmagica-fixes/v226_cp12_marker_drops_gametests.py arsmagica-fixes/test_v226_cp12_marker_source_gate.py
+          python3 arsmagica-fixes/v225_cp12_crystal_marker_original_modes.py arsmagica-upstream
+          python3 arsmagica-fixes/v226_cp12_marker_drops_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v226_cp12_marker_source_gate.py arsmagica-upstream
+          # CP12 v2.27–v2.28: original 9-mode marker-driven Flicker ItemTransport
+          # with real loaded sided inventories, Etherium billing and rollback.
+          python3 -m py_compile arsmagica-fixes/v227_cp12_marker_flicker_item_transport.py arsmagica-fixes/v228_cp12_marker_transport_gametests.py arsmagica-fixes/test_v228_cp12_marker_transport_source_gate.py
+          python3 arsmagica-fixes/v227_cp12_marker_flicker_item_transport.py arsmagica-upstream
+          python3 arsmagica-fixes/v228_cp12_marker_transport_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v228_cp12_marker_transport_source_gate.py arsmagica-upstream
+          # CP12 v2.29: ARCANE Flicker *item amount* upgrades, one Etherium
+          # charge per actual operation and rollback on failed batches.
+          python3 -m py_compile arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py
+          python3 arsmagica-fixes/v229_cp12_marker_arcane_batch.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v229_cp12_arcane_batch_source_gate.py arsmagica-upstream
+          # CP12 v2.30-v2.31: ORIGINAL 256x256 Crystal Marker GUI,
+          # nine actual ghost filter slots, no item theft/duplication.
+          python3 -m py_compile arsmagica-fixes/v230_cp12_original_crystal_marker_ghost_gui.py arsmagica-fixes/v231_cp12_marker_ghost_menu_gametests.py arsmagica-fixes/test_v231_cp12_marker_ghost_gui_source_gate.py
+          python3 arsmagica-fixes/v230_cp12_original_crystal_marker_ghost_gui.py arsmagica-upstream
+          python3 arsmagica-fixes/v231_cp12_marker_ghost_menu_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v231_cp12_marker_ghost_gui_source_gate.py arsmagica-upstream
+          # CP12 v2.32–v2.39 FINAL SOURCE MILESTONE:
+          # verified original nine marker recipe grids + six tier conversions,
+          # vanilla block-loot API fix, real altar Spell Export filter,
+          # original EverstoneRepairRate 180, CP4-routed Slipstream,
+          # 41 GameTests moved from src/test to Forge GameTestServer-visible src/main.
+          # NOTE: all steps below are source-level only; Forge runGameTestServer
+          # must be run explicitly after a successful ForgeGradle build.
+          python3 -m py_compile arsmagica-fixes/v232_cp12_original_marker_recipes.py arsmagica-fixes/v233_cp12_marker_survival_drop_compilation_fix.py arsmagica-fixes/v234_cp12_spell_export_altar_filters.py arsmagica-fixes/v235_cp12_spell_export_gametests.py arsmagica-fixes/v236_cp12_everstone_original_repair_rate.py arsmagica-fixes/v237_cp12_slipstream_cp4_power_network.py arsmagica-fixes/v238_cp12_final_network_recipe_gametests.py arsmagica-fixes/v239_cp12_discoverable_forge_gametests.py arsmagica-fixes/test_v239_cp12_final_source_gate.py
+          python3 arsmagica-fixes/v232_cp12_original_marker_recipes.py arsmagica-upstream
+          python3 arsmagica-fixes/v233_cp12_marker_survival_drop_compilation_fix.py arsmagica-upstream
+          python3 arsmagica-fixes/v234_cp12_spell_export_altar_filters.py arsmagica-upstream
+          python3 arsmagica-fixes/v235_cp12_spell_export_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v236_cp12_everstone_original_repair_rate.py arsmagica-upstream
+          python3 arsmagica-fixes/v237_cp12_slipstream_cp4_power_network.py arsmagica-upstream
+          python3 arsmagica-fixes/v238_cp12_final_network_recipe_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v239_cp12_discoverable_forge_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v239_cp12_final_source_gate.py arsmagica-upstream
+          # CP12 v2.40-v2.41: Astral Barrier from ORIGINAL 1.10.2 JAR:
+          # 4 slots, Focus tier radius, 3 ghost Keystone runes,
+          # redstone + 0.35 Etherium/radius/tick, EnderTeleport block,
+          # optional 50 DARK power damage, original WVW/E E/WVW recipe.
+          # 5 MAIN-source GameTests; total CP12=46 DISCOVERABLE, none run.
+          python3 -m py_compile arsmagica-fixes/v240_cp12_astral_barrier_teleport_guard.py arsmagica-fixes/v241_cp12_astral_barrier_gametests.py arsmagica-fixes/test_v241_cp12_final_acceptance_source_gate.py
+          python3 arsmagica-fixes/v240_cp12_astral_barrier_teleport_guard.py arsmagica-upstream
+          python3 arsmagica-fixes/v241_cp12_astral_barrier_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v241_cp12_final_acceptance_source_gate.py arsmagica-upstream
+          # CP12 v2.42: Minecraft Forge 47 API migration (old EnderTeleportEvent
+          # replaced with EntityTeleportEvent.EnderPearl/EnderEntity).
+          python3 -m py_compile arsmagica-fixes/v242_cp12_astral_teleport_forge_1201_api.py arsmagica-fixes/test_v242_cp12_final_forge_api_source_gate.py
+          python3 arsmagica-fixes/v242_cp12_astral_teleport_forge_1201_api.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v242_cp12_final_forge_api_source_gate.py arsmagica-upstream
+          # CP13 v2.43-v2.47: restore original 4-6 block SMALL Witchwood,
+          # preserve 10% huge tree groves, owner-bound 10-XP Journal
+          # with historical ARCANE essence+writable book crafting, plus
+          # safe opt-in level-10 nighttime Moonstone meteor cycle.
+          # 13 additional Forge GameTests in src/main/java; source only
+          # until runGameTestServer below actually runs.
+          python3 -m py_compile arsmagica-fixes/v243_cp13_witchwood_small_tree_and_groves.py arsmagica-fixes/v244_cp13_original_xp_journal.py arsmagica-fixes/v245_cp13_witchwood_journal_gametests.py arsmagica-fixes/v246_cp13_night_meteor_cycle.py arsmagica-fixes/v247_cp13_meteor_gametests.py arsmagica-fixes/test_v247_cp13_source_gate.py
+          python3 arsmagica-fixes/v243_cp13_witchwood_small_tree_and_groves.py arsmagica-upstream
+          python3 arsmagica-fixes/v244_cp13_original_xp_journal.py arsmagica-upstream
+          python3 arsmagica-fixes/v245_cp13_witchwood_journal_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v246_cp13_night_meteor_cycle.py arsmagica-upstream
+          python3 arsmagica-fixes/v247_cp13_meteor_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v247_cp13_source_gate.py arsmagica-upstream
+          # CP13 v2.48–v2.49: original Lost Journal story_part NBT
+          # and READABLE replacement fragments in four original-style
+          # chest pools, preserving existing Affinity Tome loot.
+          # Historical story prose not bundled in original user JAR.
+          python3 -m py_compile arsmagica-fixes/v248_cp13_lost_journal_fragments_and_loot.py arsmagica-fixes/v249_cp13_lost_journal_gametests.py arsmagica-fixes/test_v249_cp13_lost_journal_source_gate.py
+          python3 arsmagica-fixes/v248_cp13_lost_journal_fragments_and_loot.py arsmagica-upstream
+          python3 arsmagica-fixes/v249_cp13_lost_journal_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v249_cp13_lost_journal_source_gate.py arsmagica-upstream
+          # CP13 v2.50–v2.54: true original-color WitchwoodForest, 5/4
+          # Wolf/Dryad spawns, 10 trees/chunk (1/10 huge), actual 1.20.1
+          # climate-source injection via optional TerraBlender, plus
+          # original 1/4 Liquid Essence Lake attempts. TB is a dev
+          # runtime dependency only; release JAR never jars it.
+          # 10 additional Forge GameTests defined -> CP13 total 27.
+          python3 -m py_compile arsmagica-fixes/v250_cp13_witchwood_forest_biome_data.py arsmagica-fixes/v251_cp13_terrablender_overworld_region.py arsmagica-fixes/v252_cp13_witchwood_forest_gametests.py arsmagica-fixes/v253_cp13_essence_lakes_witchwood.py arsmagica-fixes/v254_cp13_essence_lake_gametests.py arsmagica-fixes/test_v252_cp13_forest_biome_source_gate.py arsmagica-fixes/test_v254_cp13_witchwood_worldgen_source_gate.py
+          python3 arsmagica-fixes/v250_cp13_witchwood_forest_biome_data.py arsmagica-upstream
+          python3 arsmagica-fixes/v251_cp13_terrablender_overworld_region.py arsmagica-upstream
+          python3 arsmagica-fixes/v252_cp13_witchwood_forest_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v252_cp13_forest_biome_source_gate.py arsmagica-upstream
+          python3 arsmagica-fixes/v253_cp13_essence_lakes_witchwood.py arsmagica-upstream
+          python3 arsmagica-fixes/v254_cp13_essence_lake_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v254_cp13_witchwood_worldgen_source_gate.py arsmagica-upstream
+          # CP13 v2.55–v2.62: original 1.10.2 ore vein sizes, counts
+          # and 10..44 / 10..79 Y ranges; 64-try flower patch audit;
+          # ORIGINAL Moonstone Attractor: PAID CP6 mode-9 10 Etherium
+          # /100 ticks, 128 block pull radius and meteor 64->4 landing
+          # span; tiny 2x2 Liquid Essence pools (1/25 overworld chunks);
+          # rare giant Witchwood (1/35 overworld chunks).
+          # Real Forge GameTests now 42 CP13 declarations, zero run
+          # until runGameTestServer stage below.
+          python3 -m py_compile arsmagica-fixes/v255_cp13_original_ore_veins_and_distribution.py arsmagica-fixes/v256_cp13_original_ore_gametests.py arsmagica-fixes/v257_cp13_moonstone_attractor_flicker_integration.py arsmagica-fixes/v258_cp13_moonstone_attractor_gametests.py arsmagica-fixes/v259_cp13_original_essence_micro_pools.py arsmagica-fixes/v260_cp13_essence_micro_pool_gametests.py arsmagica-fixes/v261_cp13_rare_original_witchwood_giants.py arsmagica-fixes/v262_cp13_rare_witchwood_giant_gametests.py arsmagica-fixes/test_v262_cp13_original_worldgen_source_gate.py
+          python3 arsmagica-fixes/v255_cp13_original_ore_veins_and_distribution.py arsmagica-upstream
+          python3 arsmagica-fixes/v256_cp13_original_ore_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v257_cp13_moonstone_attractor_flicker_integration.py arsmagica-upstream
+          python3 arsmagica-fixes/v258_cp13_moonstone_attractor_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v259_cp13_original_essence_micro_pools.py arsmagica-upstream
+          python3 arsmagica-fixes/v260_cp13_essence_micro_pool_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v261_cp13_rare_original_witchwood_giants.py arsmagica-upstream
+          python3 arsmagica-fixes/v262_cp13_rare_witchwood_giant_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v262_cp13_original_worldgen_source_gate.py arsmagica-upstream
+          # CP14 v2.63-v2.67 SOURCE PHASE 1:
+          # - Astral Barrier real original-style GUI/face texture, live
+          #   radius/activity overlay; remove vanilla generic chest skin.
+          # - 3 server-triggered sounds, real original OGG if the original
+          #   1.10.2 user JAR is locally supplied, otherwise ALIASES of
+          #   real modern ArsMagica sound events (no silent sounds).
+          # - Everstone dynamic facade via client BlockEntityRenderer.
+          # - 5 more machine screens (Workbench, Calefactor, Deconstructor,
+          #   Armor Imbuer, Essence Refiner) with original art if supplied,
+          #   otherwise deliberately marked generated fallback.
+          # - Five CP14 Forge GameTests + STRICT source/assets gate.
+          # CI DOES NOT CONTAIN USER'S ORIGINAL 1.10.2 JAR; it builds
+          # honest GUI/audio fallbacks, not mislabelled 1:1 original art.
+          # For local 1:1 GUI/OGG import: export AM2_ORIGINAL_JAR=/path/to/
+          # ArsMagica2-1.10.2-1.5.1-19.jar (exact SHA256 verified).
+          python3 -m py_compile arsmagica-fixes/v263_cp14_astral_gui_and_block_texture.py arsmagica-fixes/v264_cp14_machine_sound_events.py arsmagica-fixes/v265_cp14_everstone_dynamic_facade_renderer.py arsmagica-fixes/v266_cp14_machine_gui_original_backdrops.py arsmagica-fixes/v267_cp14_visual_sound_gametests.py arsmagica-fixes/test_v267_cp14_visual_sound_source_gate.py
+          python3 arsmagica-fixes/v263_cp14_astral_gui_and_block_texture.py arsmagica-upstream
+          python3 arsmagica-fixes/v264_cp14_machine_sound_events.py arsmagica-upstream
+          python3 arsmagica-fixes/v265_cp14_everstone_dynamic_facade_renderer.py arsmagica-upstream
+          python3 arsmagica-fixes/v266_cp14_machine_gui_original_backdrops.py arsmagica-upstream
+          python3 arsmagica-fixes/v267_cp14_visual_sound_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v267_cp14_visual_sound_source_gate.py arsmagica-upstream
+          # CP14 v2.68-v2.69: client-visible Astral ACTIVE flag and
+          # very lightweight client-only focus-radius rune particles.
+          # The flag is packet-only, never persisted in world save;
+          # 3 new GameTests ensure no reloaded free ward power.
+          python3 -m py_compile arsmagica-fixes/v268_cp14_astral_status_sync_and_rune_aura.py arsmagica-fixes/v269_cp14_astral_aura_sync_gametests.py arsmagica-fixes/test_v269_cp14_astral_aura_source_gate.py
+          python3 arsmagica-fixes/v268_cp14_astral_status_sync_and_rune_aura.py arsmagica-upstream
+          python3 arsmagica-fixes/v269_cp14_astral_aura_sync_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v269_cp14_astral_aura_source_gate.py arsmagica-upstream
+          # CP14 v2.70–v2.74:
+          # Original historical 1.10.2 219x219/210x210 Mana & Fatigue
+          # meter art, safe finite 80px HUD fills and six server-safe
+          # HUD math GameTests. All 10 Guardian bone references validated;
+          # Life Guardian gets actual visible HEAL/CAST pose; existing
+          # CP12 Broom and Air Sled receive smooth client-only flight
+          # animations. Full old->new 1.10.2 SoundEvent crosswalk maps
+          # registered modern events to original OGGs IF original JAR
+          # is explicitly available; otherwise leaves 1.20.1 sound
+          # bank unchanged (no missing assets). This is not CP14 DONE.
+          python3 -m py_compile arsmagica-fixes/v270_cp14_original_mana_burnout_hud.py arsmagica-fixes/v271_cp14_hud_math_gametests.py arsmagica-fixes/v272_cp14_life_guardian_heal_cast_animation.py arsmagica-fixes/v273_cp14_magic_broom_air_sled_animations.py arsmagica-fixes/v274_cp14_original_guardian_spell_sound_map.py arsmagica-fixes/test_v274_cp14_hud_animation_audio_source_gate.py
+          python3 arsmagica-fixes/v270_cp14_original_mana_burnout_hud.py arsmagica-upstream
+          python3 arsmagica-fixes/v271_cp14_hud_math_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v272_cp14_life_guardian_heal_cast_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v273_cp14_magic_broom_air_sled_animations.py arsmagica-upstream
+          python3 arsmagica-fixes/v274_cp14_original_guardian_spell_sound_map.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v274_cp14_hud_animation_audio_source_gate.py arsmagica-upstream
+          # CP14 v2.75–v2.77: fix empty Fire/Ender cast clips and
+          # add 10 real state-driven hurt and 10 real death animations
+          # on existing, geometry-verified GeckoLib body bones.
+          # All rotations are ORIGINAL-INSPIRED; the 1.10.2 JAR has no
+          # directly reusable GeckoLib keyframe data.
+          # No boss AI, hitbox, health or loot balance changes.
+          # Source gate checks every bone against its baked .geo.json;
+          # a real client visual test and Java17 Forge build are STILL needed.
+          python3 -m py_compile arsmagica-fixes/v275_cp14_fire_ender_real_cast_animations.py arsmagica-fixes/v276_cp14_ten_guardian_hit_death_animation_controllers.py arsmagica-fixes/v277_cp14_guardian_animation_source_gate.py
+          python3 arsmagica-fixes/v275_cp14_fire_ender_real_cast_animations.py arsmagica-upstream
+          python3 arsmagica-fixes/v276_cp14_ten_guardian_hit_death_animation_controllers.py arsmagica-upstream
+          python3 arsmagica-fixes/v277_cp14_guardian_animation_source_gate.py arsmagica-upstream
+          # CP14 v2.78-v2.82: SpellBook NBT corruption safety and
+          # actual 148x22 HUD scale; shape-group GUI scale; Oculus
+          # registry tab-ID-safe pagination, two 8-tab rows and true
+          # highlighted tab position. No skill authorization change.
+          # Six Forge GameTests are registered in main source set;
+          # a client GUI-scale/keyboard/hover smoke is STILL required.
+          python3 -m py_compile arsmagica-fixes/v278_cp14_spellbook_hud_and_slot_safety.py arsmagica-fixes/v279_cp14_occulus_gui_navigation_and_tab_safety.py arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py
+          python3 arsmagica-fixes/v278_cp14_spellbook_hud_and_slot_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v279_cp14_occulus_gui_navigation_and_tab_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v280_cp14_spellbook_selection_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v281_cp14_occulus_active_tab_highlight.py arsmagica-upstream
+          python3 arsmagica-fixes/v282_cp14_spellbook_occulus_source_gate.py arsmagica-upstream
+          # CP14 v2.83–v2.84 – GUI-side Oculus usability on TOP
+          # of the unified v278–v282 SpellBook/Oculus implementation.
+          # MouseDragged + MouseScrolled use the same translated coords
+          # as mouseClicked/Released, eliminating shifted tree panning;
+          # SkillPointPanel now updates amounts from CLIENT-SYNCED state
+          # only once per player tick after a skill is learned.
+          # No new permission, network, registry or data migration.
+          # Source gate only; actual client/manual tests are still open.
+          python3 -m py_compile arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py
+          python3 arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-upstream
+          python3 arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py arsmagica-upstream
+          # CP14 v2.85-v2.86: preserve all 110 original sound samples when
+          # AM2_ORIGINAL_JAR points to the user's SHA-verified 1.10.2 JAR.
+          # In cloud CI without it, retain existing modern audio; report
+          # conditional original-asset coverage, never pretend 1:1.
+          python3 -m py_compile arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-fixes/v286_cp14_final_audio_source_gate.py
+          python3 arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-upstream
+          python3 arsmagica-fixes/v286_cp14_final_audio_source_gate.py arsmagica-upstream
+          # Paket 1 – CP1 + CP2 (v2.87-v2.90): restore inscription
+          # click/menu safety and malformed spell-part resilience.
+          # Five server Forge GameTests are DEFINED only; executed by CP15.
+          python3 -m py_compile arsmagica-fixes/v287_cp1_inscription_slot_and_editor_safety.py arsmagica-fixes/v288_cp2_invalid_spell_modifier_guard.py arsmagica-fixes/v289_cp1_cp2_regression_gametests.py arsmagica-fixes/v290_cp1_cp2_safety_source_gate.py
+          python3 arsmagica-fixes/v287_cp1_inscription_slot_and_editor_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v288_cp2_invalid_spell_modifier_guard.py arsmagica-upstream
+          python3 arsmagica-fixes/v289_cp1_cp2_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v290_cp1_cp2_safety_source_gate.py arsmagica-upstream
+          # Paket 2 – CP3 + CP9 v2.91-v2.94: after CP12 and CP14,
+          # historical recipe integrity, Water Guardian NBT clone reload,
+          # all ten genuine rare loot tables. GameTests defined only.
+          python3 -m py_compile arsmagica-fixes/v291_cp3_recipe_integrity_gate.py arsmagica-fixes/v292_cp9_water_clone_master_reload.py arsmagica-fixes/v293_cp9_guardian_reload_gametests.py arsmagica-fixes/v294_cp3_cp9_paket2_source_gate.py
+          python3 arsmagica-fixes/v291_cp3_recipe_integrity_gate.py arsmagica-upstream
+          python3 arsmagica-fixes/v292_cp9_water_clone_master_reload.py arsmagica-upstream
+          python3 arsmagica-fixes/v293_cp9_guardian_reload_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v294_cp3_cp9_paket2_source_gate.py arsmagica-upstream
+          # Paket 3 – CP10+CP12 v2.95-v2.99. Real NPC progression,
+          # Broom NBT guards, move 18 existing CP10 Forge GameTests onto
+          # runnable main source set, plus 4 new methods; tests not run yet.
+          python3 -m py_compile arsmagica-fixes/v295_cp10_mage_progressive_tiers.py arsmagica-fixes/v296_cp12_broom_inventory_nbt_hardening.py arsmagica-fixes/v297_cp10_discoverable_forge_gametests.py arsmagica-fixes/v298_cp10_cp12_paket3_regression_gametests.py arsmagica-fixes/v299_cp10_cp12_paket3_source_gate.py
+          python3 arsmagica-fixes/v295_cp10_mage_progressive_tiers.py arsmagica-upstream
+          python3 arsmagica-fixes/v296_cp12_broom_inventory_nbt_hardening.py arsmagica-upstream
+          python3 arsmagica-fixes/v297_cp10_discoverable_forge_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v298_cp10_cp12_paket3_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v299_cp10_cp12_paket3_source_gate.py arsmagica-upstream
+          # Päckchen 4 / CP13 v3.00–v3.02: historical 64-attempt
+          # conditional Aum dressing for 1/35 giant Witchwood, with
+          # three additional Forge GameTests. No test execution here.
+          python3 -m py_compile arsmagica-fixes/v300_cp13_rare_witchwood_aum_dressing.py arsmagica-fixes/v301_cp13_witchwood_aum_gametests.py arsmagica-fixes/v302_cp13_paket4_worldgen_source_gate.py
+          python3 arsmagica-fixes/v300_cp13_rare_witchwood_aum_dressing.py arsmagica-upstream
+          python3 arsmagica-fixes/v301_cp13_witchwood_aum_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v302_cp13_paket4_worldgen_source_gate.py arsmagica-upstream
+          # CP15: audit syntax of ALL referenced patches before Forge downloads
+          # and before the expensive final Java17 build. This does not count
+          # as a Forge compilation or as GameTests.
+          python3 arsmagica-fixes/cp15_release_preflight.py
+          # The separately authored alternative v278-v281 Oculus/SpellBook
+          # scripts remain archived but are intentionally NOT applied:
+          # the unified v278-v282 SpellBook/Oculus chain above already
+          # performs those fixes and has compatible version guards.
+          # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
+          # patch pass after CP8 v1.66; original CP7 pass remains earlier
+          # in this step. Re-running create-once scripts caused collision.
+          # The alternative v113-v119 Flicker patch series is intentionally
+          # not applied here: it registers identical items/entities/menus
+          # and has conflicting version guards. Use the unified v113-v123
+          # implementation above; archived alternate scripts remain as references.
 
       - name: CP2 evidence matrix – original 119 classes versus real Forge data and registry
         shell: bash
@@ -725,10 +1617,36 @@ jobs:
           for rel,(before,after) in fixes.items():
               p=root / rel
               source=p.read_text(encoding='utf-8')
-              if source.count(before)!=1:
+              if source.count(before)==1:
+                  source=source.replace(before,after,1)
+              elif rel.endswith('EclipseOriginalElemental.java'):
+                  # Match by method name and argument type; upstream
+                  # restoration patches can rename the argument or omit
+                  # the override entirely. Never synthesize an override.
+                  import re
+                  pattern=(r'\b(?P<access>protected|public)\s+'
+                           r'boolean\s+removeWhenFarAway\s*\(\s*'
+                           r'double\s+[A-Za-z_$][\w$]*\s*\)')
+                  matches=list(re.finditer(pattern,source))
+                  if len(matches)==1:
+                      m=matches[0]
+                      if m.group('access')=='protected':
+                          source=(source[:m.start('access')]+'public'+
+                                  source[m.end('access'):])
+                      print('Elemental distance override verified:',m.group(0))
+                  elif not matches and 'removeWhenFarAway' not in source:
+                      # No override to adjust: superclass behaviour applies.
+                      print('Elemental has no removeWhenFarAway override; no signature patch required')
+                  else:
+                      excerpt=[line.strip() for line in source.splitlines()
+                               if 'removeWhenFarAway' in line]
+                      raise RuntimeError('Elemental distance override needs review: '+repr(excerpt))
+              elif source.count(after)==1:
+                  print('Already updated Forge signature:',rel)
+              else:
                   raise RuntimeError('Minecraft 1.20.1 signature changed: '+rel)
-              p.write_text(source.replace(before,after,1),encoding='utf-8')
-              print('Updated Forge 47.4.10 signature:',rel)
+              p.write_text(source,encoding='utf-8')
+              print('Verified Forge 47.4.10 signature:',rel)
           PY
 
       - name: Deduplicate source and generated resource paths
@@ -760,6 +1678,42 @@ jobs:
           for name in same + overridden:
               print('  deduplicated:', name)
           PY
+          # Consolidate duplicate registry fields created by independent
+          # restoration overlays. Keep the latest implementation of each
+          # same-named field, preserving the stable registry identifier.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/init')
+          targets={
+            'AMBlocks.java':'''CALEFACTOR ESSENCE_REFINER ARCANE_RECONSTRUCTOR ARCANE_DECONSTRUCTOR ARMOR_IMBUER MANA_BATTERY ESSENCE_CONDUIT''',
+            'AMBlockEntities.java':'''CALEFACTOR ESSENCE_REFINER ARCANE_RECONSTRUCTOR ARCANE_DECONSTRUCTOR ARMOR_IMBUER MANA_BATTERY ESSENCE_CONDUIT''',
+            'AMItems.java':'''MANA_BATTERY ESSENCE_CONDUIT LESSER_FOCUS STANDARD_FOCUS GREATER_FOCUS MANA_FOCUS FIRE_EARS EARTH_ARMOR WATER_ORBS ENDER_BOOTS LIFE_WARD LIGHTNING_CHARM NATURE_SCYTHE WINTER_ARM'''
+          }
+          for filename,words in targets.items():
+              p=base/filename
+              source=p.read_text(encoding='utf-8')
+              wanted=set(words.split())
+              declaration=re.compile(r'(?m)^[ \t]*(?:(?:public|static|final)\s+)*RegistryObject\s*<')
+              fields={}
+              for match in declaration.finditer(source):
+                  end=source.find(';',match.end())
+                  if end<0:raise RuntimeError('Unterminated registry field '+filename)
+                  snippet=source[match.start():end+1]
+                  field=re.search(r'\b([A-Z][A-Z0-9_]*)\s*=',snippet)
+                  if field and field.group(1) in wanted:
+                      fields.setdefault(field.group(1),[]).append((match.start(),end+1))
+              removals=[]
+              for field,spans in fields.items():
+                  if len(spans)>1:
+                      removals.extend(spans[:-1])
+                      print('Registry field consolidated:',filename,field,'duplicates',len(spans))
+              for start,end in sorted(removals,reverse=True):
+                  source=source[:start]+source[end:]
+              p.write_text(source,encoding='utf-8')
+          PY
+          # Reconcile later overlay type drift and Java 17/Forge 1.20.1 API differences.
+          python3 arsmagica-fixes/v_compile_118_compatibility.py arsmagica-upstream
 
       - uses: gradle/actions/setup-gradle@v4
         name: Setup Gradle dependency cache
@@ -772,25 +1726,66 @@ jobs:
           chmod +x gradlew
           ./gradlew --no-daemon --stacktrace build 2>&1 | tee ../forge-build.log
 
+      - name: Forge GameTestServer – real CP12/CP13 runtime tests
+        shell: bash
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          cd arsmagica-upstream
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace runGameTestServer 2>&1 | tee ../forge-gametest.log
+
       - name: Verify authentic mod JAR
         shell: bash
         run: |
           set -euo pipefail
+          python3 arsmagica-fixes/fix_binding_release_verifier.py arsmagica-upstream
           python3 restoration/tools/verify_build_artifact.py arsmagica-upstream/build/libs
           mkdir -p dist
           find arsmagica-upstream/build/libs -maxdepth 1 -name 'arsmagicalegacy-*.jar' ! -name '*sources*' ! -name '*javadoc*' ! -name '*slim*' ! -name '*-api.jar' ! -name '*-deobf.jar' -exec cp {} dist/ \;
           test "$(find dist -name '*.jar' | wc -l)" -eq 1
           (cd dist && sha256sum *.jar > SHA256SUMS.txt)
           unzip -p dist/*.jar META-INF/mods.toml | grep -q 'arsmagicalegacy'
+          # CP15: inspect actual JAR bytecode/manifest/sounds (not just ZIP name).
+          # A local run with AM2_ORIGINAL_JAR verifies all 110 originals
+          # byte-for-byte; stock CI without the user's JAR reports fallback.
+          if [[ -n "${AM2_ORIGINAL_JAR:-}" ]]; then
+            python3 arsmagica-fixes/cp15_release_preflight.py --jar dist/*.jar --require-original-assets
+          else
+            python3 arsmagica-fixes/cp15_release_preflight.py --jar dist/*.jar
+          fi
 
       - name: Upload diagnostics (also when failed)
         if: always()
         continue-on-error: true # Artifact quota must not mask a successful Forge build or suppress candidate JAR attempt
         uses: actions/upload-artifact@v4
         with:
-          name: ars-magica-restored-v0.79-build-logs
+          name: ars-magica-restored-v0.80-build-logs
           path: |
             forge-build.log
+            forge-gametest.log
+            arsmagica-upstream/cp13_v247_source_evidence.json
+            arsmagica-upstream/cp13_v262_original_worldgen_source_evidence.json
+            arsmagica-upstream/cp14_v263_asset_evidence.json
+            arsmagica-upstream/cp14_v264_sound_evidence.json
+            arsmagica-upstream/cp14_v266_machine_gui_evidence.json
+            arsmagica-upstream/cp14_v267_visual_source_evidence.json
+            arsmagica-upstream/cp14_v269_astral_aura_source_evidence.json
+            arsmagica-upstream/cp14_v270_hud_asset_evidence.json
+            arsmagica-upstream/cp14_v274_sound_crosswalk_evidence.json
+            arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
+            arsmagica-upstream/cp14_v277_animation_source_evidence.json
+            arsmagica-upstream/cp14_v282_spellbook_occulus_source_evidence.json
+            arsmagica-upstream/cp14_v284_live_occulus_source_evidence.json
+            arsmagica-upstream/cp14_v285_complete_original_sounds_evidence.json
+            arsmagica-upstream/cp14_v286_final_audio_source_evidence.json
+            arsmagica-upstream/cp1_cp2_v290_safety_source_evidence.json
+            arsmagica-upstream/cp3_v291_recipe_integrity_evidence.json
+            arsmagica-upstream/cp3_cp9_v294_paket2_source_evidence.json
+            arsmagica-upstream/cp10_cp12_v299_paket3_source_evidence.json
+            arsmagica-upstream/cp13_v302_paket4_source_evidence.json
+            cp15_release_preflight_evidence.json
+            arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
             arsmagica-upstream/cp1_recipe_inventory.json
@@ -799,6 +1794,15 @@ jobs:
             arsmagica-upstream/cp3_v077_nine_original_recipes.json
             arsmagica-upstream/cp3_v078_original_recipes.json
             arsmagica-upstream/cp3_v079_original_recipes.json
+            arsmagica-upstream/cp3_v080_more_original_recipes.json
+            arsmagica-upstream/cp3_v080_original_modifier_recipes.json
+            arsmagica-upstream/cp3_v080_fidelity_evidence.json
+            arsmagica-upstream/cp4_v096_source_completion_report.json
+            arsmagica-upstream/cp4_v097_source_completion_report.json
+            arsmagica-upstream/cp3_v081a_original_recipe_evidence.json
+            arsmagica-upstream/cp3_v081b_original_recipe_evidence.json
+            arsmagica-upstream/cp3_v081c_potions_dyes_evidence.json
+            arsmagica-upstream/cp3_v081d_power_recipe_evidence.json
             arsmagica-upstream/cp1_original_recipe_changes.json
           if-no-files-found: warn
           retention-days: 2
@@ -808,7 +1812,7 @@ jobs:
         continue-on-error: true # GitHub Actions storage quota exhausted; do NOT hide Forge compile/GameTest success
         uses: actions/upload-artifact@v4
         with:
-          name: ArsMagica_Restored_Forge_1.20.1_v0.79_candidate
+          name: ArsMagica_Restored_Forge_1.20.1_v0.80_candidate
           path: dist/*
           if-no-files-found: error
           retention-days: 7

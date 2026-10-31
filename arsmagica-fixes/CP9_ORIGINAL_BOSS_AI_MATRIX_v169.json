@@ -1,0 +1,188 @@
+{
+  "reference": "Mithion/ArsMagica2/src/main/java/am2/bosses/ai",
+  "historical_reference": "ArsMagica2-1.10.2-1.5.1-19.jar; previous user JAR audit, not re-decompiled this turn",
+  "target": "Minecraft 1.20.1 / Forge 47.4.10",
+  "snapshot": "CP9 early v1.69 source, no Forge build or gameplay test",
+  "methods": [
+    {
+      "original_class": "EntityAICastSpell",
+      "port_file": "common/entity/ai/ExecuteBossSpellGoal.java",
+      "status": "existing",
+      "details": "Prefab spells across boss entities; costs/target windows still need tests"
+    },
+    {
+      "original_class": "EntityAIChaosWaterBolt",
+      "port_file": "common/entity/WaterGuardian.java",
+      "status": "existing-adapted",
+      "details": "Current chaos_water_bolt prefab, not original hand-built stage stack"
+    },
+    {
+      "original_class": "EntityAICloneSelf",
+      "port_file": "common/entity/ai/CloneGoal.java",
+      "status": "existing",
+      "details": "Water Guardian clone creation; master/reload semantics need tests"
+    },
+    {
+      "original_class": "EntityAIDispel",
+      "port_file": "common/entity/ai/DispelGoal.java",
+      "status": "existing",
+      "details": "Shared boss dispel, historical targeting pending"
+    },
+    {
+      "original_class": "EntityAIDive",
+      "port_file": "common/entity/ai/EclipseFireDiveGoal.java",
+      "status": "new-v168",
+      "details": "Fire leap and timed nova; true underground phase still different"
+    },
+    {
+      "original_class": "EntityAIEnderRush",
+      "port_file": "common/entity/ai/EnderRushGoal.java",
+      "status": "existing",
+      "details": "Attack distance/heal-on-kill need original parity"
+    },
+    {
+      "original_class": "EntityAIEnderbolt",
+      "port_file": "common/entity/EnderGuardian.java",
+      "status": "existing-adapted",
+      "details": "ender_bolt prefab rather than separate AI class"
+    },
+    {
+      "original_class": "EntityAIEndergrip",
+      "port_file": null,
+      "status": "original-noop",
+      "details": "Historical source file is commented out; no operational goal to port"
+    },
+    {
+      "original_class": "EntityAIEndertorrent",
+      "port_file": "common/entity/ai/EnderTorrentGoal.java",
+      "status": "existing",
+      "details": "Ender torrent code path"
+    },
+    {
+      "original_class": "EntityAIEnderwave",
+      "port_file": "common/entity/EnderGuardian.java",
+      "status": "existing-adapted",
+      "details": "ender_wave prefab spell"
+    },
+    {
+      "original_class": "EntityAIFireRain",
+      "port_file": "common/entity/ai/FireRainGoal.java",
+      "status": "existing",
+      "details": "Existing Fire Rain AI"
+    },
+    {
+      "original_class": "EntityAIFlamethrower",
+      "port_file": "common/entity/ai/FlamethrowerGoal.java",
+      "status": "existing",
+      "details": "Existing Fire Guardian flamethrower"
+    },
+    {
+      "original_class": "EntityAIHurricane",
+      "port_file": "common/entity/ai/HurricaneGoal.java",
+      "status": "existing",
+      "details": "Existing Air Guardian hurricane"
+    },
+    {
+      "original_class": "EntityAILightningBolt",
+      "port_file": "common/entity/ai/EclipseLightningBoltStrikeGoal.java",
+      "status": "new-v167",
+      "details": "Historical 7 tick electric strike with effect and actual damage"
+    },
+    {
+      "original_class": "EntityAILightningRod",
+      "port_file": "common/entity/ai/LightningRodGoal.java",
+      "status": "existing",
+      "details": "Historical extended lightning-rod sequence; flight sync requires validation"
+    },
+    {
+      "original_class": "EntityAIOtherworldlyRoar",
+      "port_file": "common/entity/ai/OtherworldlyRoarGoal.java",
+      "status": "existing",
+      "details": "Ender long cast / roar"
+    },
+    {
+      "original_class": "EntityAIPlantGuardianThrowSickle",
+      "port_file": "common/entity/ai/ThrowScytheGoal.java",
+      "status": "existing",
+      "details": "Nature Guardian thrown scythe projectile"
+    },
+    {
+      "original_class": "EntityAIProtect",
+      "port_file": "common/entity/ai/EclipseEnderProtectGoal.java",
+      "status": "new-v169",
+      "details": "Ender defensive self-dispel after recent hit"
+    },
+    {
+      "original_class": "EntityAIShadowstep",
+      "port_file": "common/entity/ai/ShadowstepGoal.java",
+      "status": "existing",
+      "details": "Ender target-shift spell"
+    },
+    {
+      "original_class": "EntityAIShieldBash",
+      "port_file": "common/entity/ai/EclipseNatureShieldBashGoal.java",
+      "status": "new-v167",
+      "details": "Actual directional knockback and hit for Nature Guardian"
+    },
+    {
+      "original_class": "EntityAISmash",
+      "port_file": "common/entity/ai/SmashGoal.java",
+      "status": "existing",
+      "details": "Shockwaves for Earth/Ice"
+    },
+    {
+      "original_class": "EntityAISpawnWhirlwind",
+      "port_file": "common/entity/ai/WhirlwindGoal.java",
+      "status": "existing",
+      "details": "Air Guardian summoned whirlwinds"
+    },
+    {
+      "original_class": "EntityAISpinAttack",
+      "port_file": "common/entity/ai/SpinGoal.java",
+      "status": "existing",
+      "details": "Water/Nature spinning damage"
+    },
+    {
+      "original_class": "EntityAIStatic",
+      "port_file": "common/entity/ai/StaticGoal.java",
+      "status": "existing",
+      "details": "Lightning Guardian charged static"
+    },
+    {
+      "original_class": "EntityAIStrikeAttack",
+      "port_file": "common/entity/ai/StrikeGoal.java",
+      "status": "existing",
+      "details": "Earth/Nature/Ice melee strikes"
+    },
+    {
+      "original_class": "EntityAISummonAllies",
+      "port_file": "common/entity/ai/SummonAlliesGoal.java",
+      "status": "existing",
+      "details": "Life guardian summoned allies"
+    },
+    {
+      "original_class": "EntityAIThrowRock",
+      "port_file": "common/entity/ai/ThrowRockGoal.java",
+      "status": "existing",
+      "details": "Earth projectile"
+    },
+    {
+      "original_class": "EntityWinterGuardianLaunchArm",
+      "port_file": "common/entity/ai/ThrowArmGoal.java",
+      "status": "existing",
+      "details": "Ice arm projectile"
+    },
+    {
+      "original_class": "ISpellCastCallback",
+      "port_file": null,
+      "status": "historical-interface",
+      "details": "Callback interface; counterpart through spell-event/ISpellCasterEntity must be audited"
+    },
+    {
+      "original_class": "WaterGuardianTargetSelector",
+      "port_file": "common/entity/ai/BossNearestAttackableTargetGoal.java",
+      "status": "existing-adapted",
+      "details": "Modern boss target goal Player-only; original excludes all WaterGuardians"
+    }
+  ]
+}
