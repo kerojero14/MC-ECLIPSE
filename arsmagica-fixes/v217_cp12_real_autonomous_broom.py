@@ -460,18 +460,27 @@ swap("client/ClientInit.java",
 asset=root/"src/main/resources/assets/arsmagicalegacy"
 texture=asset/"textures/entity/magic_broom.png"
 texture.parent.mkdir(parents=True,exist_ok=True)
-if texture.exists():raise RuntimeError("Broom mob texture already existed")
+if texture.exists():
+ existing_png=texture.read_bytes()
+ if not existing_png.startswith(b"\x89PNG\r\n\x1a\n"):
+  raise RuntimeError("CP12 invalid existing broom entity PNG")
+ print("CP12 preserving existing broom entity PNG")
 image=base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAABmJLR0QA/wD/AP+gvaeTAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAAB3RJTUUH3QsGEis4cR/5dQAAAixJREFUWMPllT9rFEEYxn8zO3vZXC4hwVvEYJArjAhqJEXAYBOxCSkFS8F8ABs7sfIbWBn8AjZaqdgEbEQrBSFgjKBgMAm3l5C721z29mZ2LKKHVrltdhDf7h0e5n14nvePALi5NGavzZVoJQbT1WAzhPLpdgx+ySM50Kz/kByHefA4FuQMce/OuO22MrS2BEOW05OC7TqkqUfJNzT3JcozjISKQXAPn+QjodZfdPtJPc0YU5K2yQh9SVNnAIwpSddoAk8ci8sbauKShzwZEA5pZoylHgsq45Ja2OPLjs/woSJqHqK1HQjH13wEZIYlaGn2Yg/ppfRaEA6nxG3BhDFsp5ZwHAbF5VagPCJAW0aylMaeh/I1W1sgvYxOLJAmZadtGRSXm8D2O0OiNQAtc+Ttbu/I0xO+JPv1Z1mJgXC5CdganKr4IDIuVj2iBpwZ8kgTydnpjHokae7DXlsPhON7wr8Xd29dsasry9ZFbbG6smw3G1H/4fb956JIAtK1+hIgrIyyttEgrIwWTkA9W/14NGblEq8/fCuewI3rM/zZA4VbsNmI+vI7sWBto0Gnk/LyzWcnCqjF+fN/PTx6+r74KUiShCRxs0LVq7ef+kmnk/5/FijA6Rj2LRhWPrutg+L3wOL8eRZmaxzqHktXz7m5BVHc5sJ0lShuu70FTlbx3OVJyuUSC7M1FmZrxSswVQ2ZqoYkSUIQBG56AHBSHEC53AF9C37fAVcqOI2f1i1Dzqc5Iy4AAAAASUVORK5CYII=",validate=True)
 if image[:8]!=b"\x89PNG\r\n\x1a\n":raise RuntimeError("Original public broom PNG invalid")
-texture.write_bytes(image)
+if not texture.exists():texture.write_bytes(image)
 # Register item in Creative with a 16x16 vanilla-like wand/broom
 # symbol as temporary item sprite. Original public ItemMagicBroom does
 # not contain an item PNG; its 3D world model is the historical mesh.
 model=asset/"models/item/magic_broom.json"
-if model.exists():raise RuntimeError("CP12 broom item model existing")
 model.parent.mkdir(parents=True,exist_ok=True)
-model.write_text(json.dumps({"parent":"minecraft:item/generated",
-    "textures":{"layer0":"arsmagicalegacy:item/magic_broom"}},indent=2)+"\n",encoding="utf-8")
+if model.exists():
+ existing_model=json.loads(model.read_text(encoding="utf-8"))
+ if not isinstance(existing_model,dict) or not isinstance(existing_model.get("parent"),str):
+  raise RuntimeError("CP12 invalid existing broom item model")
+ print("CP12 preserving existing broom item model")
+else:
+ model.write_text(json.dumps({"parent":"minecraft:item/generated",
+     "textures":{"layer0":"arsmagicalegacy:item/magic_broom"}},indent=2)+"\n",encoding="utf-8")
 w=h=16
 rows=[]
 for y in range(h):
@@ -492,8 +501,12 @@ icon=(b"\x89PNG\r\n\x1a\n"
   +chunk(b"IEND",b""))
 p=asset/"textures/item/magic_broom.png"
 p.parent.mkdir(parents=True,exist_ok=True)
-if p.exists():raise RuntimeError("Broom item texture collision")
-p.write_bytes(icon)
+if p.exists():
+ if not p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+  raise RuntimeError("CP12 invalid existing broom item PNG")
+ print("CP12 preserving existing broom item PNG")
+else:
+ p.write_bytes(icon)
 
 for lang,itemName in (("en_us","Magic Broom"),("de_de","Magischer Besen")):
  p=asset/"lang"/(lang+".json")
