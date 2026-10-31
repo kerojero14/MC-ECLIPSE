@@ -26,7 +26,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
@@ -40,7 +39,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 public final class EclipseRareWitchwoodAumFeature
         extends Feature<NoneFeatureConfiguration> {
     public static final int ORIGINAL_RARITY=35;
-    public static final int DECORATION_ATTEMPTS=24;
+    public static final int DECORATION_ATTEMPTS=64;
     private static final ResourceLocation GIANT_ID =
             new ResourceLocation("arsmagicalegacy","witchwood_tree");
 
@@ -60,12 +59,14 @@ public final class EclipseRareWitchwoodAumFeature
         final int chunkX=origin.getX()>>4,chunkZ=origin.getZ()>>4;
         BlockState flower=AMBlocks.AUM.get().defaultBlockState();
         for(int n=0;n<DECORATION_ATTEMPTS;n++){
-            int x=origin.getX()+ctx.random().nextInt(13)-6;
-            int z=origin.getZ()+ctx.random().nextInt(13)-6;
-            if((x>>4)!=chunkX || (z>>4)!=chunkZ)continue;
-            int y=world.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,x,z);
-            if(y<=world.getMinBuildHeight()+1
-               ||y>=world.getMaxBuildHeight()-1)continue;
+            // Original 1.10.2 AM2FlowerGen bytecode: 64 attempts,
+            // X/Z nextInt(8)-nextInt(8) and Y nextInt(4)-nextInt(4)
+            // relative to the successful giant tree origin.
+            int x=origin.getX()+ctx.random().nextInt(8)-ctx.random().nextInt(8);
+            int y=origin.getY()+ctx.random().nextInt(4)-ctx.random().nextInt(4);
+            int z=origin.getZ()+ctx.random().nextInt(8)-ctx.random().nextInt(8);
+            if((x>>4)!=chunkX || (z>>4)!=chunkZ
+               ||y<=world.getMinBuildHeight() || y>=world.getMaxBuildHeight())continue;
             BlockPos pos=new BlockPos(x,y,z);
             if(world.getBlockState(pos).isAir()
                &&flower.canSurvive(world,pos)
@@ -103,4 +104,4 @@ if v.count("mod_version=1.5.0-restored.299")!=1:
  raise RuntimeError("CP13 v3.00 requires Paket 3 v2.99")
 props.write_text(v.replace("mod_version=1.5.0-restored.299",
                            "mod_version=1.5.0-restored.300",1),encoding="utf-8")
-print("CP13 v3.00: 1/35 rare huge Witchwood now attempts real same-chunk Aum dressing only after successful tree; Forge test pending")
+print("CP13 v3.00: 1/35 rare huge Witchwood now attempts 64 historical Aum placements after successful tree (same-chunk only); Forge test pending")
