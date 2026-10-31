@@ -505,7 +505,10 @@ replace("client/ClientInit.java",
 
 # Real recipe in the normal workbench, distinct from 25 machine formulas.
 recipe=generated/"recipes/essence_refiner.json"
-if recipe.exists():raise RuntimeError("Existing Essence Refiner Forge crafting recipe")
+if recipe.exists():
+    old=json.loads(recipe.read_text(encoding="utf-8"))
+    if not isinstance(old,dict):raise RuntimeError("Invalid existing Essence Refiner recipe")
+    print("Replacing baseline Essence Refiner recipe with historical PDP/OAO/PPP grid")
 recipe.parent.mkdir(parents=True,exist_ok=True)
 recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
     # Exact 1.10.2 AMRecipes bytecode: PDP / OAO / PPP.
@@ -519,7 +522,10 @@ recipe.write_text(json.dumps({"type":"minecraft:crafting_shaped",
 # Historical BlockEssenceRefiner model = oriented front, sides and top.
 blockstate=assets/"blockstates/essence_refiner.json"
 blockstate.parent.mkdir(parents=True,exist_ok=True)
-if blockstate.exists():raise RuntimeError("Essence Refiner blockstate already exists")
+if blockstate.exists():
+    old=json.loads(blockstate.read_text(encoding="utf-8"))
+    if not isinstance(old,dict):raise RuntimeError("Invalid existing Essence Refiner blockstate")
+    print("Replacing baseline Essence Refiner blockstate with oriented/lit variants")
 variants={}
 rots={"north":0,"east":90,"south":180,"west":270}
 for direction,y in rots.items():
@@ -548,8 +554,7 @@ for loc,machine in (("en_us","Essence Refiner"),("de_de","Essenzraffinerie")):
     file=assets/"lang"/(loc+".json");d=json.loads(file.read_text(encoding="utf-8"))
     for key,value in (( "block.arsmagicalegacy.essence_refiner",machine),
                       ("container.arsmagicalegacy.essence_refiner",machine)):
-        if key in d:raise RuntimeError("Refiner translation key collision "+key)
-        d[key]=value
+        if key not in d:d[key]=value
     file.write_text(json.dumps(d,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 props=root/"gradle.properties";s=props.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.97")!=1:
