@@ -37,9 +37,42 @@ for name,pools in {
  "water_elemental":[pool(entry("affinity_essence","water"),.025)]
 }.items():
     file=folder/(name+".json")
-    if file.exists():raise RuntimeError("CP10 loot collision "+name)
-    file.write_text(json.dumps({"type":"minecraft:entity","pools":pools},
-                               indent=2)+"\n",encoding="utf-8")
+    if file.exists():
+        # Other restoration patches may already supply mob loot. Keep those
+        # pools instead of overwriting real drops with an empty table
+        # (particularly important for Darkling and the two basic elementals).
+        doc=json.loads(file.read_text(encoding="utf-8"))
+        if doc.get("type")!="minecraft:entity" or not isinstance(doc.get("pools"),list):
+            raise RuntimeError("CP10 invalid existing creature loot "+name)
+        existing=doc["pools"]
+        for wanted in pools:
+            wanted_entry=wanted["entries"][0]
+            item=wanted_entry["name"]
+            matching=[
+                (pool,entry)
+                for pool in existing if isinstance(pool,dict)
+                for entry in pool.get("entries",[])
+                if isinstance(entry,dict) and entry.get("name")==item
+            ]
+            if matching:
+                # A duplicate entry may have different affinity NBT or
+                # drop probabilities: do not silently overwrite or add a
+                # second copy. Fail explicitly on conflicting semantics.
+                expected_functions=wanted_entry.get("functions",[])
+                expected_conditions=wanted.get("conditions",[])
+                if not any(entry.get("functions",[])==expected_functions
+                           and pool.get("conditions",[])==expected_conditions
+                           for pool,entry in matching):
+                    raise RuntimeError("CP10 conflicting existing creature drop "+
+                                       name+" "+item)
+                print("CP10 existing original drop retained:",name,item)
+            else:
+                existing.append(wanted)
+                print("CP10 original drop appended:",name,item)
+        doc["pools"]=existing
+    else:
+        doc={"type":"minecraft:entity","pools":pools}
+    file.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
 p=root/"gradle.properties";s=p.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.187")!=1:
     raise RuntimeError("CP10 v1.88 follows v1.87")
