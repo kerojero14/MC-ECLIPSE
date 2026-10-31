@@ -86,8 +86,10 @@ swap('''        maxPage = (int) Math.floor((float) (registry.size() - 1) / 16F);
                 com.github.minecraftschurlimods.arsmagicalegacy.common.util
                     .EclipseCP14OculusLayout.pageForIndex(activeTabIndex),
                 maxPage);''')
-swap('''        prevPage.active = false;''',
- '''        prevPage.active = page > 0;''')
+swap('''        nextPage.active = page < maxPage;
+        prevPage.active = false;''',
+ '''        nextPage.active = page < maxPage;
+        prevPage.active = page > 0;''')
 swap('''        if (activeTab == null) {
             setActiveTab(activeTabIndex);
         }
