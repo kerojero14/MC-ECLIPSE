@@ -1617,10 +1617,26 @@ jobs:
           for rel,(before,after) in fixes.items():
               p=root / rel
               source=p.read_text(encoding='utf-8')
-              if source.count(before)!=1:
+              if source.count(before)==1:
+                  source=source.replace(before,after,1)
+              elif rel.endswith('EclipseOriginalElemental.java'):
+                  # Upstream source may already use the correct public
+                  # override, or may format its declaration differently.
+                  import re
+                  pattern=r'\bprotected\s+boolean\s+removeWhenFarAway\s*\(\s*double\s+distanceToClosestPlayer\s*\)'
+                  matches=list(re.finditer(pattern,source))
+                  if len(matches)==1:
+                      source=source[:matches[0].start()]+'public boolean removeWhenFarAway(double distanceToClosestPlayer)'+source[matches[0].end():]
+                  elif len(matches)==0 and len(re.findall(r'\bpublic\s+boolean\s+removeWhenFarAway\s*\(',source))==1:
+                      print('Already using public removeWhenFarAway:',rel)
+                  else:
+                      raise RuntimeError('Minecraft 1.20.1 elemental signature needs review: '+rel)
+              elif source.count(after)==1:
+                  print('Already updated Forge signature:',rel)
+              else:
                   raise RuntimeError('Minecraft 1.20.1 signature changed: '+rel)
-              p.write_text(source.replace(before,after,1),encoding='utf-8')
-              print('Updated Forge 47.4.10 signature:',rel)
+              p.write_text(source,encoding='utf-8')
+              print('Verified Forge 47.4.10 signature:',rel)
           PY
 
       - name: Deduplicate source and generated resource paths
