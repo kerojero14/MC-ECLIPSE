@@ -11,13 +11,29 @@ Source semantics: Mithion/ArsMagica2 EntityHecate / EntityDarkling.
 No CI or Forge game run.
 """
 from pathlib import Path
-import sys
+import re,sys
 if len(sys.argv)!=2:raise SystemExit("Usage: v184_cp10_hecate_darkling_entities.py upstream")
 root=Path(sys.argv[1])
 base=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def create(rel,code):
- p=base/rel;p.parent.mkdir(parents=True,exist_ok=True)
- if p.exists():raise RuntimeError("CP10 duplicate entity "+str(p))
+ p=base/rel
+ p.parent.mkdir(parents=True,exist_ok=True)
+ if p.exists():
+  # The earlier restoration layers can already have Hecate/Darkling
+  # scaffolding. Replace only an expected same-package Java class;
+  # reject unrelated files instead of masking a genuine collision.
+  existing=p.read_text(encoding="utf-8")
+  expected_package="package com.github.minecraftschurlimods.arsmagicalegacy."+(
+    "client.renderer.entity" if rel.startswith("client/renderer/") else "common.entity")+";"
+  klass=p.stem
+  own_class=re.compile(r"\bclass\s+"+re.escape(klass)+r"\b")
+  if (expected_package not in existing or
+      len(own_class.findall(existing))!=1 or
+      (rel.startswith("common/entity/") and not re.search(
+       r"\bclass\s+"+re.escape(klass)+r"\s+extends\s+(?:Zombie|Monster)\b",
+       existing))):
+   raise RuntimeError("CP10 incompatible existing Java source "+rel)
+  print("CP10 replacing compatible existing mob/renderer class:",rel)
  p.write_text(code,encoding="utf-8")
 def change(rel,old,new):
  p=base/rel;s=p.read_text(encoding="utf-8")
