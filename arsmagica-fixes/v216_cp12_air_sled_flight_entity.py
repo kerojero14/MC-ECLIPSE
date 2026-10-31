@@ -140,11 +140,11 @@ public final class EclipseAirSled extends PathfinderMob {
                                                net.minecraft.core.BlockPos pos){
         fallDistance=0;
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag){
+    @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);
         tag.putBoolean("cp12Soulbound",isOriginalSoulbound);
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){
+    @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);
         isOriginalSoulbound=tag.getBoolean("cp12Soulbound");
     }
