@@ -57,6 +57,39 @@ new="""    @Override
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {"""
 once(old,new)
+# The upstream Arcane Guardian already overrides hurt(). Retain its
+# existing mechanics and move rune retaliation into a damage modifier.
+import re
+helper_header='    @Override\n    public boolean hurt(DamageSource source,float amount){'
+if s.count(helper_header)!=1:
+ raise RuntimeError("CP9 expected newly inserted rune hurt method")
+s=s.replace(helper_header,
+            '    private float cp9RuneMitigatedDamage(DamageSource source,float amount){',1)
+helper_start=s.index('    private float cp9RuneMitigatedDamage(')
+helper_end=s.index('    @Override\n    public void registerControllers(',helper_start)
+helper=s[helper_start:helper_end].replace('return super.hurt(source,amount);','return amount;')
+s=s[:helper_start]+helper+s[helper_end:]
+pattern=re.compile(r'\bpublic\s+boolean\s+hurt\s*\(\s*DamageSource\s+(\w+)\s*,\s*float\s+(\w+)\s*\)\s*\{')
+matches=list(pattern.finditer(s))
+if len(matches)!=1:
+ raise RuntimeError("CP9 expected exactly one original Arcane Guardian hurt method")
+m=matches[0]
+# Inject immediately before the original call to super.hurt, not before
+# invulnerability/phase checks that may legitimately reject damage.
+depth=1;cursor=m.end()
+while depth and cursor<len(s):
+ if s[cursor]=='{':depth+=1
+ elif s[cursor]=='}':depth-=1
+ cursor+=1
+if depth:raise RuntimeError("CP9 Arcane Guardian hurt braces unbalanced")
+body=s[m.end():cursor-1]
+super_call=re.compile(r'return\s+super\.hurt\s*\(\s*'+re.escape(m.group(1))+
+                      r'\s*,\s*'+re.escape(m.group(2))+r'\s*\)\s*;')
+if len(super_call.findall(body))!=1:
+ raise RuntimeError("CP9 Arcane Guardian original super.hurt call drift")
+body=super_call.sub('return super.hurt('+m.group(1)+',cp9RuneMitigatedDamage('+
+                    m.group(1)+','+m.group(2)+'));',body,count=1)
+s=s[:m.end()]+body+s[cursor-1:]
 p.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";t=props.read_text(encoding="utf-8")
 if t.count("mod_version=1.5.0-restored.173")!=1:raise RuntimeError("CP9 v1.74 needs v1.73")
