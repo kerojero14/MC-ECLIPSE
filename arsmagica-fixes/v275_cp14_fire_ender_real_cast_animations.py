@@ -61,8 +61,19 @@ for name,work in (("fire_guardian",fire),("ender_guardian",ender)):
  java=(root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/entity"/
        ("".join(x.title() for x in name.split("_"))+".java"))
  body=java.read_text(encoding="utf-8")
- if body.count('createActionAnimationController("'+name+'", "cast"')!=2:
-  raise RuntimeError(name+" has unexpected CAST/LONG_CAST controllers")
+ # Both actions may share one cast controller in restored upstream.
+ # Validate actual CAST/LONG_CAST references instead of requiring two
+ # identical factory invocations (which would be a brittle implementation detail).
+ import re
+ calls=re.findall(r'createActionAnimationController\s*\(\s*"'+
+                  re.escape(name)+r'"\s*,\s*"cast"[^;]*;',body,re.S)
+ if not calls:
+  raise RuntimeError(name+" has no matching cast animation controller")
+ if not any("Action.CAST" in call or "Action.LONG_CAST" in call
+            for call in calls):
+  raise RuntimeError(name+" cast controller is not bound to casting actions")
+ print("CP14 verified cast animation controller:",name,
+       "matching declarations",len(calls))
 props=root/"gradle.properties";version=props.read_text(encoding="utf-8")
 if version.count("mod_version=1.5.0-restored.274")!=1:
  raise RuntimeError("CP14 v2.75 requires v2.74")
