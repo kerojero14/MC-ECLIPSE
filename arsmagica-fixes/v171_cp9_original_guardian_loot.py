@@ -22,34 +22,76 @@ for boss,tier in ORIGINAL_ORB.items():
     path=lootdir/(boss+"_guardian.json")
     doc=json.loads(path.read_text(encoding="utf-8"))
     pools=doc.get("pools",[])
-    if len(pools)!=1:raise RuntimeError("CP9 boss loot changed or previously patched "+boss)
-    pool=pools[0]
-    if len(pool.get("entries",[]))!=1 or pool["entries"][0].get("name")!="arsmagicalegacy:affinity_essence":
-        raise RuntimeError("CP9 unexpected original essence loot entry "+boss)
-    entry=pool["entries"][0]
+    if not isinstance(pools,list) or not pools:
+        raise RuntimeError("CP9 missing original boss pools "+boss)
+    # Previous restoration overlays may add legitimate boss equipment pools.
+    # Find the ONE historical affinity essence entry, without assuming it is
+    # the only pool or silently discarding pre-existing special loot.
+    matches=[
+        (pool,entry)
+        for pool in pools if isinstance(pool,dict)
+        for entry in pool.get("entries",[])
+        if isinstance(entry,dict)
+        and entry.get("type")=="minecraft:item"
+        and entry.get("name")=="arsmagicalegacy:affinity_essence"
+    ]
+    if len(matches)!=1:
+        raise RuntimeError("CP9 expected one boss affinity essence entry "+boss+
+                           ", found "+str(len(matches)))
+    pool,entry=matches[0]
     oldfn=entry.get("functions",[])
-    if len(oldfn)!=1 or oldfn[0].get("function")!="minecraft:set_nbt" or        boss not in oldfn[0].get("tag",""):
+    if not isinstance(oldfn,list) or not any(
+         fn.get("function")=="minecraft:set_nbt"
+         and boss in fn.get("tag","")
+         for fn in oldfn if isinstance(fn,dict)
+    ):
         raise RuntimeError("CP9 affinity NBT mismatch "+boss)
-    # Historical nextInt(4) generated between 0 and 3 of the actual
-    # affinity essence, not the fixed one-item upstream placeholder.
-    entry["functions"].append({
-       "function":"minecraft:set_count",
-       "count":{"type":"minecraft:uniform","min":0,"max":3}
-    })
-    # Metadata red/blue/green becomes a REAL NBT skill point type.
-    # This NBT field comes straight from upstream ISkillPointItem.
+    # The historical 0..3 amount belongs to the essence entry only.
+    counts=[fn for fn in oldfn if isinstance(fn,dict)
+            and fn.get("function")=="minecraft:set_count"]
+    desired={"function":"minecraft:set_count",
+             "count":{"type":"minecraft:uniform","min":0,"max":3}}
+    if not counts:
+        oldfn.append(desired)
+    elif len(counts)!=1 or counts[0].get("count")!=desired["count"]:
+        raise RuntimeError("CP9 conflicting essence amount "+boss)
+    # Do not award the Infinity Orb twice when a previous layer already
+    # supplied it. Validate the player-kill gate and exact skill-point NBT.
     tag=json.dumps({"arsmagicalegacy:skill_point":"arsmagicalegacy:"+tier},
                    separators=(",",":"))
-    doc["pools"].append({
-       "rolls":1,
-       "bonus_rolls":0,
-       "conditions":[{"condition":"minecraft:killed_by_player"}],
-       "entries":[{
-          "type":"minecraft:item",
-          "name":"arsmagicalegacy:infinity_orb",
-          "functions":[{"function":"minecraft:set_nbt","tag":tag}]
-       }]
-    })
+    orb_pools=[pool for pool in pools if isinstance(pool,dict)
+        and any(isinstance(entry,dict) and
+                entry.get("name")=="arsmagicalegacy:infinity_orb"
+                for entry in pool.get("entries",[]))]
+    if orb_pools:
+        if len(orb_pools)!=1:
+            raise RuntimeError("CP9 multiple Infinity Orb loot pools "+boss)
+        orb=orb_pools[0]
+        entries=[x for x in orb.get("entries",[]) if isinstance(x,dict)
+                 and x.get("name")=="arsmagicalegacy:infinity_orb"]
+        if len(entries)!=1 or not any(
+              condition.get("condition")=="minecraft:killed_by_player"
+              for condition in orb.get("conditions",[])
+              if isinstance(condition,dict)):
+            raise RuntimeError("CP9 preexisting orb is not player-kill gated "+boss)
+        orbfns=entries[0].get("functions",[])
+        if not any(fn.get("function")=="minecraft:set_nbt"
+                   and fn.get("tag")==tag for fn in orbfns
+                   if isinstance(fn,dict)):
+            raise RuntimeError("CP9 preexisting orb tier mismatch "+boss)
+        print("CP9 preserved verified existing Infinity Orb pool:",boss)
+    else:
+        pools.append({
+           "rolls":1,
+           "bonus_rolls":0,
+           "conditions":[{"condition":"minecraft:killed_by_player"}],
+           "entries":[{
+              "type":"minecraft:item",
+              "name":"arsmagicalegacy:infinity_orb",
+              "functions":[{"function":"minecraft:set_nbt","tag":tag}]
+           }]
+        })
+    doc["pools"]=pools
     path.write_text(json.dumps(doc,indent=2)+"\n",encoding="utf-8")
 p=root/"gradle.properties";s=p.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.170")!=1:
