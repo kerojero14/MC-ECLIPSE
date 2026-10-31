@@ -1438,6 +1438,18 @@ jobs:
           python3 arsmagica-fixes/v273_cp14_magic_broom_air_sled_animations.py arsmagica-upstream
           python3 arsmagica-fixes/v274_cp14_original_guardian_spell_sound_map.py arsmagica-upstream
           python3 arsmagica-fixes/test_v274_cp14_hud_animation_audio_source_gate.py arsmagica-upstream
+          # CP14 v2.75–v2.77: fix empty Fire/Ender cast clips and
+          # add 10 real state-driven hurt and 10 real death animations
+          # on existing, geometry-verified GeckoLib body bones.
+          # All rotations are ORIGINAL-INSPIRED; the 1.10.2 JAR has no
+          # directly reusable GeckoLib keyframe data.
+          # No boss AI, hitbox, health or loot balance changes.
+          # Source gate checks every bone against its baked .geo.json;
+          # a real client visual test and Java17 Forge build are STILL needed.
+          python3 -m py_compile arsmagica-fixes/v275_cp14_fire_ender_real_cast_animations.py arsmagica-fixes/v276_cp14_ten_guardian_hit_death_animation_controllers.py arsmagica-fixes/v277_cp14_guardian_animation_source_gate.py
+          python3 arsmagica-fixes/v275_cp14_fire_ender_real_cast_animations.py arsmagica-upstream
+          python3 arsmagica-fixes/v276_cp14_ten_guardian_hit_death_animation_controllers.py arsmagica-upstream
+          python3 arsmagica-fixes/v277_cp14_guardian_animation_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
@@ -1610,6 +1622,7 @@ jobs:
             arsmagica-upstream/cp14_v270_hud_asset_evidence.json
             arsmagica-upstream/cp14_v274_sound_crosswalk_evidence.json
             arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
+            arsmagica-upstream/cp14_v277_animation_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
