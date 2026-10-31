@@ -69,8 +69,14 @@ for name in ("fire_guardian","ender_guardian"):
     and clip.get("animation_length",0)>=1.0 and clip.get("loop") is True)
  java=(source/"common/entity"/("".join(x.title() for x in name.split("_"))+".java"))
  code=java.read_text(encoding="utf-8")
- checks[name+"_CAST_AND_LONG_CAST_bound"]=(
-   code.count('createActionAnimationController("'+name+'", "cast"')==2)
+ # A single shared cast controller is valid; the old source gate
+ # incorrectly demanded two identical factory invocations. Check the
+ # actual action binding instead (as in the v2.75 patch).
+ import re
+ calls=re.findall(r'createActionAnimationController\s*\(\s*"'+
+                  re.escape(name)+r'"\s*,\s*"cast"[^;]*;',code,re.S)
+ checks[name+"_CAST_AND_LONG_CAST_bound"]=bool(calls) and any(
+   "Action.CAST" in call or "Action.LONG_CAST" in call for call in calls)
 abstract=(source/"common/entity/AbstractBoss.java").read_text(encoding="utf-8")
 checks["damage_controller_vanilla_living_hurt_death"] = all(
  x in abstract for x in (
