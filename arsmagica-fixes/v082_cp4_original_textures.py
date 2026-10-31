@@ -24,7 +24,7 @@ for name,(sha,b64) in textures.items():
     if hashlib.sha256(raw).hexdigest()!=sha:raise RuntimeError("Original texture changed unexpectedly "+name)
     if file.exists():
         prior=file.read_bytes()
-        if not prior.startswith(b"\\x89PNG\\r\\n\\x1a\\n"):
+        if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
             raise RuntimeError("Existing CP4 texture is not PNG: "+str(file))
         if prior!=raw:
             print("CP4 replacing baseline placeholder texture with SHA-verified original:",file)
