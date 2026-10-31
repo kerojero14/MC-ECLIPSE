@@ -23,7 +23,17 @@ gen=root/"src/main/generated/data/arsmagicalegacy"
 folder=src/"common/block/workbench"
 folder.mkdir(parents=True,exist_ok=True)
 def put(p,s):
-    if p.exists():raise RuntimeError("CP5 Workbench already exists "+str(p))
+    if p.exists():
+        if p.suffix!=".json":
+            raise RuntimeError("Duplicate CP5 Workbench Java source "+str(p))
+        try:
+            old=json.loads(p.read_text(encoding="utf-8"))
+            new=json.loads(s)
+        except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+            raise RuntimeError("Invalid existing Workbench resource "+str(p)) from exc
+        if not isinstance(old,dict) or not isinstance(new,dict):
+            raise RuntimeError("Non-object Workbench JSON "+str(p))
+        print("Replacing baseline Workbench resource:",p)
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(s,encoding="utf-8")
 def edit(rel,old,new):
@@ -493,6 +503,18 @@ add("common/init/AMBlocks.java",
 add("common/init/AMBlocks.java",
  '    RegistryObject<EclipseArcaneDeconstructorBlock> ARCANE_DECONSTRUCTOR = BLOCKS.register("arcane_deconstructor", EclipseArcaneDeconstructorBlock::new);',
  '    RegistryObject<EclipseMagiciansWorkbenchBlock> MAGICIANS_WORKBENCH = BLOCKS.register("magicians_workbench", EclipseMagiciansWorkbenchBlock::new);')
+# Previous layered registration may contain two identical Deconstructor fields.
+# Restrict de-duplication to the exact whole Java declaration.
+item_path=src/"common/init/AMItems.java"
+lines=item_path.read_text(encoding="utf-8").splitlines(keepends=True)
+decl='    RegistryObject<BlockItem> ARCANE_DECONSTRUCTOR = registerBlockItem64(AMBlocks.ARCANE_DECONSTRUCTOR);'
+hits=[i for i,line in enumerate(lines) if line.rstrip("\r\n")==decl]
+if len(hits)==2:
+    del lines[hits[1]]
+    item_path.write_text("".join(lines),encoding="utf-8")
+    print("Removed duplicate Arcane Deconstructor item declaration")
+elif len(hits)!=1:
+    raise RuntimeError("Unexpected Deconstructor item declarations: "+str(len(hits)))
 add("common/init/AMItems.java",
  '    RegistryObject<BlockItem> ARCANE_DECONSTRUCTOR = registerBlockItem64(AMBlocks.ARCANE_DECONSTRUCTOR);',
  '    RegistryObject<BlockItem> MAGICIANS_WORKBENCH = registerBlockItem64(AMBlocks.MAGICIANS_WORKBENCH);\n'
