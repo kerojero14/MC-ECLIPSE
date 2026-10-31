@@ -1620,17 +1620,27 @@ jobs:
               if source.count(before)==1:
                   source=source.replace(before,after,1)
               elif rel.endswith('EclipseOriginalElemental.java'):
-                  # Upstream source may already use the correct public
-                  # override, or may format its declaration differently.
+                  # Match by method name and argument type; upstream
+                  # restoration patches can rename the argument or omit
+                  # the override entirely. Never synthesize an override.
                   import re
-                  pattern=r'\bprotected\s+boolean\s+removeWhenFarAway\s*\(\s*double\s+distanceToClosestPlayer\s*\)'
+                  pattern=(r'\b(?P<access>protected|public)\s+'
+                           r'boolean\s+removeWhenFarAway\s*\(\s*'
+                           r'double\s+[A-Za-z_$][\w$]*\s*\)')
                   matches=list(re.finditer(pattern,source))
                   if len(matches)==1:
-                      source=source[:matches[0].start()]+'public boolean removeWhenFarAway(double distanceToClosestPlayer)'+source[matches[0].end():]
-                  elif len(matches)==0 and len(re.findall(r'\bpublic\s+boolean\s+removeWhenFarAway\s*\(',source))==1:
-                      print('Already using public removeWhenFarAway:',rel)
+                      m=matches[0]
+                      if m.group('access')=='protected':
+                          source=(source[:m.start('access')]+'public'+
+                                  source[m.end('access'):])
+                      print('Elemental distance override verified:',m.group(0))
+                  elif not matches and 'removeWhenFarAway' not in source:
+                      # No override to adjust: superclass behaviour applies.
+                      print('Elemental has no removeWhenFarAway override; no signature patch required')
                   else:
-                      raise RuntimeError('Minecraft 1.20.1 elemental signature needs review: '+rel)
+                      excerpt=[line.strip() for line in source.splitlines()
+                               if 'removeWhenFarAway' in line]
+                      raise RuntimeError('Elemental distance override needs review: '+repr(excerpt))
               elif source.count(after)==1:
                   print('Already updated Forge signature:',rel)
               else:
