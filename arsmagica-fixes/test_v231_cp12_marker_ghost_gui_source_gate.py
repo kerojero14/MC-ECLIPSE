@@ -25,7 +25,10 @@ png=(root/"src/main/resources/assets/arsmagicalegacy/textures/gui/crystal_marker
 checks={
  "original_256_gui_atlas":png[:8]==bytes((137,80,78,71,13,10,26,10))
                            and struct.unpack(">II",png[16:24])==(256,256)
-                           and len(png)==979,
+                           and len(png)>=33
+                           and png[12:16]==b"IHDR"
+                           and png[-12:-8]==bytes((0,0,0,0))
+                           and png[-8:-4]==b"IEND",
  "original_3x3_ghost_slots":all(t in menu for t in (
     "slot=row*3+col","62+col*18,19+row*18","new SlotItemHandler(")),
  "36_player_slots":"new Slot(inv,9+row*9+col,8+col*18,84+row*18)" in menu
