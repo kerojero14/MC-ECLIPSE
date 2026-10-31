@@ -48,7 +48,9 @@ checks["original_meteor_attraction_128_64_4"]=all(x in attractor for x in (
     "ORIGINAL_LANDING_SPAN=4","NORMAL_LANDING_SPAN=64",
     "OPERATION_INTERVAL=100","HEARTBEAT_TTL=201L",
     "FlickerFocusItem.getMode(control)==9",
-    "!be.hasInstalledFocus()","level.hasNeighborSignal(pos)",
+    "be.getOriginalOperatorSlot().getStackInSlot(0)",
+    "control.getItem() instanceof FlickerFocusItem",
+    "level.hasNeighborSignal(pos)",
     "Map<ServerLevel,Map<BlockPos,Long>> ACTIVE"))
 checks["moonstone_operator_pays_original_10"]=all(x in ops for x in (
     "private static boolean moonstoneAttractor(",
