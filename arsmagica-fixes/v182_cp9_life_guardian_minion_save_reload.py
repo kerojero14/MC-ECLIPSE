@@ -93,6 +93,44 @@ replacement="""    @Override public void die(DamageSource source){
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {"""
 once(needle,replacement)
+# The upstream Life Guardian can already have NBT overrides. Merge the
+# minion UUID persistence into them rather than declaring duplicates.
+import re
+def merge_nbt_override(name):
+ global s
+ pattern=re.compile(r'(?m)^[ \t]*(?:@Override\s+)?(?:public|protected)\s+void\s+'+
+                    re.escape(name)+r'\s*\(\s*CompoundTag\s+(\w+)\s*\)\s*\{')
+ def methods():
+  result=[]
+  for m in pattern.finditer(s):
+   depth=1;cursor=m.end()
+   while depth and cursor<len(s):
+    if s[cursor]=='{':depth+=1
+    elif s[cursor]=='}':depth-=1
+    cursor+=1
+   if depth:raise RuntimeError("Life Guardian NBT braces unbalanced "+name)
+   result.append((m,cursor,s[m.end():cursor-1]))
+  return result
+ found=methods()
+ if len(found)==1:return
+ if len(found)!=2:raise RuntimeError("Life Guardian NBT duplicate count "+name+": "+str(len(found)))
+ tagged=[x for x in found if "cp9LifeGuardianMinions" in x[2]]
+ if len(tagged)!=1:raise RuntimeError("Life Guardian cannot identify CP9 NBT override "+name)
+ injected=tagged[0]
+ arg=injected[0].group(1)
+ body=injected[2]
+ body=re.sub(r'\bsuper\.'+re.escape(name)+r'\s*\(\s*'+re.escape(arg)+r'\s*\)\s*;', '',body,count=1)
+ # Remove the injected override (including its annotation) and find
+ # the original again; do not disturb the existing serialization.
+ start=injected[0].start();end=injected[1]
+ s=s[:start]+s[end:]
+ original=methods()
+ if len(original)!=1:raise RuntimeError("Life Guardian original NBT method lost "+name)
+ m,cursor,_=original[0]
+ adapted=re.sub(r'\b'+re.escape(arg)+r'\b',m.group(1),body)
+ s=s[:cursor-1]+adapted+'\n    '+s[cursor-1:]
+merge_nbt_override("addAdditionalSaveData")
+merge_nbt_override("readAdditionalSaveData")
 p.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";s=props.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.181")!=1:raise RuntimeError("CP9 v1.82 follows v1.81")
