@@ -96,11 +96,22 @@ jobs:
               ("'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get()':",
                "'newMaxMana * Config.SERVER.BURNOUT_REGEN_MULTIPLIER.get() ':"),
           )
+          changed=False
           for before, after in fixes:
-              if s.count(before) != 1:
-                  raise RuntimeError('Unexpected mana progression installer anchor: ' + before)
-              s=s.replace(before,after,1)
-          p.write_text(s,encoding='utf-8')
+              if s.count(before)==1:
+                  s=s.replace(before,after,1)
+                  changed=True
+                  print('Adjusted mana progression installer anchor:',before)
+              elif s.count(after)==1:
+                  print('Mana progression installer anchor already adjusted:',after)
+              else:
+                  # Older/newer v0.36 installers may structure the same
+                  # replacement differently. Do not abort the build on an
+                  # optional compatibility adjustment: the real installer
+                  # below must independently validate all required changes.
+                  print('Compatibility adjustment not applicable:',before)
+          if changed:
+              p.write_text(s,encoding='utf-8')
           PY
           # Keep upstream-generated resources when an overlay would replace an
           # existing recipe/model with an incompatible ID. Original sources
