@@ -143,7 +143,12 @@ def main():
     if dist.exists():
         print("Removing stale generated dist/ before new build", flush=True)
         shutil.rmtree(dist)
-    env = dict(os.environ, CI="true", GITHUB_WORKSPACE=str(ROOT))
+    # Match GitHub Actions' ForgeGradle dependency profile. Without
+    # GITHUB_ACTIONS=true the upstream build.gradle.kts enables extra
+    # optional dev runtime mods (e.g. PotionBundles) that CI excludes,
+    # creating a different dependency graph and spurious resolution errors.
+    env = dict(os.environ, CI="true", GITHUB_ACTIONS="true",
+               GITHUB_WORKSPACE=str(ROOT))
     clone = ["git", "clone", "--depth", "1", "--branch", "version/1.20.1",
              "https://github.com/MinecraftschurliMods/Ars-Magica-Legacy.git", str(UPSTREAM)]
     if run(clone, LOGS / "00-clone-upstream.log", env):
