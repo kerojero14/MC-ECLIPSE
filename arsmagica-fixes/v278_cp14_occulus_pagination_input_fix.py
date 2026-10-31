@@ -88,6 +88,18 @@ swap('''        maxPage = (int) Math.floor((float) (registry.size() - 1) / 16F);
                 maxPage);''')
 swap('''        prevPage.active = false;''',
  '''        prevPage.active = page > 0;''')
+swap('''        if (activeTab == null) {
+            setActiveTab(activeTabIndex);
+        }
+        addRenderableWidget(activeTab).init(TAB_WIDTH, TAB_HEIGHT, width, height, posX + 7, posY + 7);''',
+ '''        if (activeTab == null) {
+            // setActiveTab() calls init(), which already creates widgets.
+            // Stop the outer init to prevent duplicate tab widgets.
+            setActiveTab(activeTabIndex);
+            return;
+        }
+        addRenderableWidget(activeTab).init(TAB_WIDTH, TAB_HEIGHT, width, height, posX + 7, posY + 7);''')
+
 swap('''        addRenderableWidget(activeTab).init(TAB_WIDTH, TAB_HEIGHT, width, height, posX + 7, posY + 7);''',
  '''        addRenderableWidget(activeTab).init(TAB_WIDTH, TAB_HEIGHT, width, height, posX + 7, posY + 7);
         // Must happen AFTER all tab buttons have been registered.
@@ -139,6 +151,16 @@ swap('''    @Override
 
     @Override
     public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {''')
+swap('''    @Override
+    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {''',
+ '''    @Override
+    public boolean mouseScrolled(double pMouseX,double pMouseY,double delta){
+        return super.mouseScrolled(pMouseX-posX,pMouseY-posY,delta);
+    }
+
+    @Override
+    public boolean mouseReleased(double pMouseX, double pMouseY, int pButton) {''')
+
 file.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";v=props.read_text(encoding="utf-8")
 if v.count("mod_version=1.5.0-restored.277")!=1:
