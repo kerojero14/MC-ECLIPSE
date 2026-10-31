@@ -240,7 +240,10 @@ recipe_root=root/"src/main/resources/data/arsmagicalegacy"
 for target in ("keystone_door","keystone_trapdoor"):
     path=recipe_root/"loot_tables/blocks"/(target+".json")
     path.parent.mkdir(parents=True,exist_ok=True)
-    if path.exists():raise RuntimeError("duplicate CP7 loot "+str(path))
+    if path.exists():
+        previous=json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(previous,dict):raise RuntimeError("Invalid existing CP7 loot "+str(path))
+        print("Replacing baseline Keystone loot with original drop rules:",target)
     # Double-height DoorBlock must drop the item from LOWER only.
     # Otherwise vanilla upper/lower destruction may double the drop.
     conditions=[{"condition":"minecraft:survives_explosion"}]
