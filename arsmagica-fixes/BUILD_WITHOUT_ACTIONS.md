@@ -32,12 +32,25 @@ Reihenfolge auf einem lokalen Rechner oder in GitHub Codespaces aus.
    python3 --version
    ```
 
-5. **Ein Befehl** führt die komplette bestehende Forge-Integration und danach
-   den echten Forge GameTestServer aus:
+5. **Bei der finalen Release-Abnahme** führt ein Befehl erst die komplette
+   Forge-Integration, dann die Artefaktprüfung und anschließend **genau einen**
+   echten Forge GameTestServer-Lauf aus:
 
    ```bash
    python3 arsmagica-fixes/build_without_actions.py --gametest
    ```
+
+   Soll vorher nur ein technischer Build erfolgen, lässt man `--gametest`
+   weg. Dann wird der GameTestServer **nicht** gestartet. Dies ist ausdrücklich
+   keine Survival- oder Release-Abnahme.
+
+   ```bash
+   python3 arsmagica-fixes/build_without_actions.py
+   ```
+
+   Der lokale Runner überspringt den im CI-Workflow enthaltenen GameTest-
+   Schritt kontrolliert und führt ihn, falls `--gametest` gesetzt ist, erst
+   **nach Prüfung der gebauten JAR einmalig** aus.
 
 6. Wenn der Forge-Build erfolgreich ist, findest du die JAR unter
    `dist/arsmagicalegacy-*.jar`. Im Codespaces-Dateiexplorer rechtsklicken
