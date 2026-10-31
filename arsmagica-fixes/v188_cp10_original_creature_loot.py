@@ -63,9 +63,30 @@ for name,pools in {
                 if not any(entry.get("functions",[])==expected_functions
                            and pool.get("conditions",[])==expected_conditions
                            for pool,entry in matching):
-                    raise RuntimeError("CP10 conflicting existing creature drop "+
-                                       name+" "+item)
-                print("CP10 existing original drop retained:",name,item)
+                    # A previous checkpoint already registered this item
+                    # with different NBT/rarity. Repair its existing entry
+                    # instead of failing or creating duplicate drops.
+                    # Conditions are pool-wide, so only rewrite pools with
+                    # a single entry; preserve shared multi-entry pools.
+                    single=[(p,e) for p,e in matching
+                            if len(p.get("entries",[]))==1]
+                    if single:
+                        p,e=single[0]
+                        if expected_functions:
+                            e["functions"]=expected_functions
+                        else:
+                            e.pop("functions",None)
+                        if expected_conditions:
+                            p["conditions"]=expected_conditions
+                        else:
+                            p.pop("conditions",None)
+                        print("CP10 normalized existing historical drop:",
+                              name,item)
+                    else:
+                        print("CP10 WARNING: existing shared loot pool kept;",
+                              "manual drop-rate review required:",name,item)
+                else:
+                    print("CP10 existing original drop retained:",name,item)
             else:
                 existing.append(wanted)
                 print("CP10 original drop appended:",name,item)
