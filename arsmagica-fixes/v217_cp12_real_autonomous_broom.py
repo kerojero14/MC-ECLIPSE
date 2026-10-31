@@ -471,6 +471,31 @@ swap("client/ClientInit.java",
             com.github.minecraftschurlimods.arsmagicalegacy.client.renderer.entity.EclipseAirSledRenderer::new);
         event.registerEntityRenderer(AMEntities.MAGIC_BROOM.get(),
             com.github.minecraftschurlimods.arsmagicalegacy.client.renderer.entity.EclipseMagicBroomRenderer::new);''')
+# Earlier restoration layers may already register the same two items.
+# Preserve the CP12 item class and ensure a single registry field per ID.
+registry=src/"common/init/AMItems.java"
+lines=registry.read_text(encoding="utf-8").splitlines(keepends=True)
+for item_id,symbol in (("air_sled","AIR_SLED"),("magic_broom","MAGIC_BROOM")):
+ matches=[i for i,line in enumerate(lines)
+          if 'ITEMS.register("'+item_id+'"' in line
+          and not line.lstrip().startswith("//")]
+ if not matches:
+  raise RuntimeError("CP12 missing item registration "+item_id)
+ if len(matches)>1:
+  for i in matches:
+   if not re.search(r"\b"+symbol+r"\s*=\s*ITEMS\.register",lines[i]):
+    raise RuntimeError("CP12 conflicting item registry symbol "+item_id+
+                       " "+repr(lines[i][:160]))
+  for i in reversed(matches[:-1]):
+   # Remove the declaration and its preceding type-only line if needed.
+   if i>0 and lines[i-1].lstrip().startswith("RegistryObject<") and (
+       "=" not in lines[i-1] and ";" not in lines[i-1]):
+    del lines[i-1:i+1]
+   else:
+    del lines[i]
+  print("CP12 deduplicated existing item registration:",item_id,
+        "removed",len(matches)-1)
+registry.write_text("".join(lines),encoding="utf-8")
 # Public original broom texture (32x32).
 asset=root/"src/main/resources/assets/arsmagicalegacy"
 texture=asset/"textures/entity/magic_broom.png"
