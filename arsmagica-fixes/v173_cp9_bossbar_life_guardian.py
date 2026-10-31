@@ -78,16 +78,54 @@ s=s[:a]+"""    @Override
 p.write_text(s,encoding="utf-8")
 
 p=src/"common/entity/LifeGuardian.java";s=p.read_text(encoding="utf-8")
-old="""        return pSource.is(DamageTypes.FELL_OUT_OF_WORLD) && super.hurt(pSource, pAmount);"""
-new="""        // Historically the Life Guardian's minions absorb its defenses:
-        // normal damage is blocked WHILE they live, but not forever.
-        // Administrative out-of-world damage must remain effective.
+# The historical restoration layers can reformat or partly rewrite the
+# upstream hurt() method. Match that method structurally, not by an exact
+# single-line return; keep any earlier retaliation/damage hooks intact.
+import re
+hurt_start=re.search(
+    r"public\s+boolean\s+hurt\s*\(\s*DamageSource\s+pSource\s*,\s*float\s+pAmount\s*\)\s*\{",
+    s)
+if hurt_start is None or len(re.findall(
+        r"public\s+boolean\s+hurt\s*\(",s))!=1:
+    raise RuntimeError("Life Guardian hurt() not uniquely found")
+# Find its closing brace without relying on whitespace or indentation.
+opening=s.index("{",hurt_start.start())
+depth=0
+closing=None
+for idx in range(opening,len(s)):
+    if s[idx]=="{":depth+=1
+    elif s[idx]=="}":
+        depth-=1
+        if depth==0:
+            closing=idx
+            break
+if closing is None:
+    raise RuntimeError("Life Guardian hurt() braces unbalanced")
+body=s[opening+1:closing]
+# Strip the upstream out-of-world-only final return, if still present.
+# A plain super.hurt(...) final return may already have been restored.
+tail=re.search(r"return\s+([^;]+);\s*$",body)
+if tail is None or "super.hurt(" not in tail.group(1):
+    raise RuntimeError("Life Guardian hurt() final damage path changed")
+if "FELL_OUT_OF_WORLD" in tail.group(1):
+    body=body[:tail.start()]+"return super.hurt(pSource,pAmount);"+body[tail.end():]
+elif not re.fullmatch(r"super\.hurt\(\s*pSource\s*,\s*pAmount\s*\)",tail.group(1).strip()):
+    raise RuntimeError("Life Guardian unexpected final hurt expression "+repr(tail.group(1)))
+# Existing boss minions absorb damage while still alive. No free protection
+# once the last minion is gone; administrative out-of-world bypass remains.
+if "minions.stream().anyMatch(" in body:
+    if "FELL_OUT_OF_WORLD" not in body:
+        raise RuntimeError("Life Guardian pre-existing minion guard lacks bypass")
+    print("Life Guardian existing minion protection retained")
+else:
+    guard="""
+        // Summoned living minions protect the boss from ordinary damage.
         if(!pSource.is(DamageTypes.FELL_OUT_OF_WORLD)
             && minions.stream().anyMatch(e->e!=null && e.isAlive() && !e.isRemoved()))
             return false;
-        return super.hurt(pSource,pAmount);"""
-if s.count(old)!=1:raise RuntimeError("Life invulnerable upstream condition moved")
-s=s.replace(old,new,1)
+"""
+    body=guard+body
+s=s[:opening+1]+body+s[closing:]
 old="""        if (!level().isClientSide()) {
             minions.removeIf(Objects::isNull);"""
 new="""        if (!level().isClientSide()) {
