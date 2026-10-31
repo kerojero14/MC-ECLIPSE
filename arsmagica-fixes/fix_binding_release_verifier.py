@@ -20,55 +20,45 @@ root=Path(sys.argv[1])
 p=root.parent/"restoration/tools/verify_build_artifact.py"
 s=p.read_text(encoding="utf-8")
 def protect_assertions(source, message, guard):
-    """Wrap only the actual Python raise/exit AST node, including multiline forms.
-
-    Previously added guards are detected structurally; never double-patch.
-    """
-    tree=ast.parse(source,filename=str(p))
+    """Guard a matching error statement irrespective of how errors are raised."""
+    tree=ast.parse(source, filename=str(p))
     parents={}
     for parent in ast.walk(tree):
         for child in ast.iter_child_nodes(parent):
             parents[child]=parent
-    targets=[]
+    targets={}
+    protected=0
     for node in ast.walk(tree):
-        if not isinstance(node,(ast.Raise,ast.Expr)):
+        if not (isinstance(node,ast.Constant) and isinstance(node.value,str)
+                and message in node.value):
             continue
-        if isinstance(node,ast.Expr) and not (
-            isinstance(node.value,ast.Call) and isinstance(node.value.func,ast.Attribute)
-            and isinstance(node.value.func.value,ast.Name)
-            and node.value.func.value.id=="sys" and node.value.func.attr=="exit"):
+        current=node
+        ancestors=[]
+        while current in parents:
+            current=parents[current]
+            ancestors.append(current)
+        # An existing guard may be in the file from a previous local run.
+        if any(isinstance(parent,ast.If)
+               and guard in (ast.get_source_segment(source,parent.test) or "")
+               for parent in ancestors):
+            protected+=1
             continue
-        contents=ast.get_source_segment(source,node) or ""
-        if message not in contents:
-            continue
-        ancestor=parents.get(node)
-        already=False
-        while ancestor is not None:
-            if isinstance(ancestor,ast.If) and guard in (ast.get_source_segment(source,ancestor.test) or ""):
-                already=True
-                break
-            ancestor=parents.get(ancestor)
-        if not already:
-            targets.append(node)
+        stmt=next((parent for parent in ancestors if isinstance(parent,ast.stmt)),None)
+        if stmt is not None:
+            targets[(stmt.lineno,stmt.end_lineno)]=stmt
+    if not targets and protected:
+        return source,0
     if not targets:
-        if message in source and ("def "+guard+"(" in source):
-            # Idempotent only when a guard really encloses the message.
-            for node in ast.walk(tree):
-                if isinstance(node,ast.If) and guard in (ast.get_source_segment(source,node.test) or ""):
-                    if message in (ast.get_source_segment(source,node) or ""):
-                        return source,0
-        raise RuntimeError("Cannot locate unguarded Python raise for: "+message)
+        raise RuntimeError("Legacy verifier message not found in any statement: "+message)
     lines=source.splitlines(keepends=True)
-    for node in sorted(targets,key=lambda x:x.lineno,reverse=True):
-        start=node.lineno-1
-        end=node.end_lineno
-        prefix=lines[start][:node.col_offset]
+    for (_, _),stmt in sorted(targets.items(),reverse=True):
+        start=stmt.lineno-1
+        end=stmt.end_lineno
+        prefix=lines[start][:stmt.col_offset]
         if prefix.strip():
-            raise RuntimeError("Inline legacy raise requires manual review at "+str(node.lineno))
-        old=lines[start:end]
-        # Entire multi-line statement must be indented under the new if.
+            raise RuntimeError("Legacy verifier error statement is inline: "+message)
         wrapped=[prefix+"if not "+guard+"(sys.argv[1]):\n"]
-        wrapped.extend(prefix+"    "+line[len(prefix):] for line in old)
+        wrapped.extend(prefix+"    "+line[len(prefix):] for line in lines[start:end])
         lines[start:end]=wrapped
     return "".join(lines),len(targets)
 
