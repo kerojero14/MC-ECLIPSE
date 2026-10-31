@@ -29,7 +29,10 @@ focus={
 }
 for name,(pattern,key) in focus.items():
     p=resources/"recipes"/(name+".json")
-    if p.exists():raise RuntimeError("Original Focus recipe collision "+name)
+    if p.exists():
+        previous=json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(previous,dict):raise RuntimeError("Invalid preexisting Focus recipe "+name)
+        print("Replacing baseline Focus recipe with audited original grid:",name)
     p.parent.mkdir(parents=True,exist_ok=True)
     obj={"type":"minecraft:crafting_shaped","pattern":pattern,
          "key":{k:{"item":v} for k,v in key.items()},
@@ -38,7 +41,10 @@ for name,(pattern,key) in focus.items():
 asset=root/"src/main/resources/assets/arsmagicalegacy"
 for name in names:
     model=asset/"models/item"/(name+".json")
-    if model.exists():raise RuntimeError("Original Focus model already exists "+name)
+    if model.exists():
+        previous=json.loads(model.read_text(encoding="utf-8"))
+        if not isinstance(previous,dict):raise RuntimeError("Invalid preexisting Focus item model "+name)
+        print("Replacing baseline Focus model:",name)
     model.parent.mkdir(parents=True,exist_ok=True)
     # This fallback is playable; original 1.10.2 PNG art added in a
     # separate real-texture overlay, do not misrepresent the fallback.
@@ -53,8 +59,7 @@ for name in names:
         p=asset/"lang"/(lng+".json")
         data=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
         key="item.arsmagicalegacy."+name
-        if key in data:raise RuntimeError("Focus locale already exists "+key)
-        data[key]=display
+        if key not in data:data[key]=display
         p.write_text(json.dumps(data,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
 def item(i):return {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":{"item":i}}
 def tag(t):return {"type":"arsmagicalegacy:ingredient","count":1,"ingredient":{"tag":"arsmagicalegacy:"+t}}
