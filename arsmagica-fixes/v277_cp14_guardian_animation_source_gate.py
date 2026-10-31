@@ -26,9 +26,20 @@ def scan(bones,valid,desc):
    raise RuntimeError(desc+" declares bone without real animation "+name)
   for key,frames in options.items():
    if key not in ("rotation","position","scale"):continue
-   for frame,tween in frames.items():
-    if not all(math.isfinite(float(x)) for x in tween["vector"]):
-     raise RuntimeError(desc+" contains NaN/Infinity")
+   # GeckoLib 1.20.1 accepts both static bone vectors and
+   # timestamp-indexed dictionaries containing a vector.
+   if isinstance(frames,dict) and "vector" in frames:
+    values=[frames["vector"]]
+   elif isinstance(frames,(list,tuple)):
+    values=[frames]
+   elif isinstance(frames,dict):
+    values=[item["vector"] if isinstance(item,dict) else item
+            for item in frames.values()]
+   else:raise RuntimeError(desc+" unsupported Geckolib value "+repr(frames))
+   for vector in values:
+    if not isinstance(vector,(list,tuple)) or len(vector)!=3 or not all(
+       math.isfinite(float(x)) for x in vector):
+     raise RuntimeError(desc+" invalid/nonfinite vector")
 for name in names:
  prefix=name+"_guardian"
  path=assets/"animations"/(prefix+".animation.json")
