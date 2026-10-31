@@ -36,7 +36,7 @@ file.parent.mkdir(parents=True,exist_ok=True)
 file.write_text(r"""package com.github.minecraftschurlimods.arsmagicalegacy.common.block.crystal;
 
 import com.github.minecraftschurlimods.arsmagicalegacy.common.block.flicker.FlickerHabitatBlockEntity;
-import com.github.minecraftschurlimods.arsmagicalegacy.common.block.flicker.EtheriumNetwork;
+import com.github.minecraftschurlimods.arsmagicalegacy.common.block.mana.EtheriumNetwork;
 import com.github.minecraftschurlimods.arsmagicalegacy.common.block.flicker.EclipseFlickerExtraOperators;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
