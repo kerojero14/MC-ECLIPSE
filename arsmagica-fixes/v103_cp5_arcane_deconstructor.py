@@ -48,10 +48,10 @@ entity=transform(entity,"public static final int ETHERIUM_COST_TOTAL=5000; // 12
 entity=transform(entity,'    private static final String PROGRESS="cp5_refiner_progress";',
                  '    private static final String PROGRESS="cp5_deconstructor_progress";\n'
                  '    private static final String FRACTION="cp5_deconstructor_fraction";\n'
-                 '    private int powerRemainderMilli=0;
-    private ItemStack lastRecipeInput=ItemStack.EMPTY;
-    private List<ItemStack> cachedReturn=List.of();
-    private net.minecraft.world.item.crafting.RecipeManager lastRecipeManager=null;', "NBT")
+                 '    private int powerRemainderMilli=0;\n'
+                 '    private ItemStack lastRecipeInput=ItemStack.EMPTY;\n'
+                 '    private List<ItemStack> cachedReturn=List.of();\n'
+                 '    private net.minecraft.world.item.crafting.RecipeManager lastRecipeManager=null;', "NBT")
 entity=transform(entity,"if(slot<INPUTS && !ItemStack.isSameItemSameTags(previous,value))progress=0;",
                  "if(slot==0 && !ItemStack.isSameItemSameTags(previous,value))progress=0;","input reset")
 entity=transform(entity,"import com.github.minecraftschurlimods.arsmagicalegacy.common.init.AMBlockEntities;",
