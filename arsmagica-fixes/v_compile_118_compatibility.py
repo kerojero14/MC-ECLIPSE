@@ -95,7 +95,7 @@ def restore_receptacle_screen():
     pat=re.compile(r'(MenuScreens\.register\(AMMenuTypes\.KEYSTONE_LOCKABLE\.get\(\),\s*)([^;]+)(;)')
     m=pat.search(s)
     if not m:raise RuntimeError("CP118 missing KEYSTONE_LOCKABLE menu registration")
-    replacement=m.group(1)+"com.github.minecraftschurlimods.arsmagicalegacy.client.gui.EclipseKeystoneReceptacleLockScreen::new"+m.group(3)
+    replacement=m.group(1)+"com.github.minecraftschurlimods.arsmagicalegacy.client.gui.EclipseKeystoneReceptacleLockScreen::new)"+m.group(3)
     s=s[:m.start()]+replacement+s[m.end():]
     p.write_text(s,encoding="utf-8")
 restore_receptacle_screen()
