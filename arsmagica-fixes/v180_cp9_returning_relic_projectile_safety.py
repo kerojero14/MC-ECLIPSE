@@ -15,37 +15,29 @@ src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/e
 for name in ("NatureScythe","WintersGrasp"):
  p=src/(name+".java")
  s=p.read_text(encoding="utf-8")
+ # Prior restoration layers can rewrite the owner-loss branch, so an
+ # exact multiline text match is unsafe. Insert one defensive early guard
+ # at the tick entry, preserving all pre-existing hit/return behavior.
  old="""    @Override
     public void tick() {
 """
  if s.count(old)!=1:raise RuntimeError("CP9 projectile tick drift "+name)
- s=s.replace(old,"""    @Override
+ new="""    @Override
     public void tick() {
-        super.tick(); // increments actual Entity.tickCount and lifecycle
-""",1)
- if name=="NatureScythe":
-    old="""        if (getOwner() == null) {
-            remove(RemovalReason.KILLED);
-            return;
-        }"""
- else:
-    old="""        if (getOwner() == null || getOwner().isDeadOrDying()) {
-            remove(RemovalReason.KILLED);
-            return;
-        }"""
- new="""        LivingEntity holder=getOwner();
-        if(holder==null || holder.isDeadOrDying()){
-            // Never silently erase a rare real Guardian weapon when the
-            // owner disconnects, teleports away or dies before return.
+        super.tick(); // advances real Entity tickCount and lifecycle
+        // Returning relics must not vanish when their owner dies, unloads
+        // or changes dimension. The item is materialized exactly once
+        // on the server, followed immediately by projectile removal.
+        if(getOwner()==null || getOwner().isDeadOrDying()){
             if(!level().isClientSide() && !getStack().isEmpty()){
                 ItemEntity dropped=new ItemEntity(level(),
-                     getX(),getY(),getZ(),getStack().copy());
+                    getX(),getY(),getZ(),getStack().copy());
                 level().addFreshEntity(dropped);
             }
             remove(RemovalReason.KILLED);
             return;
-        }"""
- if s.count(old)!=1:raise RuntimeError("CP9 owner-return drift "+name)
+        }
+"""
  s=s.replace(old,new,1)
  p.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";s=props.read_text(encoding="utf-8")
