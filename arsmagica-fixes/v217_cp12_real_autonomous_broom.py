@@ -490,10 +490,11 @@ for item_id,symbol in (("air_sled","AIR_SLED"),("magic_broom","MAGIC_BROOM")):
                  else "EclipseMagicBroomItem")
   typed=[i for i in matches if expected_type in
          (lines[i-1]+lines[i] if i>0 else lines[i])]
-  if len(typed)!=1:
-   raise RuntimeError("CP12 expected exactly one typed item registration "+
-                      item_id+"; found "+str(len(typed)))
-  keep=typed[0]
+  if not typed:
+   raise RuntimeError("CP12 missing functional typed item registration "+item_id)
+  # Multiple restoration layers can register the SAME functional class.
+  # Keep the latest declaration; discard earlier duplicate fields.
+  keep=typed[-1]
   for i in reversed([i for i in matches if i!=keep]):
    # Remove the declaration and its preceding type-only line if needed.
    if i>0 and lines[i-1].lstrip().startswith("RegistryObject<") and (
