@@ -95,16 +95,41 @@ patch("common/entity/WaterGuardian.java",
       "        goalSelector.addGoal(1, new SpinGoal<>(this));",
       "        goalSelector.addGoal(0, new EclipseWaterUberSpinGoal(this));\n"
       "        goalSelector.addGoal(1, new SpinGoal<>(this));")
-patch("common/entity/WaterGuardian.java",
-      """        if (isClone() && master != null) {
-            master.clearClones();
-            return false;""",
-      """        if (isClone() && master != null) {
-            // Old source calls enableUberAttack() on the master when
-            // a clone is struck; don't lose that entire phase.
+# Earlier CP layers can restructure the clone-damage branch. Prime the
+# master's special spin at the unique hurt() entry, before the original
+# clone clean-up logic executes. Do not replace that clean-up or the
+# master's lightning/drowning damage branches.
+import re
+p=src/"common/entity/WaterGuardian.java"
+s=p.read_text(encoding="utf-8")
+hurt=re.compile(r"public\s+boolean\s+hurt\s*\(\s*DamageSource\s+pSource\s*,\s*float\s+pAmount\s*\)\s*\{")
+hits=list(hurt.finditer(s))
+if len(hits)!=1:
+    raise RuntimeError("CP9 WaterGuardian hurt() signature missing or ambiguous")
+start=hits[0].end()
+depth=1
+end=None
+for i in range(start,len(s)):
+    if s[i]=="{":depth+=1
+    elif s[i]=="}":
+        depth-=1
+        if depth==0:
+            end=i
+            break
+if end is None:raise RuntimeError("CP9 WaterGuardian hurt() braces unbalanced")
+body=s[start:end]
+if "master.primeUberSpin();" in body:
+    raise RuntimeError("CP9 clone-to-master spin already patched")
+if "master.clearClones()" not in body:
+    raise RuntimeError("CP9 clone damage cleanup absent; cannot safely install spin")
+guard="""
+        // The historical clone hit primes a real special attack on its
+        // master. Keep the pre-existing clone destruction and damage logic.
+        if(!level().isClientSide() && isClone() && master!=null)
             master.primeUberSpin();
-            master.clearClones();
-            return false;""")
+"""
+s=s[:start]+guard+s[start:]
+p.write_text(s,encoding="utf-8")
 patch("common/entity/ai/CloneGoal.java",
       """    public void perform() {
         boss.setClones(spawnClone(), spawnClone());
