@@ -1488,6 +1488,14 @@ jobs:
           python3 arsmagica-fixes/v288_cp2_invalid_spell_modifier_guard.py arsmagica-upstream
           python3 arsmagica-fixes/v289_cp1_cp2_regression_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/v290_cp1_cp2_safety_source_gate.py arsmagica-upstream
+          # Paket 2 – CP3 + CP9 v2.91-v2.94: after CP12 and CP14,
+          # historical recipe integrity, Water Guardian NBT clone reload,
+          # all ten genuine rare loot tables. GameTests defined only.
+          python3 -m py_compile arsmagica-fixes/v291_cp3_recipe_integrity_gate.py arsmagica-fixes/v292_cp9_water_clone_master_reload.py arsmagica-fixes/v293_cp9_guardian_reload_gametests.py arsmagica-fixes/v294_cp3_cp9_paket2_source_gate.py
+          python3 arsmagica-fixes/v291_cp3_recipe_integrity_gate.py arsmagica-upstream
+          python3 arsmagica-fixes/v292_cp9_water_clone_master_reload.py arsmagica-upstream
+          python3 arsmagica-fixes/v293_cp9_guardian_reload_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v294_cp3_cp9_paket2_source_gate.py arsmagica-upstream
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1670,6 +1678,8 @@ jobs:
             arsmagica-upstream/cp14_v285_complete_original_sounds_evidence.json
             arsmagica-upstream/cp14_v286_final_audio_source_evidence.json
             arsmagica-upstream/cp1_cp2_v290_safety_source_evidence.json
+            arsmagica-upstream/cp3_v291_recipe_integrity_evidence.json
+            arsmagica-upstream/cp3_cp9_v294_paket2_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
