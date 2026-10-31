@@ -113,20 +113,38 @@ patch("common/entity/FireGuardian.java",
                 if(p.isAlive() && distanceToSqr(p) < 9)
                     p.hurt(damageSources().onFire(), 2f);
             }""")
-patch("common/entity/FireGuardian.java",
-      """        } else if (pSource.is(DamageTypeTags.IS_FREEZING)) {
-            return false;
-        }
-        return super.hurt(pSource, pAmount);""",
-      """        } else if (pSource.is(DamageTypeTags.IS_FREEZING)) {
-            return false;
-        } else if (pSource.is(DamageTypeTags.IS_FIRE)) {
-            // Original Fire Guardian heals when subjected to fire damage,
-            // not just vanilla immunity to damage.
+# Insert at the method entry instead of requiring the original upstream
+# freezing/return block verbatim: earlier restoration overlays have already
+# modified that method. Keep their drowning/freezing and other logic intact.
+fire=src/"common/entity/FireGuardian.java"
+body=fire.read_text(encoding="utf-8")
+import re
+method=re.compile(r"(public\s+boolean\s+hurt\s*\(\s*DamageSource\s+pSource\s*,\s*float\s+pAmount\s*\)\s*\{)")
+found=list(method.finditer(body))
+if len(found)!=1:
+    raise RuntimeError("CP9 FireGuardian hurt method missing or ambiguous")
+# Ensure no existing fire-specific healing guard in the method, or we might
+# double-heal. Use the start of the following method as the upper boundary.
+section=body[found[0].end():]
+following=section.find("    @Override")
+if following<0:
+    raise RuntimeError("CP9 unexpected FireGuardian hurt method boundary")
+hurt_body=section[:following]
+if "pSource.is(DamageTypeTags.IS_FIRE)" in hurt_body:
+    if "heal(pAmount)" not in hurt_body:
+        raise RuntimeError("CP9 pre-existing FireGuardian fire handling differs")
+    print("CP9 existing FireGuardian fire healing already present")
+else:
+    insertion=("""
+        // Historical Fire Guardian converts direct fire damage into healing.
+        // Do not suppress the existing drowning/freezing and other checks.
+        if(pSource.is(DamageTypeTags.IS_FIRE)){
             if(!level().isClientSide())heal(pAmount);
             return false;
         }
-        return super.hurt(pSource, pAmount);""")
+""")
+    body=body[:found[0].end()]+insertion+body[found[0].end():]
+    fire.write_text(body,encoding="utf-8")
 patch("common/entity/FireGuardian.java",
       """                createActionAnimationController("fire_guardian", "cast", Action.LONG_CAST)""",
       """                createActionAnimationController("fire_guardian", "cast", Action.LONG_CAST),
