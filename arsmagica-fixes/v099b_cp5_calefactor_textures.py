@@ -31,7 +31,11 @@ for rel,(expected,encoded) in data.items():
     if hashlib.sha256(png).hexdigest()!=expected:
         raise RuntimeError("Original Calefactor crop hash mismatch "+rel)
     file=dest/rel
-    if file.exists():raise RuntimeError("Calefactor texture collision "+rel)
+    if file.exists():
+        prior=file.read_bytes()
+        if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
+            raise RuntimeError("Existing Calefactor texture is not PNG "+rel)
+        if prior!=png:print("Replacing Calefactor baseline texture with verified original:",rel)
     file.parent.mkdir(parents=True,exist_ok=True)
     file.write_bytes(png)
 
@@ -41,12 +45,20 @@ focus=base64.b64decode(source,validate=True)
 if hashlib.sha256(focus).hexdigest()!="2e4c65922386680171844af1a5129c316dba474916bf84fbcebe5bff36e3edbc":
     raise RuntimeError("Original Charge Focus 1.10.2 sprite checksum mismatch")
 p=dest/"item/charge_focus.png"
-if p.exists():raise RuntimeError("Charge Focus original sprite already exists")
+if p.exists():
+    prior=p.read_bytes()
+    if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
+        raise RuntimeError("Existing Charge Focus sprite is not PNG")
+    if prior!=focus:print("Replacing Charge Focus baseline sprite with verified original")
 p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(focus)
 atlas=base64.b64decode((base/"original_block_calefactor_64x32.b64").read_text().strip(),validate=True)
 if hashlib.sha256(atlas).hexdigest()!="47585b2ae38168333afd0a4645ba464603e8e7e7df80afb64c309fe43aa967a4":
     raise RuntimeError("Original full Calefactor block atlas checksum mismatch")
 p=dest/"block/calefactor_original_atlas.png"
-if p.exists():raise RuntimeError("Original Calefactor atlas already exists")
+if p.exists():
+    prior=p.read_bytes()
+    if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
+        raise RuntimeError("Existing Calefactor atlas is not PNG")
+    if prior!=atlas:print("Replacing Calefactor atlas with verified original")
 p.write_bytes(atlas)
 print("PASS CP5 v0.99b four lossless original Calefactor faces + full atlas + Charge Focus sprite")
