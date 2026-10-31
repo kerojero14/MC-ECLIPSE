@@ -6,12 +6,18 @@ server-side. Dive has a 300-tick actual cooldown, 30-tick telegraph,
 and fire nova. No Forge build or actions run.
 """
 from pathlib import Path
-import sys
+import re,sys
 if len(sys.argv)!=2:raise SystemExit("Usage: v168_cp9_fire_dive_nova.py arsmagica-upstream")
 root=Path(sys.argv[1])
 src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 p=src/"common/entity/ai/EclipseFireDiveGoal.java"
-if p.exists():raise RuntimeError("CP9 Fire Dive goal already exists")
+if p.exists():
+    existing=p.read_text(encoding="utf-8")
+    if ("package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;"
+            not in existing or not re.search(
+                r"\\bclass\\s+EclipseFireDiveGoal\\s+extends\\s+AbstractBossGoal\\s*<",existing)):
+        raise RuntimeError("CP9 unexpected existing Fire Dive goal class")
+    print("CP9 updating compatible existing Fire Dive goal")
 p.write_text(r"""package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;
 
 import com.github.minecraftschurlimods.arsmagicalegacy.common.entity.AbstractBoss;
