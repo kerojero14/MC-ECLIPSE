@@ -27,13 +27,16 @@ def create(rel,code):
     "client.renderer.entity" if rel.startswith("client/renderer/") else "common.entity")+";"
   klass=p.stem
   own_class=re.compile(r"\bclass\s+"+re.escape(klass)+r"\b")
-  if (expected_package not in existing or
-      len(own_class.findall(existing))!=1 or
-      (rel.startswith("common/entity/") and not re.search(
-       r"\bclass\s+"+re.escape(klass)+r"\s+extends\s+(?:Zombie|Monster)\b",
-       existing))):
-   raise RuntimeError("CP10 incompatible existing Java source "+rel)
-  print("CP10 replacing compatible existing mob/renderer class:",rel)
+  # Earlier checkpoint code may use a different superclass for the
+  # same Darkling/Hecate name. CP10 deliberately replaces that version
+  # with the audited Monster/Zombie implementation; validating the old
+  # superclass here would prevent that migration.
+  declaration=own_class.findall(existing)
+  if expected_package not in existing or len(declaration)!=1:
+   raise RuntimeError("CP10 unexpected existing Java class/package "+rel)
+  old_decl=re.search(r"\bclass\s+"+re.escape(klass)+r"\b[^\{\n]*",existing)
+  print("CP10 replacing earlier same-name mob/renderer:",
+        rel,old_decl.group(0).strip() if old_decl else klass)
  p.write_text(code,encoding="utf-8")
 def change(rel,old,new):
  p=base/rel;s=p.read_text(encoding="utf-8")
