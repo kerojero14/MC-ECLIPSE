@@ -32,6 +32,21 @@ new=(indent+"if not _cp15_modern_binding_stage_valid(sys.argv[1]):\n"
 if s.count(line)!=1:
     raise RuntimeError("Legacy verifier assertion line not unique")
 s=s.replace(line,new,1)
+# The same v0.36 audit predates the CP9 three-pool Guardian loot
+# layout. Accept it only after verifying distinct essence and orb pools
+# inside the real built mod JAR, including their historical conditions.
+water_needle="Guardian water has no separate original essence / Infinity Orb pools"
+water_matches=[line for line in s.splitlines(keepends=True) if water_needle in line]
+if len(water_matches)!=1:
+    raise RuntimeError("Cannot find exactly one Water Guardian assertion")
+water_line=water_matches[0]
+if not re.search(r'\braise\s+(?:SystemExit|RuntimeError|ValueError)\s*\(|\bsys\\.exit\s*\(',water_line):
+    raise RuntimeError("Unexpected Water Guardian assertion syntax: "+water_line.strip())
+water_indent=water_line[:len(water_line)-len(water_line.lstrip())]
+s=s.replace(water_line,
+    water_indent+"if not _cp15_water_guardian_loot_valid(sys.argv[1]):\n"+
+    water_indent+"    "+water_line.lstrip(),1)
+
 helper=r'''
 def _cp15_modern_binding_stage_valid(build_path):
     """Check seven original Binding stages in the ACTUAL compiled candidate JAR.
@@ -88,6 +103,61 @@ def _cp15_modern_binding_stage_valid(build_path):
         return False
 
 '''
+
+water_helper=r'''
+def _cp15_water_guardian_loot_valid(build_path):
+    """Verify independent original essence and blue Infinity Orb loot pools."""
+    import json as _json
+    import zipfile as _zip
+    from pathlib import Path as _Path
+    try:
+        jar_dir=_Path(build_path)
+        jars=[p for p in jar_dir.glob("arsmagicalegacy-*.jar")
+              if not any(x in p.name for x in
+                   ("sources","javadoc","-api","-deobf","-slim"))]
+        if len(jars)!=1:
+            return False
+        with _zip.ZipFile(jars[0]) as archive:
+            name="data/arsmagicalegacy/loot_tables/entities/water_guardian.json"
+            if name not in archive.namelist():
+                return False
+            pools=_json.loads(archive.read(name)).get("pools",[])
+            if len(pools)<3:
+                return False
+            def matching(item):
+                return [(pool,entry) for pool in pools
+                        for entry in pool.get("entries",[])
+                        if entry.get("type")=="minecraft:item"
+                        and entry.get("name")=="arsmagicalegacy:"+item]
+            essences=matching("affinity_essence")
+            orbs=matching("infinity_orb")
+            if len(essences)!=1 or len(orbs)!=1:
+                return False
+            essence_pool,essence=essences[0]
+            orb_pool,orb=orbs[0]
+            if essence_pool is orb_pool:
+                return False
+            funcs=essence.get("functions",[])
+            if not any(x.get("function")=="minecraft:set_nbt" and
+                       "water" in x.get("tag","") for x in funcs):
+                return False
+            if not any(x.get("function")=="minecraft:set_count" and
+                       x.get("count")=={"type":"minecraft:uniform","min":0,"max":3}
+                       for x in funcs):
+                return False
+            if not any(x.get("condition")=="minecraft:killed_by_player"
+                       for x in orb_pool.get("conditions",[])):
+                return False
+            expected=_json.dumps({"arsmagicalegacy:skill_point":"arsmagicalegacy:blue"},
+                                 separators=(",",":"))
+            return any(x.get("function")=="minecraft:set_nbt"
+                       and x.get("tag")==expected
+                       for x in orb.get("functions",[]))
+    except (OSError,ValueError,KeyError,TypeError,_zip.BadZipFile):
+        return False
+
+'''
+helper+=water_helper
 # This older verifier executes its checks at module top level and has no
 # function declarations. Insert after the module docstring and import block,
 # ahead of the first executable statement, preserving __future__ imports.
