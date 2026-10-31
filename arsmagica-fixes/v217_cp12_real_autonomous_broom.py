@@ -297,7 +297,7 @@ public final class EclipseMagicBroom extends PathfinderMob {
     }
     @Override public boolean causeFallDamage(float fallDistance,float mult,
                                               DamageSource damage){return false;}
-    @Override protected void addAdditionalSaveData(CompoundTag tag){
+    @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);
         if(chestPos!=null)tag.putLong("cp12ChestPos",chestPos.asLong());
         if(owner!=null)tag.putUUID("cp12Owner",owner);
@@ -311,7 +311,7 @@ public final class EclipseMagicBroom extends PathfinderMob {
         }
         tag.put("cp12BroomInventory",stacks);
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){
+    @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);
         chestPos=tag.contains("cp12ChestPos",Tag.TAG_LONG)
            ?BlockPos.of(tag.getLong("cp12ChestPos")):null;
