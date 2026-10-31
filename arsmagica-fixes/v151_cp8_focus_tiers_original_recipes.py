@@ -19,7 +19,12 @@ def patch(rel,old,new):
     path.write_text(body.replace(old,new,1),encoding="utf-8")
 
 item=java/"common/item/EclipseFocusItem.java"
-if item.exists():raise RuntimeError("CP8 Focus class already exists")
+if item.exists():
+    previous=item.read_text(encoding="utf-8")
+    if ("package com.github.minecraftschurlimods.arsmagicalegacy.common.item;"
+            not in previous or "class EclipseFocusItem" not in previous):
+        raise RuntimeError("Unexpected existing CP8 Focus class content")
+    print("Updating pre-existing EclipseFocusItem with CP8 tier implementation")
 item.write_text(r"""package com.github.minecraftschurlimods.arsmagicalegacy.common.item;
 
 import net.minecraft.world.item.Item;
