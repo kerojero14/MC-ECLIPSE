@@ -137,6 +137,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.TransientCraftingContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -255,7 +256,7 @@ public final class EclipseMagiciansWorkbenchBlockEntity extends BaseContainerBlo
                 return ItemStack.EMPTY;
             }
         };
-        CraftingContainer matrix=new CraftingContainer(owner,size,size);
+        CraftingContainer matrix=new TransientCraftingContainer(owner,size,size);
         int offset=grid*9;
         for(int y=0;y<size;y++)for(int x=0;x<size;x++)
             matrix.setItem(y*size+x,contents.get(offset+y*3+x).copy());
