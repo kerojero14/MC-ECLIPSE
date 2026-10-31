@@ -26,7 +26,17 @@ def transform(txt,old,new,label):
         raise RuntimeError(f"CP5 Deconstructor source drift {label} ({txt.count(old)} matches)")
     return txt.replace(old,new,1)
 def put(path,body):
-    if path.exists():raise RuntimeError("CP5 duplicate "+str(path))
+    if path.exists():
+        if path.suffix!=".json":
+            raise RuntimeError("CP5 duplicate Java source "+str(path))
+        try:
+            current=json.loads(path.read_text(encoding="utf-8"))
+            replacement=json.loads(body)
+        except (OSError,UnicodeError,json.JSONDecodeError) as exc:
+            raise RuntimeError("Invalid pre-existing Deconstructor JSON "+str(path)) from exc
+        if not isinstance(current,dict) or not isinstance(replacement,dict):
+            raise RuntimeError("Non-object Deconstructor resource "+str(path))
+        print("Replacing existing Deconstructor resource:",path)
     path.parent.mkdir(parents=True,exist_ok=True)
     path.write_text(body,encoding="utf-8")
 def edit(path,old,new):
@@ -269,6 +279,18 @@ add("common/init/AMBlocks.java",
 add("common/init/AMBlocks.java",
     '    RegistryObject<EclipseArmorImbuerBlock> ARMOR_IMBUER = BLOCKS.register("armor_imbuer", EclipseArmorImbuerBlock::new);',
     '    RegistryObject<EclipseArcaneDeconstructorBlock> ARCANE_DECONSTRUCTOR = BLOCKS.register("arcane_deconstructor", EclipseArcaneDeconstructorBlock::new);')
+# Earlier CP5 overlays can leave duplicate identical item declarations.
+# Deduplicate only the exact Armor Imbuer registration (not a generic substring).
+item_path=src/"common/init/AMItems.java"
+item_lines=item_path.read_text(encoding="utf-8").splitlines(keepends=True)
+imbuer_line='    RegistryObject<BlockItem> ARMOR_IMBUER = registerBlockItem64(AMBlocks.ARMOR_IMBUER);'
+matches=[i for i,line in enumerate(item_lines) if line.rstrip("\r\n")==imbuer_line]
+if len(matches)==2:
+    del item_lines[matches[1]]
+    item_path.write_text("".join(item_lines),encoding="utf-8")
+    print("Removed duplicate Armor Imbuer item registration")
+elif len(matches)!=1:
+    raise RuntimeError("Unexpected exact Armor Imbuer item registrations: "+str(len(matches)))
 add("common/init/AMItems.java",
     '    RegistryObject<BlockItem> ARMOR_IMBUER = registerBlockItem64(AMBlocks.ARMOR_IMBUER);',
     '    RegistryObject<BlockItem> ARCANE_DECONSTRUCTOR = registerBlockItem64(AMBlocks.ARCANE_DECONSTRUCTOR);')
