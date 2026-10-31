@@ -36,7 +36,9 @@ def biome_mods():
 biomes=biome_mods()
 checks={
  "seven_real_unique_registry_ids":all(
-     entities.count('ENTITY_TYPES.register("'+id+'"')==1 for id in ids),
+     len(__import__("re").findall(
+         r'ENTITY_TYPES\.register\(\s*"'+id+r'"',entities))==1
+     for id in ids),
  "hecate_zombie_actual_hard_invisibility_and_sun":
      "extends Zombie" in hecate and "Difficulty.HARD" in hecate
      and "MobEffects.INVISIBILITY,60,2" in hecate
@@ -122,6 +124,11 @@ report={
 }
 (root/"cp10_v190_source_evidence.json").write_text(
      json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf-8")
+if not checks["seven_real_unique_registry_ids"]:
+    import re
+    print("CP10 registry id counts:",
+          {id:len(re.findall(r'ENTITY_TYPES\.register\(\s*"'+id+r'"',entities))
+           for id in ids})
 bad=[k for k,v in checks.items() if not v]
 if bad:raise SystemExit("CP10 v1.90 static source gate FAILED: "+", ".join(bad))
 print("CP10 v1.90 SOURCE gate passes (if actually run); six GameTests defined, ZERO executed, no Forge build.")
