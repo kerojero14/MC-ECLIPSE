@@ -168,11 +168,11 @@ public final class EclipseFlickerEntity extends AmbientCreature {
         if(EclipseFlickerAffinity.valid(affinity))
             entityData.set(TYPE,affinity);
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag){
+    @Override public void addAdditionalSaveData(CompoundTag tag){
         super.addAdditionalSaveData(tag);
         tag.putString("flickerType",getFlickerAffinity());
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag){
+    @Override public void readAdditionalSaveData(CompoundTag tag){
         super.readAdditionalSaveData(tag);
         setFlickerAffinity(tag.getString("flickerType"));
     }
