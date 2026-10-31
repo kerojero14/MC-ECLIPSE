@@ -88,12 +88,22 @@ def _cp15_modern_binding_stage_valid(build_path):
         return False
 
 '''
-# Insert after the import block, before the first top-level function so
-# helper is defined by the time the verifier runs its __main__ block.
-m=re.search(r'(?m)^def [A-Za-z_]\w*\(',s)
-if not m:
-    raise RuntimeError("Legacy verifier has no top-level functions")
-s=s[:m.start()]+helper+s[m.start():]
+# This older verifier executes its checks at module top level and has no
+# function declarations. Insert after the module docstring and import block,
+# ahead of the first executable statement, preserving __future__ imports.
+tree=ast.parse(s,filename=str(p))
+nodes=tree.body
+offset=0
+if nodes and isinstance(nodes[0],ast.Expr) and isinstance(nodes[0].value,ast.Constant) and isinstance(nodes[0].value.value,str):
+    offset=1
+while offset<len(nodes) and isinstance(nodes[offset],(ast.Import,ast.ImportFrom)):
+    offset+=1
+if offset==0:
+    raise RuntimeError("Legacy verifier has neither imports nor module docstring")
+lines=s.splitlines(keepends=True)
+insertion=nodes[offset-1].end_lineno
+lines.insert(insertion,helper)
+s="".join(lines)
 ast.parse(s,filename=str(p))
 p.write_text(s,encoding="utf-8")
 print("CP15: legacy Binding verifier now additionally accepts strictly checked seven-stage tag recipe in compiled JAR")
