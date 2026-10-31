@@ -17,7 +17,7 @@ import sys
 if len(sys.argv)!=2:
     raise SystemExit("Usage: fix_binding_release_verifier.py arsmagica-upstream")
 root=Path(sys.argv[1])
-p=root/"restoration/tools/verify_build_artifact.py"
+p=root.parent/"restoration/tools/verify_build_artifact.py"
 s=p.read_text(encoding="utf-8")
 needle="Binding recipe missing exactly one stateful catalyst stage"
 matching=[line for line in s.splitlines(keepends=True) if needle in line]
