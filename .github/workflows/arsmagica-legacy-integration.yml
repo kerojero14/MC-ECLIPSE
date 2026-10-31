@@ -1678,6 +1678,40 @@ jobs:
           for name in same + overridden:
               print('  deduplicated:', name)
           PY
+          # Consolidate duplicate registry fields created by independent
+          # restoration overlays. Keep the latest implementation of each
+          # same-named field, preserving the stable registry identifier.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          base=Path('arsmagica-upstream/src/main/java/com/github/minecraftschurlimods/arsmagicalegacy/common/init')
+          targets={
+            'AMBlocks.java':'''CALEFACTOR ESSENCE_REFINER ARCANE_RECONSTRUCTOR ARCANE_DECONSTRUCTOR ARMOR_IMBUER MANA_BATTERY ESSENCE_CONDUIT''',
+            'AMBlockEntities.java':'''CALEFACTOR ESSENCE_REFINER ARCANE_RECONSTRUCTOR ARCANE_DECONSTRUCTOR ARMOR_IMBUER MANA_BATTERY ESSENCE_CONDUIT''',
+            'AMItems.java':'''MANA_BATTERY ESSENCE_CONDUIT LESSER_FOCUS STANDARD_FOCUS GREATER_FOCUS MANA_FOCUS FIRE_EARS EARTH_ARMOR WATER_ORBS ENDER_BOOTS LIFE_WARD LIGHTNING_CHARM NATURE_SCYTHE WINTER_ARM'''
+          }
+          for filename,words in targets.items():
+              p=base/filename
+              source=p.read_text(encoding='utf-8')
+              wanted=set(words.split())
+              declaration=re.compile(r'(?m)^[ \t]*(?:(?:public|static|final)\s+)*RegistryObject\s*<')
+              fields={}
+              for match in declaration.finditer(source):
+                  end=source.find(';',match.end())
+                  if end<0:raise RuntimeError('Unterminated registry field '+filename)
+                  snippet=source[match.start():end+1]
+                  field=re.search(r'\b([A-Z][A-Z0-9_]*)\s*=',snippet)
+                  if field and field.group(1) in wanted:
+                      fields.setdefault(field.group(1),[]).append((match.start(),end+1))
+              removals=[]
+              for field,spans in fields.items():
+                  if len(spans)>1:
+                      removals.extend(spans[:-1])
+                      print('Registry field consolidated:',filename,field,'duplicates',len(spans))
+              for start,end in sorted(removals,reverse=True):
+                  source=source[:start]+source[end:]
+              p.write_text(source,encoding='utf-8')
+          PY
 
       - uses: gradle/actions/setup-gradle@v4
         name: Setup Gradle dependency cache
