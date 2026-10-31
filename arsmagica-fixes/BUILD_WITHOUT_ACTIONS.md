@@ -3,6 +3,47 @@
 Dieses Repository hat derzeit ein aufgebrauchtes GitHub-Actions-Kontingent. Der
 Build muss deshalb **nicht** warten, bis GitHub die Runner erneut freigibt.
 
+## CP15 – geprüfter finaler Build (aktueller Workflow)
+
+`arsmagica-fixes/cp15_release_preflight.py` prüft **vor** dem Build
+sämtliche im Workflow referenzierten Python-Skripte auf Syntax,
+Vollständigkeit und richtige Ausführungsreihenfolge. Die aktuelle
+Patchkette umfasst **345 eindeutige direkt angewendete Patches**
+(Stand 31.10.2026); nur ein echter Forge-Build kann bestätigen,
+dass alle Java-Klassen anschließend korrekt kompilieren.
+
+Auch mit Java 21 lässt sich die reine Quellcode-Vorprüfung starten,
+**ohne Forge/Maven oder Minecraft zu verwenden**:
+
+```bash
+python3 arsmagica-fixes/build_without_actions.py --check-only
+```
+
+Der finale Original-Asset- und GameTest-Build lautet **nach** Upload
+der ursprünglichen 1.10.2-JAR in einen **privaten, nicht versionierten**
+Codespace-Ordner und nach Installation/Aktivierung von JDK 17:
+
+```bash
+export AM2_ORIGINAL_JAR=/absolute/private/path/ArsMagica2-1.10.2-1.5.1-19.jar
+python3 arsmagica-fixes/build_without_actions.py --reset-upstream --gametest --require-original-assets
+```
+
+`--require-original-assets` verweigert den Release-Check bei fehlender
+oder falscher Original-JAR und kontrolliert **alle 110 Original-OGGs
+bytegenau im tatsächlich kompilierten Mod-JAR**. Ohne diese Option
+ist ein Kandidat als moderner Fallback möglich, aber nicht als
+vollständige historische Audioausstattung freigegeben.
+
+Der Build-Helfer entfernt vor jedem neuen Build alte `dist/`-Kandidaten,
+verifiziert die eingebauten Haupt- und GameTest-Klassen und verwendet
+dieselbe ForgeGradle-Abhängigkeitskonfiguration wie GitHub Actions.
+`cp15_release_preflight_evidence.json` dokumentiert fehlgeschlagene
+Checks. **Auch ein GameTestServer-Exitcode 0 ist noch keine
+2-Spieler-, Client-, Survival- oder JEI-Abnahme.** Die Logdatei
+`local-build-logs/forge-gametest-server.log` muss tatsächlich
+durchgesehen werden; Fehler werden vor Freigabe der finalen JAR
+korrigiert.
+
 `arsmagica-fixes/build_without_actions.py` führt die **wirklichen** Shell-
 Schritte aus `.github/workflows/arsmagica-legacy-integration.yml` in ihrer
 Reihenfolge auf einem lokalen Rechner oder in GitHub Codespaces aus.
