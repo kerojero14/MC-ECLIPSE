@@ -60,6 +60,23 @@ Reihenfolge auf einem lokalen Rechner oder in GitHub Codespaces aus.
    und im Ars-Magica-Chat teilen. Besonders `forge-gametest-server.log`
    enthält die Detailursachen der Ice-Guardian-/Altar-Tests.
 
+**CP14 Original-GUIs, HUD und alle 110 historischen Sounds:**
+Die vollständige Originalübernahme funktioniert beim finalen Build nur,
+wenn `AM2_ORIGINAL_JAR` auf die lokal vorhandene, SHA-verifizierte
+`ArsMagica2-1.10.2-1.5.1-19.jar` verweist. Beispiel:
+
+```bash
+export AM2_ORIGINAL_JAR=/absolute/path/ArsMagica2-1.10.2-1.5.1-19.jar
+python3 arsmagica-fixes/build_without_actions.py --gametest
+```
+
+Die originale JAR gehört **nicht** in Git. Ohne diese Variable
+werden funktionierende moderne Soundressourcen und GUI-Fallbacks
+beibehalten, aber **nicht** alle 110 historischen OGGs in die
+Mod-JAR eingebunden. Den tatsächlichen Importstatus dokumentiert
+`cp14_v285_complete_original_sounds_evidence.json` beim Build.
+CP14-Source-Freeze: `checkpoint-14-source-closure-v286.md`.
+
 **Achtung:** Bestehende Source-/CI-GameTests bedeuten noch keine reale
 Multiplayer-Survival-Abnahme. Nur eine ausgeführte Testumgebung kann
 das bestätigen.
