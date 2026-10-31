@@ -70,6 +70,23 @@ def rewrite_registry(s,block_entities):
     return s
 edit("common/init/AMBlocks.java",lambda s:rewrite_registry(s,False))
 edit("common/init/AMBlockEntities.java",lambda s:rewrite_registry(s,True))
+# Earlier vanilla blocks remain compiled but are not registry-selected.
+# Their old ticker references must agree with the functional Eclipse BE types.
+def legacy_ticker(rel,old):
+    edit(rel,lambda s:one(s,old,
+        "createTickerHelper(type, AMBlockEntities."+
+        ("MANA_BATTERY" if "ManaBattery" in rel else "ESSENCE_CONDUIT")+
+        ".get(), (l,p,st,be) -> {})",rel+" ticker"))
+legacy_ticker("common/block/mana/ManaBatteryBlock.java",
+    "createTickerHelper(type, AMBlockEntities.MANA_BATTERY.get(), ManaBatteryBlockEntity::tick)")
+legacy_ticker("common/block/mana/EssenceConduitBlock.java",
+    "createTickerHelper(type, AMBlockEntities.ESSENCE_CONDUIT.get(), EssenceConduitBlockEntity::tick)")
+# Forge 1.20.1 distSqr returns double; retain integral path cost.
+edit("common/block/power/EclipsePowerNodePathfinder.java",
+     lambda s:one(one(s,"long whole=current.cost()+lastEdge;",
+                         "long whole=current.cost()+(long)lastEdge;","pathfinder whole"),
+                  "long newCost=current.cost()+edge;",
+                  "long newCost=current.cost()+(long)edge;","pathfinder newCost"))
 # Preserve original two distinct Keystone lock screens. CP7 introduced
 # another class with the same short name but a different menu type.
 def restore_receptacle_screen():
@@ -137,6 +154,11 @@ def merge_life(s,name):
     if len(remaining)!=1:raise RuntimeError("CP118 Life Guardian original override lost")
     m,end,_=remaining[0]
     body=re.sub(r'\b'+re.escape(arg)+r'\b',m.group(1),body)
+    if name=="addAdditionalSaveData":
+        body=body.replace('Set<UUID> ids=new HashSet<>(cp9UnresolvedMinions);',
+                          'Set<UUID> cp9SavedMinionIds=new HashSet<>(cp9UnresolvedMinions);')
+        body=body.replace('ids.add(mob.getUUID());','cp9SavedMinionIds.add(mob.getUUID());')
+        body=body.replace('for(UUID id:ids){','for(UUID id:cp9SavedMinionIds){')
     s=s[:end-1]+body+"\n    "+s[end-1:]
     return s
 edit("common/entity/LifeGuardian.java",lambda s:merge_life(merge_life(s,"addAdditionalSaveData"),"readAdditionalSaveData"))
