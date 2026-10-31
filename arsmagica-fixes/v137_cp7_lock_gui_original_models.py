@@ -12,7 +12,15 @@ if len(sys.argv)!=2:raise SystemExit("Usage: v137_cp7_lock_gui_original_textures
 root=Path(sys.argv[1]);base=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def add(rel,code):
     p=base/rel
-    if p.exists():raise RuntimeError("CP7 v137 already exists "+rel)
+    if p.exists():
+        old=p.read_text(encoding="utf-8")
+        expected_class=p.stem
+        if not (rel.startswith(("client/gui/","common/block/keystone/"))
+                and ("class "+expected_class) in old
+                and ("class "+expected_class) in code
+                and old.split(";",1)[0]==code.split(";",1)[0]):
+            raise RuntimeError("CP7 v137 unexpected Java collision "+rel)
+        print("Replacing compatible baseline Keystone Java class:",rel)
     p.parent.mkdir(parents=True,exist_ok=True);p.write_text(code,encoding="utf-8")
 def patch(rel,old,new):
     p=base/rel;s=p.read_text(encoding="utf-8")
@@ -157,14 +165,21 @@ for source,rel,digest in textures:
     content=base64.b64decode((arch/source).read_text(encoding="ascii"))
     if hashlib.sha256(content).hexdigest()!=digest:raise RuntimeError("Original AM2 image hash mismatch: "+rel)
     dst=assets/rel
-    if dst.exists():raise RuntimeError("Duplicate CP7 texture "+rel)
+    if dst.exists():
+        prior=dst.read_bytes()
+        if not prior.startswith(bytes((137,80,78,71,13,10,26,10))):
+            raise RuntimeError("Existing CP7 texture is not PNG "+rel)
+        print("Replacing baseline Keystone texture with SHA-verified original:",rel)
     dst.parent.mkdir(parents=True,exist_ok=True);dst.write_bytes(content)
     if rel.startswith("textures/block/"):
         dst.with_suffix(dst.suffix+".mcmeta").write_text(
             json.dumps({"animation":{"frametime":2}})+"\n",encoding="utf-8")
 def put(rel,obj):
     p=assets/rel
-    if p.exists():raise RuntimeError("Unexpected existing CP7 model "+rel)
+    if p.exists():
+        previous=json.loads(p.read_text(encoding="utf-8"))
+        if not isinstance(previous,dict):raise RuntimeError("Invalid existing Keystone model "+rel)
+        print("Replacing valid baseline Keystone model JSON:",rel)
     p.parent.mkdir(parents=True,exist_ok=True)
     p.write_text(json.dumps(obj,indent=2)+"\n",encoding="utf-8")
 
