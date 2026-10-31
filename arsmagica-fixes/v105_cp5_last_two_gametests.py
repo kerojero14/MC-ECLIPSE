@@ -231,10 +231,10 @@ public final class EclipseCP5WorkbenchGameTests {
         h.succeed();
     }
 }
-"""};
-for(const [name,source] of Object.entries(files)){
-    let p=target/name;
-    if(p.exists())throw Error("Duplicate CP5 Forge Test "+name);
-    p.write_text(source,encoding="utf-8");
-}
+"""}
+for name, source in files.items():
+    p = target / name
+    if p.exists():
+        raise RuntimeError("Duplicate CP5 Forge Test " + name)
+    p.write_text(source, encoding="utf-8")
 print("PASS CP5 v1.05: 10 real Forge GameTests for DARK-only 200 tick Deconstructor and both transactional Workbench crafting matrices")
