@@ -12,13 +12,28 @@ No duplicate pickup or loss on partial transfers, modded IItemHandlers
 supported, paths/chunks bounded; no arbitrary chunk loading.
 """
 from pathlib import Path
-import json,sys,base64,struct,zlib
+import json,sys,base64,struct,zlib,re
 if len(sys.argv)!=2:raise SystemExit("Usage: v217_cp12_real_autonomous_broom.py upstream")
 root=Path(sys.argv[1])
 src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def new(rel,data):
  p=src/rel;p.parent.mkdir(parents=True,exist_ok=True)
- if p.exists():raise RuntimeError("CP12 v2.17 already exists "+rel)
+ if p.exists():
+  # The previous restoration already has a Magic Broom implementation.
+  # Replace only an unambiguous same-package, same-name Java source;
+  # preserve all other files and reject unrelated collisions.
+  existing=p.read_text(encoding="utf-8")
+  klass=p.stem
+  package="package com.github.minecraftschurlimods.arsmagicalegacy."+(
+   "common.item" if rel.startswith("common/item/")
+   else "common.entity" if rel.startswith("common/entity/")
+   else "client.model" if rel.startswith("client/model/")
+   else "client.renderer.entity" if rel.startswith("client/renderer/entity/")
+   else "INVALID")+";"
+  if package not in existing or len(re.findall(
+       r"\bclass\s+"+re.escape(klass)+r"\b",existing))!=1:
+   raise RuntimeError("CP12 incompatible existing broom source "+rel)
+  print("CP12 updating existing same-name Magic Broom source:",rel)
  p.write_text(data,encoding="utf-8")
 def swap(rel,old,replacement):
  p=src/rel;s=p.read_text(encoding="utf-8")
