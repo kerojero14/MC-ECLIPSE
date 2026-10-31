@@ -1473,6 +1473,13 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py
           python3 arsmagica-fixes/v283_cp14_occulus_live_point_panel_mouse_coords.py arsmagica-upstream
           python3 arsmagica-fixes/v284_cp14_occulus_live_ui_source_gate.py arsmagica-upstream
+          # CP14 v2.85-v2.86: preserve all 110 original sound samples when
+          # AM2_ORIGINAL_JAR points to the user's SHA-verified 1.10.2 JAR.
+          # In cloud CI without it, retain existing modern audio; report
+          # conditional original-asset coverage, never pretend 1:1.
+          python3 -m py_compile arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-fixes/v286_cp14_final_audio_source_gate.py
+          python3 arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-upstream
+          python3 arsmagica-fixes/v286_cp14_final_audio_source_gate.py arsmagica-upstream
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1652,6 +1659,8 @@ jobs:
             arsmagica-upstream/cp14_v277_animation_source_evidence.json
             arsmagica-upstream/cp14_v282_spellbook_occulus_source_evidence.json
             arsmagica-upstream/cp14_v284_live_occulus_source_evidence.json
+            arsmagica-upstream/cp14_v285_complete_original_sounds_evidence.json
+            arsmagica-upstream/cp14_v286_final_audio_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
