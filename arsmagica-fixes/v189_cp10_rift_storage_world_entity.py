@@ -179,6 +179,39 @@ new="""    @Override
     }"""
 if s.count(old)!=1:raise RuntimeError("CP10 Rift.invoke BlockHitResult drift")
 p.write_text(s.replace(old,new,1),encoding="utf-8")
+# Reconcile entity registrations that may already exist in the upstream
+# restoration overlay. Two identical field declarations break javac even
+# though both individual patch scripts ran successfully.
+registry=src/"common/init/AMEntities.java"
+entity_source=registry.read_text(encoding="utf-8")
+registry_ids=("hecate","darkling","earth_elemental","fire_elemental",
+              "water_elemental","mana_elemental","rift_storage")
+lines=entity_source.splitlines(keepends=True)
+for registry_id in registry_ids:
+    occurrences=[i for i,line in enumerate(lines)
+                 if 'ENTITY_TYPES.register("'+registry_id+'"' in line
+                 and not line.lstrip().startswith("//")]
+    if not occurrences:
+        raise RuntimeError("CP10 missing entity registry "+registry_id)
+    if len(occurrences)>1:
+        import re
+        names=[]
+        for index in occurrences:
+            declaration=re.search(r"\b([A-Z][A-Z0-9_]*)\s*=\s*ENTITY_TYPES\.register",
+                                  lines[index])
+            if not declaration:
+                raise RuntimeError("CP10 cannot reconcile registry "+registry_id+
+                                   " line "+repr(lines[index][:150]))
+            names.append(declaration.group(1))
+        if len(set(names))!=1:
+            raise RuntimeError("CP10 conflicting registry symbols "+registry_id+
+                               " "+repr(names))
+        # The newest registration is the audited CP10 implementation.
+        for index in reversed(occurrences[:-1]):
+            del lines[index]
+        print("CP10 reconciled duplicate entity registry:",registry_id,
+              "field",names[-1],"removed",len(occurrences)-1)
+registry.write_text("".join(lines),encoding="utf-8")
 props=root/"gradle.properties";s=props.read_text(encoding="utf-8")
 if s.count("mod_version=1.5.0-restored.188")!=1:raise RuntimeError("CP10 v1.89 follows v1.88")
 props.write_text(s.replace("mod_version=1.5.0-restored.188","mod_version=1.5.0-restored.189"),encoding="utf-8")
