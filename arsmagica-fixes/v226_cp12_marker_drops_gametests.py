@@ -101,7 +101,7 @@ public final class EclipseCP12CrystalMarkerGameTests {
         for(int i=0;i<9;i++){
             var state=AMBlocks.CRYSTAL_MARKER.get().defaultBlockState()
                 .setValue(EclipseCrystalMarkerBlock.TYPE,i);
-            var items=AMBlocks.CRYSTAL_MARKER.get().getDrops(state,
+            var items=state.getDrops(
                 new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel()));
             if(items.size()!=1||items.get(0).getTag()==null
                 ||items.get(0).getTag().getInt("cp12MarkerType")!=i){
