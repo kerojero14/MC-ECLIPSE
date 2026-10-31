@@ -315,9 +315,15 @@ swap("common/item/EclipseGuardianSoulboundEvents.java",
 assets=root/"src/main/resources/assets/arsmagicalegacy"
 model=assets/"models/item/air_sled.json"
 model.parent.mkdir(parents=True,exist_ok=True)
-if model.exists():raise RuntimeError("CP12 Air Sled item model already present")
-model.write_text(json.dumps({"parent":"minecraft:item/generated",
-    "textures":{"layer0":"arsmagicalegacy:item/air_sled"}},indent=2)+"\n",encoding="utf-8")
+desired_model={"parent":"minecraft:item/generated",
+               "textures":{"layer0":"arsmagicalegacy:item/air_sled"}}
+if model.exists():
+    prior=json.loads(model.read_text(encoding="utf-8"))
+    if not isinstance(prior,dict) or not isinstance(prior.get("parent"),str):
+        raise RuntimeError("CP12 invalid existing Air Sled item model")
+    print("CP12 preserving existing Air Sled item model")
+else:
+    model.write_text(json.dumps(desired_model,indent=2)+"\n",encoding="utf-8")
 # The original ItemAirSled did not supply an icon (entity-only
 # custom renderer). Generate a modest fallback from PNG's raw RGBA:
 # teal/gold 16x16 symbol until original item renderer is restored CP14.
@@ -339,8 +345,13 @@ def chunk(t,data):return struct.pack(">I",len(data))+t+data+struct.pack(">I",zli
 png=b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",struct.pack(">2I5B",w,h,8,6,0,0,0))+chunk(b"IDAT",zlib.compress(b"".join(pixels)))+chunk(b"IEND",b"")
 texture=assets/"textures/item/air_sled.png"
 texture.parent.mkdir(parents=True,exist_ok=True)
-if texture.exists():raise RuntimeError("CP12 Air Sled icon already exists")
-texture.write_bytes(png)
+if texture.exists():
+    prior=texture.read_bytes()
+    if not prior.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise RuntimeError("CP12 existing Air Sled icon is not a PNG")
+    print("CP12 preserving existing Air Sled PNG")
+else:
+    texture.write_bytes(png)
 for lang,name in (("en_us","Air Sled"),("de_de","Luftschlitten")):
  p=assets/"lang"/(lang+".json")
  d=json.loads(p.read_text(encoding="utf-8"))
