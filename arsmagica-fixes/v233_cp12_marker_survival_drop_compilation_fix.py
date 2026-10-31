@@ -65,8 +65,21 @@ new='''            var items=net.minecraft.world.level.block.Block.getDrops(stat
                      net.minecraft.world.item.ItemStack.EMPTY));
             var stateTag=items.size()==1?items.get(0).getTagElement("BlockStateTag"):null;
             if(stateTag==null||!Integer.toString(i).equals(stateTag.getString("type"))){'''
-if s.count(old)!=1:raise RuntimeError("CP12 v226 GameTest getDrops source anchor changed")
-tests.write_text(s.replace(old,new,1),encoding="utf-8")
+# v226 may use the BlockState instance getDrops form after the Forge
+# compatibility patch. Both legacy forms have identical assertions.
+alternative='''            var items=state.getDrops(
+                new net.minecraft.world.level.storage.loot.LootParams.Builder(h.getLevel()));
+            if(items.size()!=1||items.get(0).getTag()==null
+                ||items.get(0).getTag().getInt("cp12MarkerType")!=i){'''
+if s.count(old)==1:
+    s=s.replace(old,new,1)
+elif s.count(alternative)==1:
+    s=s.replace(alternative,new,1)
+elif s.count(new)==1:
+    print("CP12 v2.33 Crystal Marker GameTest already updated")
+else:
+    raise RuntimeError("CP12 v226 GameTest getDrops source anchor changed")
+tests.write_text(s,encoding="utf-8")
 props=root/"gradle.properties";v=props.read_text(encoding="utf-8")
 if v.count("mod_version=1.5.0-restored.232")!=1:raise RuntimeError("v2.33 after v2.32")
 props.write_text(v.replace("mod_version=1.5.0-restored.232","mod_version=1.5.0-restored.233"),encoding="utf-8")
