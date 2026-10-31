@@ -1421,6 +1421,23 @@ jobs:
           python3 arsmagica-fixes/v268_cp14_astral_status_sync_and_rune_aura.py arsmagica-upstream
           python3 arsmagica-fixes/v269_cp14_astral_aura_sync_gametests.py arsmagica-upstream
           python3 arsmagica-fixes/test_v269_cp14_astral_aura_source_gate.py arsmagica-upstream
+          # CP14 v2.70–v2.74:
+          # Original historical 1.10.2 219x219/210x210 Mana & Fatigue
+          # meter art, safe finite 80px HUD fills and six server-safe
+          # HUD math GameTests. All 10 Guardian bone references validated;
+          # Life Guardian gets actual visible HEAL/CAST pose; existing
+          # CP12 Broom and Air Sled receive smooth client-only flight
+          # animations. Full old->new 1.10.2 SoundEvent crosswalk maps
+          # registered modern events to original OGGs IF original JAR
+          # is explicitly available; otherwise leaves 1.20.1 sound
+          # bank unchanged (no missing assets). This is not CP14 DONE.
+          python3 -m py_compile arsmagica-fixes/v270_cp14_original_mana_burnout_hud.py arsmagica-fixes/v271_cp14_hud_math_gametests.py arsmagica-fixes/v272_cp14_life_guardian_heal_cast_animation.py arsmagica-fixes/v273_cp14_magic_broom_air_sled_animations.py arsmagica-fixes/v274_cp14_original_guardian_spell_sound_map.py arsmagica-fixes/test_v274_cp14_hud_animation_audio_source_gate.py
+          python3 arsmagica-fixes/v270_cp14_original_mana_burnout_hud.py arsmagica-upstream
+          python3 arsmagica-fixes/v271_cp14_hud_math_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v272_cp14_life_guardian_heal_cast_animation.py arsmagica-upstream
+          python3 arsmagica-fixes/v273_cp14_magic_broom_air_sled_animations.py arsmagica-upstream
+          python3 arsmagica-fixes/v274_cp14_original_guardian_spell_sound_map.py arsmagica-upstream
+          python3 arsmagica-fixes/test_v274_cp14_hud_animation_audio_source_gate.py arsmagica-upstream
           # CP9 v1.67 integration audit: removed stale SECOND CP7 v1.39-v1.43
           # patch pass after CP8 v1.66; original CP7 pass remains earlier
           # in this step. Re-running create-once scripts caused collision.
@@ -1590,6 +1607,9 @@ jobs:
             arsmagica-upstream/cp14_v266_machine_gui_evidence.json
             arsmagica-upstream/cp14_v267_visual_source_evidence.json
             arsmagica-upstream/cp14_v269_astral_aura_source_evidence.json
+            arsmagica-upstream/cp14_v270_hud_asset_evidence.json
+            arsmagica-upstream/cp14_v274_sound_crosswalk_evidence.json
+            arsmagica-upstream/cp14_v274_hud_animation_audio_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
