@@ -95,11 +95,18 @@ for item,en,de,texture in (
  ("arcane_guardian_spellbook","Arcane Guardian Spellbook","Arkanwächter-Zauberbuch","minecraft:item/enchanted_book")
 ):
  m=assets/"models/item"/(item+".json")
- if m.exists():raise RuntimeError("CP9 Guardian model collision "+item)
  m.parent.mkdir(parents=True,exist_ok=True)
- m.write_text(json.dumps({
-  "parent":"minecraft:item/generated","textures":{"layer0":texture}
- },indent=2)+"\n",encoding="utf-8")
+ if m.exists():
+  # Preserve valid existing model artwork rather than writing a temporary
+  # vanilla preview on top of an earlier restoration layer.
+  old_model=json.loads(m.read_text(encoding="utf-8"))
+  if not isinstance(old_model,dict) or not isinstance(old_model.get("parent"),str):
+   raise RuntimeError("CP9 invalid existing Guardian armor model "+item)
+  print("CP9 preserved existing Guardian armor model:",item)
+ else:
+  m.write_text(json.dumps({
+   "parent":"minecraft:item/generated","textures":{"layer0":texture}
+  },indent=2)+"\n",encoding="utf-8")
  for lang,label in (("en_us",en),("de_de",de)):
     p=assets/"lang"/(lang+".json")
     doc=json.loads(p.read_text(encoding="utf-8"))
