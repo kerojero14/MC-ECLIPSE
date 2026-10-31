@@ -7,13 +7,22 @@ real server-driven AI goals with actual knockback/damage/particles/sounds,
 NOT new boss entities or decorative effect stubs. No CI executed.
 """
 from pathlib import Path
-import sys
+import re,sys
 if len(sys.argv)!=2: raise SystemExit("Usage: v167_cp9_shield_bash_lightning_bolt.py arsmagica-upstream")
 root=Path(sys.argv[1])
 src=root/"src/main/java/com/github/minecraftschurlimods/arsmagicalegacy"
 def create(relative,body):
-    p=src/relative;p.parent.mkdir(parents=True,exist_ok=True)
-    if p.exists():raise RuntimeError("CP9 collision "+relative)
+    p=src/relative
+    p.parent.mkdir(parents=True,exist_ok=True)
+    if p.exists():
+        existing=p.read_text(encoding="utf-8")
+        klass=re.escape(p.stem)
+        expected_package="package com.github.minecraftschurlimods.arsmagicalegacy.common.entity.ai;"
+        if expected_package not in existing or not re.search(
+            r"\\bclass\\s+"+klass+r"\\s+extends\\s+AbstractBossGoal\\s*<",existing
+        ):
+            raise RuntimeError("CP9 unexpected existing Java class "+relative)
+        print("CP9 updating compatible existing boss AI goal:",relative)
     p.write_text(body,encoding="utf-8")
 def patch(relative,before,after):
     p=src/relative;s=p.read_text(encoding="utf-8")
