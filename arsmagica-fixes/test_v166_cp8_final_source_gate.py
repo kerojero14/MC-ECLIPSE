@@ -193,9 +193,17 @@ checks={
      and 'if(spell.isContinuous()){' in staff
      and 'public void onUseTick(Level level,LivingEntity entity,' in staff
      and 'getUseDuration(staff)-remaining' in staff,
- "staff_real_cast_only_success_charged":'spell.cast(player,level,tick,false,false)' in staff
+ # v1.59 intentionally enables spell XP/affinity via awardXp=true,
+ # with consume=false so the staff pays mana instead of charging the
+ # player again. Validate the real invocation and the post-success
+ # ordering of both reagent and staff-power deductions.
+ "staff_real_cast_only_success_charged":'SpellCastResult result=spell.cast(player,level,tick,false,true);' in staff
      and 'if(!result.isSuccess())return false;' in staff
-     and 'staff.getOrCreateTag().putFloat(CHARGE_KEY,remaining);' in staff,
+     and 'staff.getOrCreateTag().putFloat(CHARGE_KEY,remaining);' in staff
+     and staff.index('SpellCastResult result=spell.cast(player,level,tick,false,true);')
+         <staff.index('if(!result.isSuccess())return false;')
+         <staff.index('api.getSpellHelper().consumeReagents(player,spell.reagents(player));')
+         <staff.index('staff.getOrCreateTag().putFloat(CHARGE_KEY,remaining);'),
  "staff_actual_burnout_and_xp_parity":'spell.cast(player,level,tick,false,true)' in staff
      and 'float burnoutCost=spell.burnout(player);' in staff
      and 'getBurnoutHelper().increaseBurnout(player,burnoutCost)' in staff
