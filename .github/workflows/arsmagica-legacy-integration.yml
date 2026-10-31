@@ -1480,6 +1480,14 @@ jobs:
           python3 -m py_compile arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-fixes/v286_cp14_final_audio_source_gate.py
           python3 arsmagica-fixes/v285_cp14_original_110_sound_jar_integration.py arsmagica-upstream
           python3 arsmagica-fixes/v286_cp14_final_audio_source_gate.py arsmagica-upstream
+          # Paket 1 – CP1 + CP2 (v2.87-v2.90): restore inscription
+          # click/menu safety and malformed spell-part resilience.
+          # Five server Forge GameTests are DEFINED only; executed by CP15.
+          python3 -m py_compile arsmagica-fixes/v287_cp1_inscription_slot_and_editor_safety.py arsmagica-fixes/v288_cp2_invalid_spell_modifier_guard.py arsmagica-fixes/v289_cp1_cp2_regression_gametests.py arsmagica-fixes/v290_cp1_cp2_safety_source_gate.py
+          python3 arsmagica-fixes/v287_cp1_inscription_slot_and_editor_safety.py arsmagica-upstream
+          python3 arsmagica-fixes/v288_cp2_invalid_spell_modifier_guard.py arsmagica-upstream
+          python3 arsmagica-fixes/v289_cp1_cp2_regression_gametests.py arsmagica-upstream
+          python3 arsmagica-fixes/v290_cp1_cp2_safety_source_gate.py arsmagica-upstream
           # The separately authored alternative v278-v281 Oculus/SpellBook
           # scripts remain archived but are intentionally NOT applied:
           # the unified v278-v282 SpellBook/Oculus chain above already
@@ -1661,6 +1669,7 @@ jobs:
             arsmagica-upstream/cp14_v284_live_occulus_source_evidence.json
             arsmagica-upstream/cp14_v285_complete_original_sounds_evidence.json
             arsmagica-upstream/cp14_v286_final_audio_source_evidence.json
+            arsmagica-upstream/cp1_cp2_v290_safety_source_evidence.json
             arsmagica-upstream/cp12_v242_api_completion_evidence.json
             source_sha256.txt
             arsmagica-upstream/eclipse_recipe_merge_report.json
